@@ -5,14 +5,18 @@ const config: CapacitorConfig = {
   appName: 'Sri Guru Driving School',
   webDir: 'public',
   server: {
-    url: 'http://10.0.2.2:3000',
-    cleartext: true
+    url: process.env.CAPACITOR_SERVER_URL || 'https://sriguru-driving-academy-two.vercel.app',
+    cleartext: false
   },
   plugins: {
     GoogleSignIn: {
       clientId: '1064521036931-ako2v5m58nbc0hbra9p5a5h7an1tm4be.apps.googleusercontent.com',
+      serverClientId: '1064521036931-ako2v5m58nbc0hbra9p5a5h7an1tm4be.apps.googleusercontent.com',
     },
   },
+  android: {
+    overrideUserAgent: 'Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'
+  }
 };
 
 export default config;

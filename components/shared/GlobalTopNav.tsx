@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { User, LayoutDashboard, LogIn, Download, GraduationCap, Car, Menu, X } from "lucide-react";
+import { User, LayoutDashboard, Car, Menu, X, Calendar } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useSession } from "next-auth/react";
-import { useTranslation } from "@/hooks/useTranslation";
+import { useLanguageStore } from "@/store/languageStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useState, useEffect } from "react";
 import NextImage from "next/image";
@@ -19,133 +19,210 @@ const HIDE_TOP_NAV_PREFIXES = [
   "/admin-portal-login"
 ];
 
-const PUBLIC_NAV_LINKS = [
-  { label: "Curriculum", href: "/#courses" },
-  { label: "Instructors", href: "/#instructors" },
-  { label: "Gallery", href: "/#gallery" },
-  { label: "RTO Study", href: "/study" },
-];
+const NAV_LABELS = {
+  EN: {
+    courses: "Courses",
+    rtoPractice: "Free RTO Practice",
+    gallery: "School & Cars",
+    bookLesson: "Book Lesson",
+    signIn: "Student Login",
+    dashboard: "My Portal",
+    menuOpen: "Open menu",
+    menuClose: "Close menu",
+  },
+  HI: {
+    courses: "कोर्स",
+    rtoPractice: "मुफ्त RTO टेस्ट",
+    gallery: "स्कूल और कारें",
+    bookLesson: "क्लास बुक करें",
+    signIn: "लॉग इन",
+    dashboard: "मेरा पोर्टल",
+    menuOpen: "मेनू खोलें",
+    menuClose: "मेनू बंद करें",
+  },
+  TE: {
+    courses: "కోర్సులు",
+    rtoPractice: "ఉచిత RTO టెస్ట్",
+    gallery: "స్కూల్ & కార్లు",
+    bookLesson: "క్లాస్ బుక్ చేయండి",
+    signIn: "లాగిన్",
+    dashboard: "నా పోర్టల్",
+    menuOpen: "మెను తెరువు",
+    menuClose: "మెను మూసివేయి",
+  },
+} as const;
 
 export function GlobalTopNav() {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const { t } = useTranslation();
+  const { language } = useLanguageStore();
   const { academyName, logoUrl } = useSettingsStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const lang = (language?.toUpperCase() as keyof typeof NAV_LABELS) || "EN";
+  const labels = NAV_LABELS[lang] || NAV_LABELS.EN;
 
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    const handler = (e: Event) => {
-      const target = e.target as HTMLElement;
-      if (target && target.tagName === 'MAIN') {
-        setScrolled(target.scrollTop > 20);
-      }
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
     };
-    window.addEventListener('scroll', handler, true);
-    return () => window.removeEventListener('scroll', handler, true);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const shouldHide = HIDE_TOP_NAV_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   if (shouldHide) return null;
 
-  const isLoginPage = pathname === '/admin-portal-login';
-  const isLandingPage = pathname === '/';
   const isLoggedIn = !!session?.user;
-
   let dashboardRoute = "/student/dashboard";
-  if (session?.user?.role === "ADMIN") dashboardRoute = "/admin/students";
-  else if (session?.user?.role === "INSTRUCTOR") dashboardRoute = "/instructor/schedule";
+  if ((session?.user as { role?: string } | undefined)?.role === "ADMIN") dashboardRoute = "/admin/students";
+
+  const publicLinks = [
+    { label: labels.courses, href: "/#courses" },
+    { label: labels.rtoPractice, href: "/study" },
+    { label: labels.gallery, href: "/#gallery" },
+  ];
 
   return (
-    <div className={`fixed top-0 left-0 right-0 z-[1000] flex items-center justify-between px-2 min-[360px]:px-4 sm:px-8 py-3 transition-all duration-500 ${
-      scrolled
-        ? 'bg-void/90 backdrop-blur-2xl border-b border-white/8 shadow-[0_1px_30px_rgba(0,0,0,0.3)]'
-        : 'bg-transparent'
-    }`}>
-      {/* Logo */}
-      <Link href="/" className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-3 group shrink-0 min-w-0">
-        <div className="w-8.5 h-8.5 min-[360px]:w-10 min-[360px]:h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-md shadow-black/10 group-hover:scale-105 transition-transform duration-300 overflow-hidden bg-white border border-slate-200 shrink-0">
-          {logoUrl ? (
-            <NextImage 
-              src={logoUrl} 
-              alt="Academy Logo" 
-              width={44} 
-              height={44} 
-              priority={true} 
-              className="w-[92%] h-[92%] object-contain" 
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center">
-              <Car className="w-5 h-5 text-white" />
-            </div>
-          )}
-        </div>
-        <span className="font-display font-bold text-[11.5px] min-[360px]:text-[14.5px] min-[390px]:text-[17px] md:text-xl leading-tight text-text-1 group-hover:text-violet-400 transition-colors duration-300 truncate max-w-[95px] min-[360px]:max-w-[155px] min-[390px]:max-w-[220px] md:max-w-none">
-          {academyName}
-        </span>
-      </Link>
+    <header
+      className={`fixed top-0 left-0 right-0 z-[1000] transition-colors duration-200 ${
+        scrolled || mobileMenuOpen
+          ? "bg-surface/95 backdrop-blur-md border-b border-border shadow-sm"
+          : "bg-surface/90 backdrop-blur-md border-b border-border/70"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-3 sm:px-6 h-16 gap-2">
+        {/* Brand */}
+        <Link href="/" className="flex items-center gap-2 min-w-0 flex-1 md:flex-initial">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center overflow-hidden bg-surface-2 border border-border shrink-0">
+            {logoUrl ? (
+              <NextImage
+                src={logoUrl}
+                alt={`${academyName} logo`}
+                width={36}
+                height={36}
+                priority
+                className="w-full h-full object-contain p-0.5"
+              />
+            ) : (
+              <div className="w-full h-full bg-primary flex items-center justify-center">
+                <Car className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className="font-display font-bold text-sm sm:text-base leading-tight text-text-1 truncate">
+              {academyName}
+            </span>
+            <span className="text-[11px] font-medium text-text-3 leading-none hidden sm:block">
+              Nandyal • RTO Certified
+            </span>
+          </div>
+        </Link>
 
-      {/* Public anchor nav — only on landing/public pages */}
-      {isLandingPage && (
-        <nav className="hidden md:flex items-center gap-1">
-          {PUBLIC_NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="px-4 py-2 text-sm font-medium text-white/70 hover:text-white rounded-lg hover:bg-white/5 transition-all duration-200"
-            >
-              {link.label}
-            </a>
-          ))}
+        {/* Desktop Links */}
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
+          {publicLinks.map((link) => {
+            const active = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors ${
+                  active
+                    ? "bg-primary/10 text-primary"
+                    : "text-text-2 hover:text-text-1 hover:bg-surface-2"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
-      )}
 
-      <div className="flex items-center gap-1 min-[360px]:gap-1.5 md:gap-3 shrink-0">
-        <LanguageToggle dropdownDirection="down" />
-        <ThemeToggle />
-        {isLoggedIn && (
+        {/* Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <LanguageToggle dropdownDirection="down" />
+          <ThemeToggle />
+
           <Link
-            href={dashboardRoute}
-            className="p-2 md:px-5 md:py-2.5 bg-primary text-white font-bold text-sm rounded-full hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-1.5 md:gap-2 shrink-0"
-            title={t('nav.dashboard')}
+            href="/booking"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold transition-colors"
           >
-            <span className="hidden md:inline">{t('nav.dashboard')}</span>
-            <LayoutDashboard className="w-4.5 h-4.5 sm:w-4 sm:h-4" />
+            <Calendar className="w-4 h-4" />
+            <span>{labels.bookLesson}</span>
           </Link>
-        )}
 
-        {/* Mobile menu trigger */}
-        {isLandingPage && (
+          {isLoggedIn ? (
+            <Link
+              href={dashboardRoute}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-2 hover:bg-border/50 border border-border text-text-1 text-sm font-semibold transition-colors"
+              aria-label={labels.dashboard}
+            >
+              <LayoutDashboard className="w-4 h-4 text-primary" />
+              <span className="hidden lg:inline">{labels.dashboard}</span>
+            </Link>
+          ) : (
+            <Link
+              href="/admin-portal-login"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-2 hover:bg-border/50 border border-border text-text-1 text-sm font-semibold transition-colors"
+              aria-label={labels.signIn}
+            >
+              <User className="w-4 h-4 text-primary" />
+              <span>{labels.signIn}</span>
+            </Link>
+          )}
+
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors"
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden h-10 w-10 rounded-xl bg-surface-2 border border-border text-text-1 flex items-center justify-center shrink-0"
+            aria-label={mobileMenuOpen ? labels.menuClose : labels.menuOpen}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
-        )}
+        </div>
       </div>
 
-      {/* Mobile menu overlay */}
-      {mobileMenuOpen && isLandingPage && (
-        <div className="fixed inset-0 top-[64px] z-[999] md:hidden bg-void/95 backdrop-blur-3xl flex flex-col p-6 gap-6 border-t border-white/5 shadow-2xl">
-          <nav className="flex flex-col gap-4">
-            {PUBLIC_NAV_LINKS.map((link) => (
-              <a
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-surface border-b border-border px-4 py-4 shadow-lg">
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
+            {publicLinks.map((link) => (
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-3.5 text-base font-semibold text-white/80 hover:text-white rounded-xl hover:bg-white/5 transition-all duration-200 border border-white/5"
+                className="px-4 py-3 text-base font-semibold text-text-1 rounded-xl bg-surface-2 hover:bg-primary/10 hover:text-primary transition-colors"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
+            <Link
+              href={isLoggedIn ? dashboardRoute : "/admin-portal-login"}
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-4 py-3 text-base font-semibold text-text-1 rounded-xl bg-surface-2 border border-border flex items-center gap-2"
+            >
+              {isLoggedIn ? <LayoutDashboard className="w-4 h-4 text-primary" /> : <User className="w-4 h-4 text-primary" />}
+              <span>{isLoggedIn ? labels.dashboard : labels.signIn}</span>
+            </Link>
+            <Link
+              href="/booking"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-4 py-3 text-base font-semibold text-white rounded-xl bg-primary text-center mt-1"
+            >
+              {labels.bookLesson}
+            </Link>
           </nav>
         </div>
       )}
-    </div>
+    </header>
   );
 }

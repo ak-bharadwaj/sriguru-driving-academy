@@ -32,16 +32,13 @@ export async function middleware(request: NextRequest) {
   const role = (token.role as string) || 'STUDENT'
 
   // Enforce role authorization for pages & APIs
-  if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
-    // Temporarily bypassed for local review
-    /*
+  if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin') || pathname.startsWith('/slots')) {
     if (role !== 'ADMIN') {
       if (pathname.startsWith('/api/')) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
       }
       return NextResponse.redirect(new URL('/unauthorized', request.url))
     }
-    */
   }
 
   if (pathname.startsWith('/student') || pathname.startsWith('/api/student')) {
@@ -69,6 +66,7 @@ export const config = {
   matcher: [
     '/student/:path*',
     '/admin/:path*',
+    '/slots/:path*',
     '/api/student/:path*',
     '/api/admin/:path*',
     '/dashboard'

@@ -61,10 +61,35 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('sgda_theme');
+                  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
       <body
-        className={`${displayFont.variable} ${bodyFont.variable} ${jetbrainsMono.variable} antialiased bg-void text-text-1 h-screen w-full selection:bg-primary/30 selection:text-primary relative overflow-hidden`}
+        className={`${displayFont.variable} ${bodyFont.variable} ${jetbrainsMono.variable} antialiased bg-void text-text-1 min-h-screen w-full selection:bg-primary/20 selection:text-primary relative overflow-x-hidden transition-colors duration-200`}
       >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[2000] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-white focus:font-semibold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <NextSSRPlugin routerConfig={extractRouterConfig(ourFileRouter)} />
         <MotionProvider>
           <AuthProvider>
@@ -75,11 +100,9 @@ export default function RootLayout({
             <GlobalTopNav />
             <AIChatbot />
 
-            <div className="relative z-10 flex flex-col h-screen pointer-events-none">
-              <main className="pointer-events-auto flex-1 flex flex-col w-full bg-void overflow-x-hidden overflow-y-auto relative transition-colors duration-500">
-                {children}
-              </main>
-            </div>
+            <main id="main-content" className="relative z-10 flex flex-col min-h-screen w-full bg-void">
+              {children}
+            </main>
           </AuthProvider>
         </MotionProvider>
         <script

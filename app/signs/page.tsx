@@ -1,35 +1,57 @@
 import fs from 'fs/promises'
 import path from 'path'
 import React from 'react'
+import SignsClient, { SignEntry } from './SignsClient'
+
+export const metadata = {
+  title: 'Indian Road Signs Guide | Sri Guru Driving School',
+  description: 'Browse 240+ Mandatory, Warning, and Informatory Indian road signs to prepare for your RTO Learner License test.',
+}
+
+const FOLDER_TO_CATEGORY: Record<string, SignEntry['category']> = {
+  mandatory: 'MANDATORY',
+  warning: 'WARNING',
+  information: 'INFORMATORY',
+}
 
 export default async function SignsPage() {
-  const signsDir = path.join(process.cwd(), 'public', 'signs')
-  let files: string[] = []
+  const baseDir = path.join(process.cwd(), 'public', 'images', 'signs')
+  const entries: SignEntry[] = []
+
+  let wikiMap: Record<string, string> = {}
   try {
-    files = await fs.readdir(signsDir)
-  } catch (err) {
-    files = []
+    const rawMap = await fs.readFile(path.join(process.cwd(), 'wiki-mapping.json'), 'utf8')
+    wikiMap = JSON.parse(rawMap)
+  } catch {
+    wikiMap = {}
   }
 
-  return (
-    <div style={{ padding: 24 }}>
-      <h1 style={{ marginBottom: 16 }}>Road Signs</h1>
-      {files.length === 0 ? (
-        <p>No sign images found in <strong>/public/signs</strong>.</p>
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 16 }}>
-          {files.map((file) => (
-            <div key={file} style={{ border: '1px solid #eee', borderRadius: 8, padding: 8, textAlign: 'center' }}>
-              <img
-                src={`/signs/${file}`}
-                alt={file}
-                style={{ maxWidth: '100%', height: 120, objectFit: 'contain' }}
-              />
-              <div style={{ marginTop: 8, fontSize: 13 }}>{file.replace(/\.svg$/i, '').replace(/[-_]/g, ' ')}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
+  for (const [folder, category] of Object.entries(FOLDER_TO_CATEGORY)) {
+    const dir = path.join(baseDir, folder)
+    try {
+      const files = await fs.readdir(dir)
+      for (const file of files) {
+        if (!file.toLowerCase().endsWith('.svg')) continue
+        const mapped = wikiMap[file]
+        const fallbackName = file
+          .replace(/\.svg$/i, '')
+          .replace(/^indian-road-sign-/i, '')
+          .replace(/-sign-india$/i, '')
+          .replace(/-india$/i, '')
+          .replace(/[-_]+/g, ' ')
+          .trim()
+        const displayName = mapped || (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1))
+        entries.push({
+          id: `${folder}/${file}`,
+          src: `/images/signs/${folder}/${encodeURIComponent(file)}`,
+          name: displayName,
+          category,
+        })
+      }
+    } catch {
+      // Ignore missing folder
+    }
+  }
+
+  return <SignsClient signs={entries} />
 }

@@ -40,7 +40,7 @@ export async function GET(request: Request) {
     return NextResponse.json(list, { 
       status: 200,
       headers: {
-        'Cache-Control': 's-maxage=5, stale-while-revalidate=5'
+        'Cache-Control': 'private, no-store'
       }
     })
   } catch (error) {

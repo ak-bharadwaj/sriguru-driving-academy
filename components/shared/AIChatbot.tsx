@@ -125,7 +125,7 @@ export function AIChatbot() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999] flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9999] flex flex-col items-end">
       
       <AnimatePresence>
         {isOpen && (
@@ -133,43 +133,45 @@ export function AIChatbot() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95, transition: { duration: 0.2 } }}
-            className="mb-4 w-[350px] sm:w-[400px] h-[500px] max-h-[80vh] bg-surface border border-border shadow-2xl rounded-2xl flex flex-col overflow-hidden"
+            className="mb-3 w-[calc(100vw-2rem)] sm:w-[380px] h-[480px] max-h-[78vh] bg-surface border border-border shadow-xl rounded-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="bg-void border-b border-border p-4 flex items-center justify-between shrink-0">
+            <div className="bg-surface-2 border-b border-border p-4 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center">
                   <Bot className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-text-1 text-sm tracking-tight">{academyName} AI</h3>
-                  <p className="text-[10px] text-primary uppercase font-mono tracking-wider font-bold">Online</p>
+                  <h3 className="font-bold text-text-1 text-sm tracking-tight">{academyName} Help</h3>
+                  <p className="text-[11px] text-success font-semibold">Online</p>
                 </div>
               </div>
               <button 
+                type="button"
+                aria-label="Close help assistant"
                 onClick={() => setIsOpen(false)}
-                className="p-2 hover:bg-white/5 rounded-full text-text-3 hover:text-text-1 transition-colors"
+                className="p-2 hover:bg-border/40 rounded-full text-text-2 hover:text-text-1 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Chat History */}
-            <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 scrollbar-thin">
+            <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
               {messages.map((msg) => (
                 <div 
                   key={msg.id} 
                   className={`flex items-start gap-2 max-w-[85%] ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
                 >
                   <div className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center ${
-                    msg.role === 'user' ? 'bg-primary text-white' : 'bg-white/10 text-text-2'
+                    msg.role === 'user' ? 'bg-primary text-white' : 'bg-surface-2 text-text-2 border border-border'
                   }`}>
                     {msg.role === 'user' ? <User className="w-3 h-3" /> : <Bot className="w-3 h-3" />}
                   </div>
                   <div className={`p-3 rounded-2xl text-sm leading-relaxed ${
                     msg.role === 'user' 
                       ? 'bg-primary text-white rounded-tr-none' 
-                      : 'bg-white/5 border border-border text-text-1 rounded-tl-none'
+                      : 'bg-surface-2 border border-border text-text-1 rounded-tl-none'
                   }`}>
                     {renderMessageContent(msg.content)}
                   </div>
@@ -178,10 +180,10 @@ export function AIChatbot() {
               
               {isLoading && (
                 <div className="flex items-start gap-2 max-w-[85%]">
-                  <div className="w-6 h-6 shrink-0 rounded-full bg-white/10 text-text-2 flex items-center justify-center">
+                  <div className="w-6 h-6 shrink-0 rounded-full bg-surface-2 text-text-2 flex items-center justify-center border border-border">
                     <Bot className="w-3 h-3" />
                   </div>
-                  <div className="p-4 rounded-2xl rounded-tl-none bg-white/5 border border-border flex items-center gap-1.5">
+                  <div className="p-4 rounded-2xl rounded-tl-none bg-surface-2 border border-border flex items-center gap-1.5">
                     <div className="w-1.5 h-1.5 rounded-full bg-text-3 animate-bounce" style={{ animationDelay: '0ms' }} />
                     <div className="w-1.5 h-1.5 rounded-full bg-text-3 animate-bounce" style={{ animationDelay: '150ms' }} />
                     <div className="w-1.5 h-1.5 rounded-full bg-text-3 animate-bounce" style={{ animationDelay: '300ms' }} />
@@ -192,19 +194,21 @@ export function AIChatbot() {
             </div>
 
             {/* Input Area */}
-            <div className="p-3 bg-void border-t border-border shrink-0">
+            <div className="p-3 bg-surface-2 border-t border-border shrink-0">
               <form onSubmit={handleSend} className="flex gap-2">
                 <input
                   type="text"
+                  aria-label="Ask a question"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask me anything..."
-                  className="flex-1 bg-white/5 border border-border rounded-xl px-4 py-2.5 text-sm text-text-1 focus:outline-none focus:border-primary/50 transition-colors"
+                  placeholder="Ask about fees, RTO test, timings..."
+                  className="flex-1 bg-surface border border-border rounded-xl px-4 py-2.5 text-sm text-text-1 placeholder:text-text-3 focus:outline-none focus:border-primary transition-colors"
                 />
                 <button 
                   type="submit"
+                  aria-label="Send message"
                   disabled={!input.trim() || isLoading}
-                  className="w-11 h-11 shrink-0 bg-primary hover:bg-primary/90 text-white rounded-xl flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  className="w-11 h-11 shrink-0 bg-primary hover:bg-primary/90 text-white rounded-xl flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-4 h-4 ml-0.5" />}
                 </button>
@@ -217,16 +221,14 @@ export function AIChatbot() {
 
       {/* Floating Action Button */}
       {!isOpen && (
-        <motion.button
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <button
+          type="button"
+          aria-label="Open help assistant"
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.4)] hover:shadow-[0_0_30px_rgba(56,189,248,0.6)] transition-shadow"
+          className="w-12 h-12 sm:w-14 sm:h-14 bg-primary hover:bg-primary/90 text-white rounded-full flex items-center justify-center shadow-lg transition-colors"
         >
-          <Bot className="w-6 h-6 animate-pulse" />
-        </motion.button>
+          <Bot className="w-6 h-6" />
+        </button>
       )}
 
     </div>

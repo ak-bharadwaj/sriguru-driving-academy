@@ -209,20 +209,56 @@ const PAGE_DICT = {
 
 import { useXPStore } from '@/lib/stores/xp-store'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 
-// Import components
-import { ParallelParkingSimulation } from '@/components/student/ParallelParkingSimulation'
-import { ReverseBayParkingSimulation } from '@/components/student/ReverseBayParkingSimulation'
-import { 
-  VehicleStartupSimulation, 
-  SteeringControlSimulation, 
-  ClutchControlSimulation, 
-  HighwayMergingSimulation,
-  ThreePointTurnSimulation,
-  EmergencyBrakingSimulation,
-  RoundaboutSimulation,
-  NightDrivingSimulation
-} from '@/components/student/DynamicHTMLSimulations'
+const SimLoader = () => (
+  <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-text-2 p-6">
+    <RotateCcw className="w-7 h-7 animate-spin text-primary" />
+    <span className="text-xs font-semibold">Loading interactive driving simulator...</span>
+  </div>
+)
+
+// Lazy-load simulation bundles only when the user opens a simulation lesson
+const ParallelParkingSimulation = dynamic(
+  () => import('@/components/student/ParallelParkingSimulation').then(m => m.ParallelParkingSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const ReverseBayParkingSimulation = dynamic(
+  () => import('@/components/student/ReverseBayParkingSimulation').then(m => m.ReverseBayParkingSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const VehicleStartupSimulation = dynamic(
+  () => import('@/components/student/DynamicHTMLSimulations').then(m => m.VehicleStartupSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const SteeringControlSimulation = dynamic(
+  () => import('@/components/student/DynamicHTMLSimulations').then(m => m.SteeringControlSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const ClutchControlSimulation = dynamic(
+  () => import('@/components/student/DynamicHTMLSimulations').then(m => m.ClutchControlSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const HighwayMergingSimulation = dynamic(
+  () => import('@/components/student/DynamicHTMLSimulations').then(m => m.HighwayMergingSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const ThreePointTurnSimulation = dynamic(
+  () => import('@/components/student/DynamicHTMLSimulations').then(m => m.ThreePointTurnSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const EmergencyBrakingSimulation = dynamic(
+  () => import('@/components/student/DynamicHTMLSimulations').then(m => m.EmergencyBrakingSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const RoundaboutSimulation = dynamic(
+  () => import('@/components/student/DynamicHTMLSimulations').then(m => m.RoundaboutSimulation),
+  { ssr: false, loading: SimLoader }
+)
+const NightDrivingSimulation = dynamic(
+  () => import('@/components/student/DynamicHTMLSimulations').then(m => m.NightDrivingSimulation),
+  { ssr: false, loading: SimLoader }
+)
 import { SignCard } from '@/components/student/SignCard'
 
 // Import signs & questions data from RTO page
@@ -597,31 +633,24 @@ export default function StudentLearnPortal() {
 
   return (
     <div className="min-h-screen bg-void text-text-1 relative pb-24 overflow-x-hidden font-body">
-      
-      {/* Visual background glows */}
-      <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-20 right-0 w-[600px] h-[600px] bg-accent/5 rounded-full blur-[140px] pointer-events-none" />
-
       {/* Page Content Container */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 md:pt-32 flex flex-col gap-6 items-center">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 md:pt-10 flex flex-col gap-6 items-center">
         
         {/* Page Header */}
-        <header className="w-full pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border/60">
+        <header className="w-full pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border">
           <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-primary font-bold">Acquisition Hub</span>
-            <h1 className="text-3xl font-extrabold text-text-1 font-display tracking-tight mt-0.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">Step-by-Step Driving Lessons</span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-text-1 font-display tracking-tight mt-0.5">
               {t.academyTitle}
             </h1>
-            <p className="text-xs text-text-2 mt-1">
+            <p className="text-sm text-text-2 mt-1">
               {t.academyDesc}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2 sm:items-center">
-
-
-            <div className="bg-surface/50 border border-border px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-xs">
-              <span className="text-[10px] font-mono text-text-3">{t.studentCadet}</span>
+            <div className="bg-surface border border-border px-3.5 py-1.5 rounded-full flex items-center gap-2">
+              <span className="text-xs font-medium text-text-2">{t.studentCadet}</span>
               <span className="text-xs font-bold text-accent font-mono">
                 {t.level} {level}
               </span>
@@ -1033,8 +1062,10 @@ export default function StudentLearnPortal() {
               >
                 {/* Close button — top right, above everything */}
                 <button
+                  type="button"
+                  aria-label="Close lesson details"
                   onClick={() => setSelectedCard(null)}
-                  className="absolute top-3 right-3 z-50 p-2.5 bg-void/80 border border-border/60 rounded-full text-text-2 hover:text-white transition-colors shadow-lg"
+                  className="absolute top-3 right-3 z-50 p-2.5 bg-surface/90 border border-border rounded-full text-text-2 hover:text-text-1 transition-colors shadow-sm"
                 >
                   <X className="w-5 h-5" />
                 </button>

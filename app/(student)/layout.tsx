@@ -3,9 +3,8 @@
 import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, BookOpen, BarChart2, User, Zap, Gamepad2 } from 'lucide-react'
+import { Home, BookOpen, Award, BarChart2, User, Car } from 'lucide-react'
 
-// Gamification Overlays
 import { XPToast } from '@/components/shared/XPToast'
 import { LevelUpOverlay } from '@/components/shared/LevelUpOverlay'
 import { BadgeReveal } from '@/components/shared/BadgeReveal'
@@ -19,6 +18,7 @@ import { useNotifications } from '@/hooks/useNotifications'
 import { useXPStore } from '@/lib/stores/xp-store'
 
 type NavTab = {
+  id: string
   label: string
   labelHI: string
   labelTE: string
@@ -27,11 +27,12 @@ type NavTab = {
   isCenter?: boolean
 }
 
-const BOTTOM_NAV: NavTab[] = [
-  { label: 'Home',     labelHI: 'होम',        labelTE: 'హోమ్',       path: '/student/dashboard',    icon: Home },
-  { label: 'Learn',    labelHI: 'सीखें',      labelTE: 'నేర్చుకో',   path: '/student/learn',        icon: BookOpen },
-  { label: 'Analysis', labelHI: 'विश्लेषण',   labelTE: 'విశ్లేషణ',   path: '/student/leaderboard',  icon: BarChart2 },
-  { label: 'Profile',  labelHI: 'प्रोफ़ाइल', labelTE: 'ప్రొఫైల్',   path: '/student/profile',      icon: User },
+const STUDENT_NAV: NavTab[] = [
+  { id: 'nav-home',     label: 'Home',     labelHI: 'होम',      labelTE: 'హోమ్',      path: '/student/dashboard',   icon: Home },
+  { id: 'nav-learn',    label: 'Practice', labelHI: 'अभ्यास',   labelTE: 'ప్రాక్టీస్', path: '/student/learn',       icon: BookOpen },
+  { id: 'nav-rto',      label: 'RTO Test', labelHI: 'RTO टेस्ट', labelTE: 'RTO టెస్ట్', path: '/student/rto',         icon: Award, isCenter: true },
+  { id: 'nav-analysis', label: 'Ranks',    labelHI: 'रैंक',     labelTE: 'ర్యాంక్',    path: '/student/leaderboard', icon: BarChart2 },
+  { id: 'nav-profile',  label: 'Profile',  labelHI: 'प्रोफ़ाइल', labelTE: 'ప్రొఫైల్',  path: '/student/profile',     icon: User },
 ]
 
 const HIDDEN_NAV_PATHS = ['/student/onboarding']
@@ -41,20 +42,18 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
   const { language } = useLanguageStore()
   const lang = language.toUpperCase()
   const { addToast } = useXPStore()
-  
-  // Call useNotifications to register native browser notifications and poll in the background
+
   useNotifications()
 
   const hideNav = HIDDEN_NAV_PATHS.includes(pathname)
-
   const [mounted, setMounted] = React.useState(false)
+
   React.useEffect(() => {
     setMounted(true)
 
-    // Weekly Reset check
     const lastResetStr = localStorage.getItem('last_weekly_reset_time')
     const now = new Date()
-    
+
     const shouldReset = () => {
       if (!lastResetStr) {
         localStorage.setItem('last_weekly_reset_time', Date.now().toString())
@@ -65,13 +64,8 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
         localStorage.setItem('last_weekly_reset_time', Date.now().toString())
         return false
       }
-      
       const last = new Date(lastResetTime)
-      // 7 days check
-      if (now.getTime() - last.getTime() >= 7 * 24 * 60 * 60 * 1000) {
-        return true
-      }
-      // Calendar week boundary check (week starts on Monday)
+      if (now.getTime() - last.getTime() >= 7 * 24 * 60 * 60 * 1000) return true
       const getStartOfWeek = (d: Date) => {
         const date = new Date(d)
         const day = date.getDay()
@@ -87,11 +81,10 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
       localStorage.removeItem('completed_skills')
       localStorage.removeItem('completed_signs')
       localStorage.setItem('last_weekly_reset_time', Date.now().toString())
-      
       setTimeout(() => {
         addToast({
-          title: "Weekly Reset!",
-          description: "All training modules and road signs have been refreshed for the new week! Learn again to earn more XP.",
+          title: 'Weekly Refresh',
+          description: 'Practice cards and road signs are refreshed for this week.',
           type: 'xp'
         })
       }, 1000)
@@ -99,7 +92,7 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
   }, [addToast])
 
   const getLabel = (tab: NavTab) => {
-    if (!mounted) return tab.label // Safe fallback for server-matching
+    if (!mounted) return tab.label
     if (lang === 'HI') return tab.labelHI
     if (lang === 'TE') return tab.labelTE
     return tab.label
@@ -108,94 +101,115 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
   const isTabActive = (tab: NavTab) => pathname === tab.path || pathname.startsWith(tab.path + '/')
 
   return (
-    <div className="w-full flex flex-col bg-[rgb(var(--color-void))] relative font-body text-[rgb(var(--color-text-1))] transition-colors duration-300">
-
-      {/* Main Content — padded bottom to clear nav bar */}
-      <div className={`flex-1 ${hideNav ? '' : 'pb-24'}`}>
-        {children}
-      </div>
-
+    <div className="w-full min-h-screen flex flex-col bg-void relative font-body text-text-1 transition-colors duration-200">
+      {/* Desktop Top Navigation (replaces awkward mobile bottom bar on large screens) */}
       {!hideNav && (
-        <>
-          {/* Language & Theme toggles — standard solid pill bottom-right (hidden on mobile, shown on desktop) */}
-          <div className="hidden md:block fixed bottom-[96px] right-4 z-[500] animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex items-center gap-1.5 p-1.5 bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))] rounded-full shadow-lg">
-              <ThemeToggle />
-              <LanguageToggle />
-            </div>
-          </div>
+        <header className="hidden md:block sticky top-0 z-[400] bg-surface/95 backdrop-blur-md border-b border-border">
+          <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+            <Link href="/student/dashboard" className="flex items-center gap-2.5 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center">
+                <Car className="w-5 h-5" />
+              </div>
+              <span className="font-display font-bold text-base text-text-1">Sri Guru Student</span>
+            </Link>
 
-          {/* Bottom Navigation Bar */}
-          <div
-            className="fixed bottom-0 inset-x-0 z-[400] bg-[rgb(var(--color-surface))] border-t border-[rgb(var(--color-border))]"
-            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-          >
-            <nav
-              aria-label="Student navigation"
-              className="flex items-center justify-around px-2 h-[72px] max-w-lg mx-auto relative"
-            >
-              {BOTTOM_NAV.map((tab) => {
+            <nav aria-label="Student desktop navigation" className="flex items-center gap-1">
+              {STUDENT_NAV.map((tab) => {
                 const active = isTabActive(tab)
                 const Icon = tab.icon
                 const label = getLabel(tab)
-
-                if (tab.isCenter) {
-                  return (
-                    <Link
-                      key={tab.path}
-                      id={`nav-${tab.label.toLowerCase()}`}
-                      href={tab.path}
-                      aria-label={label}
-                      className="relative -top-6 flex flex-col items-center justify-center gap-1.5 group w-16"
-                    >
-                      <div className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-105 active:scale-95 border-4 border-[rgb(var(--color-void))] ${
-                        active
-                          ? 'bg-accent shadow-accent/30'
-                          : 'bg-[rgb(var(--color-primary))] shadow-primary/30'
-                      }`}>
-                        <Icon className="w-6 h-6 text-white stroke-[2.5]" />
-                      </div>
-                      <span className={`text-[12px] font-bold uppercase tracking-wider transition-colors ${
-                        active ? 'text-accent' : 'text-[rgb(var(--color-text-3))]'
-                      }`}>
-                        {label}
-                      </span>
-                    </Link>
-                  )
-                }
-
                 return (
                   <Link
                     key={tab.path}
-                    id={`nav-${tab.label.toLowerCase()}`}
                     href={tab.path}
-                    aria-label={label}
                     aria-current={active ? 'page' : undefined}
-                    className="flex flex-col items-center justify-center w-16 h-full gap-1 pt-2 relative transition-colors duration-200"
-                  >
-                    {/* Active indicator pill */}
-                    {active && (
-                      <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[3px] rounded-full bg-[rgb(var(--color-primary))]" />
-                    )}
-                    <Icon className={`w-5 h-5 transition-all duration-200 ${
+                    className={`px-3.5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-colors ${
                       active
-                        ? 'text-[rgb(var(--color-primary))] stroke-[2.5]'
-                        : 'text-[rgb(var(--color-text-3))] stroke-2'
-                    }`} />
-                    <span className={`text-[13px] font-bold transition-colors ${
-                      active ? 'text-[rgb(var(--color-primary))]' : 'text-[rgb(var(--color-text-3))]'
-                    }`}>
-                      {label}
-                    </span>
+                        ? 'bg-primary text-white'
+                        : 'text-text-2 hover:text-text-1 hover:bg-surface-2'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{label}</span>
                   </Link>
                 )
               })}
             </nav>
+
+            <div className="flex items-center gap-2">
+              <LanguageToggle dropdownDirection="down" />
+              <ThemeToggle />
+            </div>
           </div>
-        </>
+        </header>
       )}
 
-      {/* Gamification Overlays */}
+      {/* Main Content */}
+      <div className={`flex-1 ${hideNav ? '' : 'pb-24 md:pb-10'}`}>
+        {children}
+      </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      {!hideNav && (
+        <div
+          className="md:hidden fixed bottom-0 inset-x-0 z-[400] bg-surface border-t border-border pb-safe"
+        >
+          <nav
+            aria-label="Student mobile navigation"
+            className="flex items-center justify-around px-2 h-[72px] max-w-lg mx-auto relative"
+          >
+            {STUDENT_NAV.map((tab) => {
+              const active = isTabActive(tab)
+              const Icon = tab.icon
+              const label = getLabel(tab)
+
+              if (tab.isCenter) {
+                return (
+                  <Link
+                    key={tab.path}
+                    id={tab.id}
+                    href={tab.path}
+                    aria-label={label}
+                    aria-current={active ? 'page' : undefined}
+                    className="relative -top-5 flex flex-col items-center justify-center gap-1 min-w-[56px]"
+                  >
+                    <div
+                      className={`w-13 h-13 w-14 h-14 rounded-full flex items-center justify-center shadow-md border-4 border-void transition-transform active:scale-95 ${
+                        active ? 'bg-accent text-white' : 'bg-primary text-white'
+                      }`}
+                    >
+                      <Icon className="w-6 h-6 stroke-[2.2]" />
+                    </div>
+                    <span className={`text-[11px] font-bold leading-none ${active ? 'text-accent' : 'text-text-2'}`}>
+                      {label}
+                    </span>
+                  </Link>
+                )
+              }
+
+              return (
+                <Link
+                  key={tab.path}
+                  id={tab.id}
+                  href={tab.path}
+                  aria-label={label}
+                  aria-current={active ? 'page' : undefined}
+                  className="flex flex-col items-center justify-center min-w-[56px] h-full gap-1 pt-1 relative"
+                >
+                  {active && (
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[3px] rounded-full bg-primary" />
+                  )}
+                  <Icon className={`w-5 h-5 ${active ? 'text-primary stroke-[2.4]' : 'text-text-3 stroke-2'}`} />
+                  <span className={`text-[11px] font-semibold leading-none ${active ? 'text-primary' : 'text-text-2'}`}>
+                    {label}
+                  </span>
+                </Link>
+              )
+            })}
+          </nav>
+        </div>
+      )}
+
       <XPToast />
       <LevelUpOverlay />
       <BadgeReveal />

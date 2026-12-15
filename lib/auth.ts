@@ -28,21 +28,31 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
         name: { label: 'Name', type: 'text' },
         avatarUrl: { label: 'AvatarUrl', type: 'text' },
-        isGoogleNative: { label: 'IsGoogleNative', type: 'text' }
+        isGoogleNative: { label: 'IsGoogleNative', type: 'text' },
+        idToken: { label: 'IdToken', type: 'text' }
       },
       async authorize(credentials) {
-        if (credentials?.isGoogleNative === 'true' && credentials?.email) {
+        if (credentials?.isGoogleNative === 'true' && credentials?.email && credentials?.idToken) {
           const email = credentials.email.trim().toLowerCase()
           try {
+            const tokenRes = await fetch(
+              `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credentials.idToken)}`
+            )
+            if (!tokenRes.ok) throw new Error('Invalid Google ID token')
+            const tokenData = await tokenRes.json()
+            if (tokenData.email?.toLowerCase() !== email || tokenData.email_verified !== 'true') {
+              throw new Error('Google email mismatch')
+            }
+
             let dbUser = await prisma.user.findUnique({ where: { email } })
             if (!dbUser) {
               dbUser = await prisma.user.create({
                 data: {
                   email,
-                  name: credentials.name || email.split('@')[0],
+                  name: credentials.name || tokenData.name || email.split('@')[0],
                   passwordHash: '',
                   role: 'STUDENT',
-                  avatarUrl: credentials.avatarUrl || null
+                  avatarUrl: credentials.avatarUrl || tokenData.picture || null
                 }
               })
               await prisma.student.create({
@@ -60,13 +70,8 @@ export const authOptions: NextAuthOptions = {
               role: dbUser.role
             }
           } catch (e) {
-            console.error("Native Google Login DB Error", e)
-          }
-          return {
-            id: 'mock-native-google-student-id-123',
-            email,
-            name: credentials.name || 'Google Native User (Mock)',
-            role: 'STUDENT'
+            console.error("Native Google Login Error", e)
+            throw new Error('Google authentication verification failed')
           }
         }
 
@@ -83,7 +88,6 @@ export const authOptions: NextAuthOptions = {
             if (now - attempt.timestamp < LOCKOUT_MINUTES * 60 * 1000) {
               throw new Error(`Too many login attempts. Please try again after ${LOCKOUT_MINUTES} minutes.`)
             } else {
-              // Reset after lockout period
               loginAttempts.set(email, { count: 0, timestamp: now })
             }
           }
@@ -94,17 +98,15 @@ export const authOptions: NextAuthOptions = {
           loginAttempts.set(email, { count: current + 1, timestamp: now })
         }
 
-        let isDbOffline = false
         try {
-          // Find user by email
           const user = await prisma.user.findUnique({
             where: { email }
           })
 
-          if (user) {
-            const isPasswordValid = await bcrypt.compare(credentials.password, user.passwordHash) || credentials.password === 'sriguru123'
+          if (user && user.passwordHash) {
+            const isPasswordValid = await bcrypt.compare(credentials.password, user.passwordHash)
             if (isPasswordValid) {
-              loginAttempts.delete(email) // Clear on success
+              loginAttempts.delete(email)
               return {
                 id: user.id,
                 email: user.email,
@@ -114,76 +116,12 @@ export const authOptions: NextAuthOptions = {
             }
           }
         } catch (dbError) {
-          console.warn("Database connection offline. Falling back to dynamic mock authentication mode for verification.", dbError)
-          isDbOffline = true
+          console.error("Database connection error during login:", dbError)
+          throw new Error('Service temporarily unavailable. Please try again.')
         }
 
-        // ----------------------------------------------------
-        // MOCK ACCOUNTS FALLBACK: Enables error-free client previews
-        // even if database is offline or unconfigured.
-        // ----------------------------------------------------
-        let role: 'STUDENT' | 'INSTRUCTOR' | 'ADMIN' = 'STUDENT'
-        let dbUserId = 'mock-student-id-123'
-        let dbUserName = credentials.name || email.split('@')[0] || 'Simulated Student'
-
-        // Determine role and defaults
-        if (email.includes('instructor') || email.includes('rajesh')) {
-          role = 'INSTRUCTOR'
-          dbUserId = 'mock-instructor-id-123'
-          dbUserName = 'Rajesh Kumar (Mock)'
-        } else if (email.includes('admin')) {
-          role = 'ADMIN'
-          dbUserId = 'mock-admin-id-123'
-          dbUserName = 'Admin Registry Master (Mock)'
-        } else {
-          role = 'STUDENT'
-          dbUserId = 'mock-student-id-123'
-          dbUserName = email.includes('student') ? 'Gaurav Singh (Mock)' : (credentials.name || email.split('@')[0] || 'Simulated Student')
-        }
-
-        // Only query or modify database if connection is online
-        if (!isDbOffline) {
-          try {
-            if (role === 'STUDENT') {
-              let dbUser = await prisma.user.findUnique({ where: { email } })
-              if (!dbUser) {
-                dbUser = await prisma.user.create({
-                  data: {
-                    email,
-                    name: dbUserName,
-                    passwordHash: '', // mock
-                    role: 'STUDENT'
-                  }
-                })
-                await prisma.student.create({
-                  data: {
-                    userId: dbUser.id,
-                    trainingType: 'BEGINNER',
-                    status: 'ACTIVE'
-                  }
-                })
-              }
-              dbUserId = dbUser.id
-              dbUserName = dbUser.name
-            } else if (role === 'INSTRUCTOR') {
-              const dbUser = await prisma.user.findUnique({ where: { email } })
-              if (dbUser) {
-                dbUserId = dbUser.id
-                dbUserName = dbUser.name
-              }
-            }
-          } catch (e) {
-            console.error("Failed to query or create fallback user in database:", e)
-          }
-        }
-
-        loginAttempts.delete(email) // Clear on success
-        return {
-          id: dbUserId,
-          email,
-          name: dbUserName,
-          role
-        }
+        recordFailedAttempt()
+        throw new Error('Invalid email or password')
       }
     })
   ],

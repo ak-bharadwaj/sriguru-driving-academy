@@ -4,11 +4,13 @@ import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { signIn, getSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { Lock, Mail, Loader2, ArrowRight, ShieldCheck, CarFront } from 'lucide-react'
-import Image from 'next/image'
+import { Lock, Mail, Loader2, ArrowRight, ArrowLeft, CarFront } from 'lucide-react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Capacitor } from '@capacitor/core'
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in'
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
+import { LanguageToggle } from '@/components/shared/LanguageToggle'
+import Link from 'next/link'
 
 // ELEGANT SPRING VARIANTS
 const fadeUpSpring = {
@@ -82,7 +84,7 @@ export default function CentralLoginHub() {
             name: result.displayName || '',
             avatarUrl: result.imageUrl || '',
             isGoogleNative: 'true',
-            password: 'google-auth-bypass-secure'
+            idToken: (result as { idToken?: string }).idToken || ''
           })
           
           if (res?.error) {
@@ -117,60 +119,51 @@ export default function CentralLoginHub() {
   }
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-void relative overflow-hidden font-body px-4 py-8">
-      {/* ----------------------------------------------------
-          CINEMATIC BACKGROUND
-          ---------------------------------------------------- */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/20 via-void to-void" />
-        <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] bg-primary/20 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-[20%] -left-[10%] w-[60%] h-[60%] bg-accent/10 rounded-full blur-[140px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full opacity-5" />
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-void relative overflow-hidden font-body px-4 pt-20 pb-12">
+      {/* Top Bar with Home Link + Language & Theme Controls */}
+      <div className="fixed top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-6 h-16 bg-surface/90 backdrop-blur-md border-b border-border">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-2 hover:text-text-1">
+          <ArrowLeft className="w-4 h-4" />
+          <span>Home</span>
+        </Link>
+        <div className="flex items-center gap-2">
+          <LanguageToggle dropdownDirection="down" />
+          <ThemeToggle />
+        </div>
       </div>
 
-      {/* ----------------------------------------------------
-          GLASSMORPHISM LOGIN CARD
-          ---------------------------------------------------- */}
-      <motion.div 
-        variants={fadeUpSpring}
-        initial="hidden"
-        animate="show"
-        className="relative z-10 w-full max-w-[480px] flex flex-col"
-      >
+      {/* Login Card Container */}
+      <div className="relative z-10 w-full max-w-[460px] flex flex-col">
         {/* Brand Header */}
-        <div className="flex flex-col items-center justify-center mb-10 text-center">
-          <h1 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-text-1 mb-2">
+        <div className="flex flex-col items-center justify-center mb-8 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center mb-4 shadow-sm">
+            <CarFront className="w-6 h-6" />
+          </div>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-text-1 mb-2">
             {t('auth.title1')} <span className="text-primary">{t('auth.title2')}</span>
           </h1>
-          <p className="text-sm text-text-3 font-medium px-4">
+          <p className="text-sm text-text-2 px-4 leading-relaxed">
             {t('auth.subtitle')}
           </p>
         </div>
 
         {/* Auth Form Card */}
-        <motion.div 
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="bg-surface/80 backdrop-blur-xl border border-border/50 shadow-app-hover rounded-[32px] p-8 sm:p-10 relative overflow-hidden"
-        >
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary via-blue-400 to-accent" />
-
-          <div className="mb-8">
-            <h2 className="text-2xl font-display font-bold text-text-1 mb-1 tracking-tight">
+        <div className="bg-surface border border-border shadow-app rounded-2xl p-6 sm:p-8 relative">
+          <div className="mb-6">
+            <h2 className="text-xl font-display font-bold text-text-1 mb-1 tracking-tight">
               {t('auth.welcome')}
             </h2>
-            <p className="text-text-3 text-sm font-medium">
+            <p className="text-text-2 text-sm">
               {t('auth.welcomeSub')}
             </p>
             
             <AnimatePresence>
               {errorMsg && (
                 <motion.div 
-                  initial={{ opacity: 0, height: 0, y: -10 }}
-                  animate={{ opacity: 1, height: 'auto', y: 0 }}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="mt-6 p-4 bg-danger/10 border border-danger/20 text-danger text-sm rounded-2xl font-medium flex items-center gap-3"
+                  className="mt-4 p-3.5 bg-danger/10 border border-danger/25 text-danger text-sm rounded-xl font-medium flex items-center gap-2.5"
                 >
                   <Lock className="w-4 h-4 shrink-0" />
                   {errorMsg}
@@ -184,7 +177,7 @@ export default function CentralLoginHub() {
             type="button"
             onClick={handleGoogleLogin}
             disabled={isAuthenticating}
-            className="w-full flex items-center justify-center gap-3 py-4 bg-white hover:bg-gray-50 dark:bg-white/10 dark:hover:bg-white/15 border border-gray-200 dark:border-white/10 rounded-2xl font-bold text-sm text-gray-700 dark:text-white transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0 mb-2"
+            className="w-full flex items-center justify-center gap-3 py-3.5 bg-surface-2 hover:bg-border/50 border border-border rounded-xl font-semibold text-sm text-text-1 transition-colors disabled:opacity-60 mb-4"
           >
             {/* Google Logo SVG */}
             <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -197,41 +190,43 @@ export default function CentralLoginHub() {
           </button>
 
           {/* Divider */}
-          <div className="relative flex items-center gap-3 my-2">
-            <div className="flex-1 h-px bg-border/60" />
-            <span className="text-[11px] font-mono text-text-3 uppercase tracking-widest">{t('auth.orEmail')}</span>
-            <div className="flex-1 h-px bg-border/60" />
+          <div className="relative flex items-center gap-3 my-4">
+            <div className="flex-1 h-px bg-border" />
+            <span className="text-xs font-medium text-text-3">{t('auth.orEmail')}</span>
+            <div className="flex-1 h-px bg-border" />
           </div>
 
-          <form onSubmit={handleLogin} className="flex flex-col gap-5 mt-4">
-            <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-text-3 ml-1 font-mono uppercase tracking-widest">{t('auth.email')}</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-3 group-focus-within:text-primary transition-colors">
-                  <Mail className="w-5 h-5" />
+          <form onSubmit={handleLogin} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="login-email" className="text-xs font-semibold text-text-2">{t('auth.email')}</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-3">
+                  <Mail className="w-4 h-4" />
                 </div>
                 <input 
+                  id="login-email"
                   name="email"
                   type="email" 
                   required
-                  placeholder="hello@example.com"
-                  className="w-full bg-void/30 hover:bg-void/50 border border-border/50 rounded-2xl pl-12 pr-4 py-4 text-text-1 placeholder:text-text-3/50 focus:outline-none focus:bg-surface focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all shadow-sm font-body text-sm font-medium"
+                  placeholder="you@gmail.com"
+                  className="w-full bg-void border border-border rounded-xl pl-10 pr-4 py-3 text-text-1 placeholder:text-text-3 focus:outline-none focus:border-primary text-sm"
                 />
               </div>
             </div>
             
-            <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-text-3 ml-1 font-mono uppercase tracking-widest">{t('auth.pass')}</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-3 group-focus-within:text-primary transition-colors">
-                  <Lock className="w-5 h-5" />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="login-password" className="text-xs font-semibold text-text-2">{t('auth.pass')}</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-3">
+                  <Lock className="w-4 h-4" />
                 </div>
                 <input 
+                  id="login-password"
                   name="password"
                   type="password" 
                   required
                   placeholder="••••••••"
-                  className="w-full bg-void/30 hover:bg-void/50 border border-border/50 rounded-2xl pl-12 pr-4 py-4 text-text-1 placeholder:text-text-3/50 focus:outline-none focus:bg-surface focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all shadow-sm font-body text-sm font-medium"
+                  className="w-full bg-void border border-border rounded-xl pl-10 pr-4 py-3 text-text-1 placeholder:text-text-3 focus:outline-none focus:border-primary text-sm"
                 />
               </div>
             </div>
@@ -239,56 +234,41 @@ export default function CentralLoginHub() {
             <button 
               type="submit" 
               disabled={isAuthenticating}
-              className="w-full mt-6 py-4 bg-primary hover:bg-primary/95 text-white font-bold rounded-2xl transition-all duration-300 shadow-xl shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-1 flex items-center justify-center gap-3 disabled:opacity-70 disabled:hover:translate-y-0 relative overflow-hidden group"
+              className="w-full mt-2 py-3.5 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-60 text-sm"
             >
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-[150%] group-hover:translate-x-[150%] transition-transform duration-700 ease-in-out" />
-              
               {isAuthenticating ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  <span className="font-display tracking-wide">{t('auth.authBtn')}</span>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>{t('auth.authBtn')}</span>
                 </>
               ) : (
                 <>
-                  <span className="font-display tracking-wide text-[15px]">{t('auth.loginBtn')}</span>
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                  <span>{t('auth.loginBtn')}</span>
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
             
-            <div className="mt-2 text-center flex flex-col items-center justify-center">
-              <span className="text-[13px] text-text-3 font-medium">{t('auth.signupPrompt')}</span>
+            <div className="mt-2 pt-4 border-t border-border text-center flex flex-col items-center justify-center gap-1">
+              <span className="text-xs text-text-2">{t('auth.signupPrompt')}</span>
               <button 
                 type="button" 
-                onClick={() => {
-                  if (Capacitor.isNativePlatform()) {
-                    window.open('https://sriguru-driving-academy-two.vercel.app/booking', '_system')
-                  } else {
-                    window.open('https://sriguru-driving-academy-two.vercel.app/booking', '_blank')
-                  }
-                }}
-                className="mt-1 text-[13px] text-primary font-bold hover:underline transition-all"
+                onClick={() => router.push('/booking')}
+                className="text-sm text-primary font-semibold hover:underline"
               >
                 {t('auth.signupBtn')}
               </button>
             </div>
           </form>
-
-        </motion.div>
+        </div>
 
         {/* Bottom Support Link */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6, duration: 1 }}
-          className="mt-8 flex items-center justify-center text-center"
-        >
-          <button type="button" className="text-xs text-text-2 hover:text-primary font-semibold transition-colors duration-200">
+        <div className="mt-6 flex items-center justify-center text-center">
+          <a href="tel:+919642589121" className="text-xs text-text-2 hover:text-primary font-semibold transition-colors">
             {t('auth.support')}
-          </button>
-        </motion.div>
-
-      </motion.div>
+          </a>
+        </div>
+      </div>
     </div>
   )
 }

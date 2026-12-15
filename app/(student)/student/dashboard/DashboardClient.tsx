@@ -391,37 +391,38 @@ export default function DashboardClient({ initialDbData }: StudentDashboardProps
   return (
     <div className="min-h-screen bg-[rgb(var(--color-void))] text-[rgb(var(--color-text-1))] font-body relative pb-28 transition-colors duration-300">
       
-      <div className="bg-[rgb(var(--color-primary))] rounded-b-[40px] pt-12 pb-32 px-6 relative overflow-hidden text-white shadow-md">
-        <div className="absolute -top-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-2xl" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-white/5 rounded-full blur-3xl" />
-        
-        <div className="max-w-md mx-auto relative z-10">
-          <div className="flex justify-between items-start">
+      <div className="bg-primary rounded-b-3xl pt-8 pb-24 px-5 relative text-white">
+        <div className="max-w-md md:max-w-3xl mx-auto relative z-10">
+          <div className="flex justify-between items-start gap-4">
             <div>
-              <p className="text-white/80 font-medium text-lg">{t.welcomeBack}</p>
-              <h1 className="text-3xl font-bold font-display mt-1">{student.name}</h1>
-              <p className="text-white/60 text-sm mt-1">{currentDate}</p>
+              <p className="text-white/85 font-medium text-base">{t.welcomeBack}</p>
+              <h1 className="text-2xl sm:text-3xl font-bold font-display mt-0.5">{student.name}</h1>
+              <p className="text-white/75 text-xs sm:text-sm mt-1">{currentDate}</p>
             </div>
-            <div className="flex items-center gap-2.5 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3">
               {/* Theme & Language Toggles for mobile header (hidden on desktop) */}
-              <div className="flex items-center gap-1 p-1 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full shadow-lg md:hidden">
+              <div className="flex items-center gap-1 p-1 bg-white/15 border border-white/25 rounded-full md:hidden">
                 <ThemeToggle />
                 <LanguageToggle dropdownDirection="down" />
               </div>
 
-              <Link href="/student/notifications" className="relative w-12 h-12 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors backdrop-blur-md">
-                <Bell className="w-6 h-6 text-white" />
+              <Link
+                href="/student/notifications"
+                aria-label="Notifications"
+                className="relative w-11 h-11 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
+              >
+                <Bell className="w-5 h-5 text-white" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full border border-white text-[10px] font-bold flex items-center justify-center text-white">
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-danger rounded-full border-2 border-primary text-[10px] font-bold flex items-center justify-center text-white">
                     {unreadCount}
                   </span>
                 )}
               </Link>
-              <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-white/20 shadow-lg">
+              <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-white/30 shrink-0">
                 {student.avatarUrl ? (
                   <Image src={student.avatarUrl} alt={student.name} fill className="object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-white/20 flex items-center justify-center text-white text-xl font-bold">
+                  <div className="w-full h-full bg-white/20 flex items-center justify-center text-white text-lg font-bold">
                     {student.name.charAt(0)}
                   </div>
                 )}
@@ -431,20 +432,20 @@ export default function DashboardClient({ initialDbData }: StudentDashboardProps
         </div>
       </div>
 
-      <div className="max-w-md mx-auto px-5 -mt-20 relative z-10 flex flex-col gap-6">
+      <div className="max-w-md md:max-w-3xl mx-auto px-4 sm:px-5 -mt-14 relative z-10 flex flex-col gap-6">
 
 
-        <div className="bg-[rgb(var(--color-surface))] rounded-[28px] shadow-app p-8 flex flex-col items-center text-center border border-[rgb(var(--color-border))]">
-          <h2 className="text-lg font-bold font-display text-[rgb(var(--color-text-1))]">{t.courseProgress}</h2>
-          <p className="text-sm text-[rgb(var(--color-text-2))] mt-1">{t.totalCompletion}</p>
+        <div className="bg-surface rounded-2xl shadow-app p-6 sm:p-8 flex flex-col items-center text-center border border-border">
+          <h2 className="text-lg font-bold font-display text-text-1">{t.courseProgress}</h2>
+          <p className="text-sm text-text-2 mt-1">{t.totalCompletion}</p>
           
-          <div className="relative mt-8 mb-6 flex items-center justify-center">
-            <svg width="140" height="140" viewBox="0 0 120 120" className="transform -rotate-90 drop-shadow-md">
+          <div className="relative mt-6 mb-5 flex items-center justify-center">
+            <svg width="140" height="140" viewBox="0 0 120 120" className="transform -rotate-90">
               <circle
                 cx="60"
                 cy="60"
                 r={radius}
-                stroke="var(--color-border)"
+                stroke="rgb(var(--color-border))"
                 strokeWidth="8"
                 fill="none"
               />
@@ -459,14 +460,13 @@ export default function DashboardClient({ initialDbData }: StudentDashboardProps
                 style={{
                   strokeDasharray: circumference,
                   strokeDashoffset: strokeDashoffset,
-                  transition: 'stroke-dashoffset 1s ease-in-out'
+                  transition: 'stroke-dashoffset 0.8s ease-out'
                 }}
               />
               <defs>
                 <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#4579FF" />
-                  <stop offset="50%" stopColor="#8B5CF6" />
-                  <stop offset="100%" stopColor="#F59E0B" />
+                  <stop offset="0%" stopColor="#1D4ED8" />
+                  <stop offset="100%" stopColor="#059669" />
                 </linearGradient>
               </defs>
             </svg>

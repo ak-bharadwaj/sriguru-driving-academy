@@ -1,169 +1,199 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { BookOpen, Download, Globe, Award, Sparkles, Smartphone, ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { BookOpen, Download, Globe, Smartphone, ArrowRight, ShieldCheck, CheckCircle2, PlayCircle } from "lucide-react";
 import Link from "next/link";
+import { useLanguageStore } from "@/store/languageStore";
+
+const STUDY_DICT = {
+  EN: {
+    badge: "Free RTO Practice & App",
+    title: "RTO Study & Mock Test Portal",
+    subtitle: "Prepare for your Learner License (LLR) and Driving License (DL) exam with official-style questions, road signs, and driving simulations.",
+    webTitle: "Practice Online Now",
+    webDesc: "Use our full student learning portal in your browser — works on any phone, tablet, or computer.",
+    webList: [
+      "150+ real RTO exam questions with explanations",
+      "240+ Indian road signs with clear meanings",
+      "Interactive parking & clutch driving simulations",
+      "Works in English, Hindi, and Telugu"
+    ],
+    webBtn: "Open Practice Portal",
+    signsBtn: "Browse All Road Signs",
+    apkTitle: "Download Android App (APK)",
+    apkDesc: "Install our 3.9 MB Android app on your phone for one-tap access to mock tests, simulations, and your class schedule.",
+    apkList: [
+      "Fast 3.9 MB lightweight Android app",
+      "One-tap Google Sign-In for enrolled students",
+      "Works smoothly even on slower mobile data",
+      "View class timings & attendance OTP codes"
+    ],
+    apkBtn: "Download Android APK (3.9 MB)",
+    installTitle: "How to install on Android (3 easy steps)",
+    installDesc: "1. Tap Download Android APK above. 2. Open the finished file from your notifications or Downloads folder. 3. Tap Install (allow browser installs if Android asks once)."
+  },
+  HI: {
+    badge: "मुफ्त RTO अभ्यास और ऐप",
+    title: "RTO स्टडी और मॉक टेस्ट पोर्टल",
+    subtitle: "असली परीक्षा जैसे प्रश्नों, सड़क संकेतों और ड्राइविंग सिमुलेशन के साथ अपने लर्नर (LLR) और ड्राइविंग लाइसेंस (DL) की तैयारी करें।",
+    webTitle: "ऑनलाइन अभ्यास शुरू करें",
+    webDesc: "सीधे अपने ब्राउज़र में पूरा छात्र पोर्टल चलाएं — किसी भी फोन या कंप्यूटर पर।",
+    webList: [
+      "स्पष्टीकरण के साथ 150+ असली RTO प्रश्न",
+      "अर्थ सहित 240+ भारतीय सड़क संकेत",
+      "पार्किंग और क्लच कंट्रोल सिमुलेशन",
+      "अंग्रेजी, हिंदी और तेलुगु में उपलब्ध"
+    ],
+    webBtn: "अभ्यास पोर्टल खोलें",
+    signsBtn: "सभी सड़क संकेत देखें",
+    apkTitle: "एंड्रॉइड ऐप डाउनलोड करें (APK)",
+    apkDesc: "मॉक टेस्ट, सिमुलेशन और क्लास समय देखने के लिए अपने फोन में 3.9 MB का ऐप इंस्टॉल करें।",
+    apkList: [
+      "तेज़ और हल्का 3.9 MB एंड्रॉइड ऐप",
+      "Google से आसान एक-टैप साइन इन",
+      "धीमे मोबाइल नेटवर्क पर भी स्मूथ",
+      "क्लास समय और उपस्थिति कोड देखें"
+    ],
+    apkBtn: "Android APK डाउनलोड करें (3.9 MB)",
+    installTitle: "एंड्रॉइड पर इंस्टॉल कैसे करें (3 आसान कदम)",
+    installDesc: "1. ऊपर डाउनलोड बटन दबाएं। 2. डाउनलोड पूरी होने पर फ़ाइल खोलें। 3. Install पर टैप करें (पहली बार ब्राउज़र की अनुमति दें)।"
+  },
+  TE: {
+    badge: "ఉచిత RTO ప్రాక్టీస్ & యాప్",
+    title: "RTO స్టడీ & మాక్ టెస్ట్ పోర్టల్",
+    subtitle: "అసలు పరీక్షలాంటి ప్రశ్నలు, ట్రాఫిక్ గుర్తులు మరియు డ్రైవింగ్ సిమ్యులేషన్లతో మీ LLR మరియు DL పరీక్షకు సిద్ధం కండి.",
+    webTitle: "ఇప్పుడే ఆన్‌లైన్‌లో ప్రాక్టీస్ చేయండి",
+    webDesc: "ఏ ఫోన్ లేదా కంప్యూటర్‌లోనైనా మీ బ్రౌజర్ నుంచే పూర్తి స్టూడెంట్ పోర్టల్ ఉపయోగించండి.",
+    webList: [
+      "వివరణలతో 150+ నిజమైన RTO ప్రశ్నలు",
+      "అర్థాలతో 240+ భారతీయ రోడ్ సైన్లు",
+      "పార్కింగ్ మరియు క్లచ్ డ్రైవింగ్ సిమ్యులేషన్లు",
+      "తెలుగు, హిందీ మరియు ఇంగ్లీష్‌లో లభ్యం"
+    ],
+    webBtn: "ప్రాక్టీస్ పోర్టల్ తెరవండి",
+    signsBtn: "అన్ని రోడ్ సైన్లు చూడండి",
+    apkTitle: "ఆండ్రాయిడ్ యాప్ డౌన్‌లోడ్ (APK)",
+    apkDesc: "మాక్ టెస్టులు, సిమ్యులేషన్లు మరియు క్లాస్ సమయాల కోసం మీ ఫోన్‌లో 3.9 MB యాప్ ఇన్‌స్టాల్ చేసుకోండి.",
+    apkList: [
+      "వేగవంతమైన 3.9 MB ఆండ్రాయిడ్ యాప్",
+      "Google తో సులభమైన సైన్ ఇన్",
+      "స్లో మొబైల్ నెట్‌లోనూ సులభంగా పనిచేస్తుంది",
+      "క్లాస్ సమయాలు & హాజరు కోడ్‌లు చూడండి"
+    ],
+    apkBtn: "Android APK డౌన్‌లోడ్ (3.9 MB)",
+    installTitle: "ఆండ్రాయిడ్‌లో ఇన్‌స్టాల్ చేయడం ఎలా (3 సులభ దశలు)",
+    installDesc: "1. పైన డౌన్‌లోడ్ బటన్ నొక్కండి. 2. డౌన్‌లోడ్ అయిన ఫైల్ తెరవండి. 3. Install నొక్కండి (అవసరమైతే బ్రౌజర్ అనుమతి ఇవ్వండి)."
+  }
+} as const;
 
 export default function StudyPortal() {
-  return (
-    <div className="relative min-h-screen bg-void text-text-1 pt-28 pb-16 px-4 md:px-8 overflow-hidden">
-      {/* Background blobs for premium glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-primary/10 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/4 w-[300px] h-[300px] rounded-full bg-accent/5 blur-[80px] pointer-events-none" />
+  const { language } = useLanguageStore();
+  const lang = (language?.toUpperCase() as keyof typeof STUDY_DICT) || "EN";
+  const t = STUDY_DICT[lang] || STUDY_DICT.EN;
 
-      <div className="max-w-5xl mx-auto relative z-10">
-        
-        {/* Header Section */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-mono font-bold uppercase tracking-wider text-primary mb-4"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            Learning & Prep Center
-          </motion.div>
-          
-          <motion.h1
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl md:text-5xl font-extrabold uppercase font-display tracking-tight text-white mb-6"
-          >
-            Sri Guru <span className="text-primary bg-gradient-to-r from-primary to-violet-400 bg-clip-text text-transparent">RTO Study</span> Portal
-          </motion.h1>
-          
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-sm md:text-base text-text-2 font-body leading-relaxed"
-          >
-            Accelerate your learning. Access premium learning cards, practice simulated RTO exams, download our native Android app, and prepare for your driving license offline or online.
-          </motion.p>
+  return (
+    <div className="min-h-screen bg-void text-text-1 pt-24 pb-24 px-4 sm:px-6 font-body">
+      <div className="max-w-5xl mx-auto">
+        {/* Header */}
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary mb-4">
+            <BookOpen className="w-4 h-4" />
+            {t.badge}
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-display font-bold tracking-tight text-text-1 mb-4">
+            {t.title}
+          </h1>
+          <p className="text-sm sm:text-base text-text-2 leading-relaxed">
+            {t.subtitle}
+          </p>
         </div>
 
-        {/* 2-Option Portal Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-          
-          {/* Card 1: Web Learning Portal */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="relative group bg-surface border border-border/80 hover:border-primary/50 rounded-3xl p-6 md:p-8 flex flex-col justify-between shadow-2xl transition-all duration-300 hover:shadow-[0_0_40px_rgba(69,121,255,0.15)]"
-          >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-primary/10 to-transparent rounded-tr-3xl -z-10 group-hover:scale-110 transition-transform duration-300" />
-            
+        {/* 2 Clear Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+          {/* Card 1: Web Practice Portal */}
+          <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-primary/15 border border-primary/25 text-primary flex items-center justify-center mb-6">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-5">
                 <Globe className="w-6 h-6" />
               </div>
-              
-              <h2 className="text-xl md:text-2xl font-extrabold uppercase font-display text-white mb-4 tracking-tight">
-                Online Web Portal
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-text-1 mb-2">
+                {t.webTitle}
               </h2>
-              
-              <p className="text-xs md:text-sm text-text-2 font-body leading-relaxed mb-6">
-                Instant access to our fully interactive student dashboard directly from your web browser. Perfect for laptops, tablets, and mobile devices.
+              <p className="text-sm text-text-2 leading-relaxed mb-6">
+                {t.webDesc}
               </p>
-
-              {/* Feature Checklist */}
-              <ul className="flex flex-col gap-3.5 mb-8">
-                {[
-                  "18+ Interactive Practical Training Cards",
-                  "Real-time RTO Exam Simulator (Official Syllabus)",
-                  "Custom Streak Tracking & Experience Badge Rewards",
-                  "Automated session bookings and feedback records"
-                ].map((item, index) => (
-                  <li key={index} className="flex items-start gap-2.5 text-xs text-text-2 font-body">
-                    <CheckCircle2 className="w-4.5 h-4.5 text-success shrink-0 mt-0.5" />
+              <ul className="space-y-3 mb-8">
+                {t.webList.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-text-1">
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-border/50">
-              <a
-                href="https://student-app-sigma-five.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-primary hover:bg-primary/95 text-white font-bold text-sm uppercase tracking-wider rounded-xl transition-all duration-200 shadow-lg shadow-primary/15"
+            <div className="flex flex-col gap-2.5 pt-4 border-t border-border">
+              <Link
+                href="/student/rto"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl transition-colors"
               >
-                Go to Web Portal
+                <PlayCircle className="w-4 h-4" />
+                <span>{t.webBtn}</span>
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </Link>
+              <Link
+                href="/signs"
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-surface-2 hover:bg-border/50 border border-border text-text-1 font-semibold text-sm rounded-xl transition-colors"
+              >
+                <span>{t.signsBtn}</span>
+              </Link>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Card 2: Native Android App */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="relative group bg-surface border border-border/80 hover:border-accent/50 rounded-3xl p-6 md:p-8 flex flex-col justify-between shadow-2xl transition-all duration-300 hover:shadow-[0_0_40px_rgba(245,158,11,0.1)]"
-          >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-accent/10 to-transparent rounded-tr-3xl -z-10 group-hover:scale-110 transition-transform duration-300" />
-            
+          {/* Card 2: Android APK */}
+          <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-accent/15 border border-accent/25 text-accent flex items-center justify-center mb-6">
+              <div className="w-12 h-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-5">
                 <Smartphone className="w-6 h-6" />
               </div>
-              
-              <h2 className="text-xl md:text-2xl font-extrabold uppercase font-display text-white mb-4 tracking-tight">
-                Android APK App
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-text-1 mb-2">
+                {t.apkTitle}
               </h2>
-              
-              <p className="text-xs md:text-sm text-text-2 font-body leading-relaxed mb-6">
-                Install our dedicated Android Application (APK) on your mobile device. Access everything on-the-go with one-tap launch.
+              <p className="text-sm text-text-2 leading-relaxed mb-6">
+                {t.apkDesc}
               </p>
-
-              {/* Feature Checklist */}
-              <ul className="flex flex-col gap-3.5 mb-8">
-                {[
-                  "Standalone, optimized application bundle",
-                  "Directly downloads and installs on any Android phone",
-                  "Fast load times and persistent user sessions",
-                  "Secure and light-weight Capacitor runtime"
-                ].map((item, index) => (
-                  <li key={index} className="flex items-start gap-2.5 text-xs text-text-2 font-body">
-                    <CheckCircle2 className="w-4.5 h-4.5 text-accent shrink-0 mt-0.5" />
+              <ul className="space-y-3 mb-8">
+                {t.apkList.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-text-1">
+                    <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-border/50">
+            <div className="pt-4 border-t border-border">
               <a
                 href="/downloads/sriguru-rto-app.apk"
                 download="sriguru-rto-app.apk"
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-accent hover:bg-accent/90 text-void font-extrabold text-sm uppercase tracking-wider rounded-xl transition-all duration-200 shadow-lg shadow-accent/15"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-accent hover:bg-accent/90 text-white font-semibold text-sm rounded-xl transition-colors"
               >
-                Download Android APK
                 <Download className="w-4 h-4" />
+                <span>{t.apkBtn}</span>
               </a>
             </div>
-          </motion.div>
-
+          </div>
         </div>
 
-        {/* Security / Help Note */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.5 }}
-          className="max-w-2xl mx-auto bg-void/50 border border-border/60 rounded-2xl p-5 flex items-start gap-4 shadow-sm"
-        >
+        {/* Plain-Language Install Guide */}
+        <div className="max-w-3xl mx-auto bg-surface border border-border rounded-2xl p-5 sm:p-6 flex items-start gap-4">
           <ShieldCheck className="w-6 h-6 text-success shrink-0 mt-0.5" />
-          <div className="text-xs text-text-2 leading-relaxed">
-            <strong className="text-white uppercase font-mono block mb-1">Installation instructions</strong>
-            To install the Android app, simply click the download button above from your Android device. Once downloaded, tap the file to open and click Install. You may need to grant permission to install apps from your browser or file manager if prompted.
+          <div className="text-sm text-text-2 leading-relaxed">
+            <strong className="text-text-1 font-display font-bold block mb-1">
+              {t.installTitle}
+            </strong>
+            {t.installDesc}
           </div>
-        </motion.div>
-
+        </div>
       </div>
     </div>
   );

@@ -473,23 +473,10 @@ export default function PublicBookingSystem() {
 
   const handleBookingSubmit = async () => {
     setSubmitting(true)
-    
-    setSubmitting(true)
-    setSubmitStage(0)
-
-    // Setup stages stepping
-    const stageInterval = setInterval(() => {
-      setSubmitStage(prev => {
-        if (prev < 4) return prev + 1
-        return prev
-      })
-    }, 1000)
-
-    // We want a minimum delay of 5000ms for staging animation
-    const delayPromise = new Promise(resolve => setTimeout(resolve, 5000))
+    setSubmitStage(1)
 
     try {
-      const apiPromise = fetch('/api/public/bookings', {
+      const res = await fetch('/api/public/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -500,14 +487,12 @@ export default function PublicBookingSystem() {
           duration: selectedDuration,
           includeLicense,
           preferredTime,
-          password
+          password,
+          promoCode: appliedPromo?.promoCode
         })
       })
 
-      // Wait for both the minimum delay AND the API request
-      const [res] = await Promise.all([apiPromise, delayPromise])
-      clearInterval(stageInterval)
-      setSubmitStage(4) // Ensure final stage is marked complete
+      setSubmitStage(4)
 
       if (res.ok) {
         const data = await res.json()
@@ -540,7 +525,6 @@ export default function PublicBookingSystem() {
         toast.error(errMsg)
       }
     } catch (e) {
-      clearInterval(stageInterval)
       console.error(e)
       toast.error("Failed to connect to the server. Please check your internet connection.")
     } finally {
@@ -549,31 +533,27 @@ export default function PublicBookingSystem() {
   }
 
   return (
-    <div className="min-h-screen bg-void text-text-1 font-body pt-32 pb-24 px-6 relative flex flex-col items-center">
-      
-      {/* Background glow elements */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
-
+    <div className="min-h-screen bg-void text-text-1 font-body pt-24 pb-24 px-4 sm:px-6 relative flex flex-col items-center">
       {/* Roster Container */}
       <div className="max-w-4xl w-full flex flex-col gap-8 relative z-10">
         
         {/* Title branding header */}
         <header className="text-center">
-          <span className="text-xs font-mono uppercase tracking-widest text-accent font-bold">SRI GURU RESERVATION DESK</span>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-text-1 font-display tracking-tight mt-1 uppercase">
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary">Sri Guru Booking Desk</span>
+          <h1 className="text-3xl md:text-4xl font-bold text-text-1 font-display tracking-tight mt-1">
             {t.scheduleTrial}
           </h1>
-          <p className="text-xs text-text-2 mt-1.5 max-w-sm mx-auto">
+          <p className="text-sm text-text-2 mt-2 max-w-md mx-auto">
             {t.reviewCal}
           </p>
           {/* Address & Location Notice */}
-          <div className="mt-4 inline-flex flex-col sm:flex-row items-center gap-2 bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-3 text-left max-w-lg mx-auto">
-            <span className="text-lg shrink-0">📍</span>
+          <div className="mt-4 inline-flex flex-col sm:flex-row items-center gap-2.5 bg-accent/10 border border-accent/25 rounded-2xl px-4 py-3 text-left max-w-lg mx-auto">
+            <Info className="w-5 h-5 text-accent shrink-0" />
             <div>
-              <p className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-wider">We Only Have 1 School — Nandyal</p>
-              <p className="text-[11px] text-text-2 font-body leading-relaxed mt-0.5">
+              <p className="text-xs font-bold text-accent uppercase tracking-wider">Only 1 School — Nandyal</p>
+              <p className="text-xs text-text-2 font-body leading-relaxed mt-0.5">
                 Shop No.27282-P2, Near Anu Hospital, Bommalasatram, Kadapa Road, <strong className="text-text-1">Nandyal, Andhra Pradesh</strong>.
-                Training is <strong className="text-amber-400">available only in Nandyal</strong> — we do not operate in other cities or states.
+                Training is available only in Nandyal.
               </p>
             </div>
           </div>
@@ -1390,12 +1370,10 @@ export default function PublicBookingSystem() {
 
                 <div className="w-full flex flex-col sm:flex-row gap-3 mt-4">
                   <a
-                    href="https://srigururto.vercel.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/student/dashboard"
                     className="flex-1 px-5 py-3.5 bg-primary hover:bg-primary/90 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 text-center"
                   >
-                    Open Student Web Portal
+                    {t.viewDash}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                   
