@@ -68,8 +68,11 @@ const config = withUt({
         'snap': 'var(--ease-snap)',
       },
       boxShadow: {
-        'app': '0 8px 30px rgba(0, 0, 0, 0.04)',
-        'app-hover': '0 10px 40px rgba(0, 0, 0, 0.08)',
+        'app': 'var(--shadow-card)',
+        'app-hover': 'var(--shadow-card-hover)',
+        'flagship': 'var(--shadow-card)',
+        'flagship-hover': 'var(--shadow-card-hover)',
+        'glass': 'var(--shadow-glass)',
       },
     },
   },

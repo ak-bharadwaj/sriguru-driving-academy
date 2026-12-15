@@ -55,7 +55,11 @@ export const GuidedTour = () => {
               align: 'center' as const
             }
           }
-        ].filter((s) => typeof document !== 'undefined' && document.querySelector(s.element))
+        ].filter((s) => {
+          if (typeof document === 'undefined') return false
+          const el = document.querySelector(s.element) as HTMLElement | null
+          return !!el && el.offsetParent !== null
+        })
 
         if (steps.length === 0) {
           localStorage.setItem('sgda_has_seen_tour', 'true')

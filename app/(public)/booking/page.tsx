@@ -2,35 +2,11 @@
 
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Calendar, Check, CheckCircle, ArrowRight, User, Phone, Mail, Clock, ArrowLeft, BookOpen, Award, Zap, Lock, Eye, EyeOff, Info, Sun, Moon, Download } from 'lucide-react'
+import { Check, CheckCircle, ArrowRight, User, Phone, Mail, Clock, ArrowLeft, BookOpen, Award, Zap, Lock, Info, Sun, Moon, Download } from 'lucide-react'
 import { signIn, useSession } from 'next-auth/react'
 import toast from 'react-hot-toast'
 import { useLanguageStore } from '@/store/languageStore'
-import { Course, Offer } from '@/lib/data/academyStore'
-
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-const HOURS = ['8AM', '10AM', '12PM', '2PM', '4PM', '6PM']
-
-const formatFriendlyDate = (dateStr: string) => {
-  if (!dateStr) return ''
-  try {
-    const d = new Date(dateStr)
-    if (isNaN(d.getTime())) return dateStr
-    return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
-  } catch {
-    return dateStr
-  }
-}
-
-interface SlotItem {
-  id: string
-  dayOfWeek: string
-  time: string
-  trainingType: string
-  maxCapacity: number
-  currentBooked: number
-  status: string
-}
+import { Offer } from '@/lib/data/academyStore'
 
 const BOOKING_DICT = {
   EN: {
@@ -124,7 +100,38 @@ const BOOKING_DICT = {
       { label: "Allocating learning roadmap", iconKey: "BookOpen" },
       { label: "Preparing sandbox environment", iconKey: "Award" },
       { label: "Finalizing booking confirmation", iconKey: "CheckCircle" }
-    ]
+    ],
+    deskBadge: "Sri Guru Booking Desk",
+    onlyNandyalTitle: "Only 1 School — Nandyal",
+    onlyNandyalAddr: "Shop No. 27282-P2, Near Anu Hospital, Bommalasatram, Kadapa Road, Nandyal, Andhra Pradesh.",
+    choosePlanLabel: "Choose Your Plan",
+    plan1Title: "Just Driving",
+    plan1Desc: "On-road driving training only — steering control, clutch balance, city traffic & RTO track practice.",
+    plan2Title: "Driving + License Process",
+    plan2Popular: "Popular",
+    plan2Desc: "Everything in Driving + Learner License (LLR), Permanent License (DL), paperwork & RTO exam support.",
+    plan2Tags: ["LLR Application", "DL Application", "RTO Docs Help", "Exam Prep"],
+    selectDurationLabel: "Select Duration",
+    kmPerDayUnit: "km/day",
+    kmTotalLabel: "km total",
+    guideTitle: "Course Selection Guide",
+    guideItems: [
+      { bold: "7 Days Refresher:", text: "Already know basics, want quick polish." },
+      { bold: "10 Days Builder:", text: "Build steady traffic confidence." },
+      { bold: "15 Days Beginner (Recommended):", text: "Learn cleanly from scratch." },
+      { bold: "30 Days Mastery:", text: "Relaxed pace with highway & parking focus." }
+    ],
+    timeSlots: {
+      MORNING: { title: "Morning Session", time: "6:00 AM - 12:00 PM", desc: "Cooler weather and calmer morning roads." },
+      AFTERNOON: { title: "Afternoon Session", time: "12:00 PM - 4:00 PM", desc: "Ideal for flexible mid-day schedules." },
+      EVENING: { title: "Evening Session", time: "4:00 PM - 7:00 PM", desc: "Best for working professionals & students." }
+    },
+    preferredBatchLabel: "Preferred Batch:",
+    sessionWord: "SESSION",
+    licenseAddonLine: "License Process Add-on",
+    confirmSubtext: "Your details are recorded. Open the student portal to practice RTO mock tests or download our Android app.",
+    whatsappBtn: "Send Confirmation via WhatsApp",
+    downloadApkBtn: "Download Android App"
   },
   HI: {
     scheduleTrial: "ट्रायल क्लास बुक करें",
@@ -217,7 +224,38 @@ const BOOKING_DICT = {
       { label: "लर्निंग रोडमैप आवंटित किया जा रहा है", iconKey: "BookOpen" },
       { label: "सैंडबॉक्स वातावरण तैयार किया जा रहा है", iconKey: "Award" },
       { label: "बुकिंग पुष्टि को अंतिम रूप दिया जा रहा है", iconKey: "CheckCircle" }
-    ]
+    ],
+    deskBadge: "श्री गुरु बुकिंग डेस्क",
+    onlyNandyalTitle: "केवल 1 स्कूल — नंद्याल",
+    onlyNandyalAddr: "दुकान नं. 27282-P2, अनु हॉस्पिटल के पास, बोम्मलसत्रम, कडपा रोड, नंद्याल, आंध्र प्रदेश।",
+    choosePlanLabel: "अपना प्लान चुनें",
+    plan1Title: "सिर्फ ड्राइविंग",
+    plan1Desc: "सिर्फ ऑन-रोड ड्राइविंग ट्रेनिंग — स्टीयरिंग, क्लच बैलेंस, शहर का ट्रैफिक और RTO ट्रैक अभ्यास।",
+    plan2Title: "ड्राइविंग + लाइसेंस प्रक्रिया",
+    plan2Popular: "लोकप्रिय",
+    plan2Desc: "ड्राइविंग के साथ लर्नर (LLR), परमानेंट (DL) आवेदन, कागजी मदद और RTO परीक्षा सहायता।",
+    plan2Tags: ["LLR आवेदन", "DL आवेदन", "RTO कागजी मदद", "परीक्षा तैयारी"],
+    selectDurationLabel: "अवधि चुनें",
+    kmPerDayUnit: "किमी/दिन",
+    kmTotalLabel: "किमी कुल",
+    guideTitle: "कोर्स चुनने की सलाह",
+    guideItems: [
+      { bold: "7 दिन रिफ्रेशर:", text: "बुनियादी ड्राइविंग आती है, तेज़ अभ्यास के लिए।" },
+      { bold: "10 दिन बिल्डर:", text: "शहर के ट्रैफिक में आत्मविश्वास बढ़ाने के लिए।" },
+      { bold: "15 दिन शुरुआती (अनुशंसित):", text: "शुरुआत से साफ और सही तरीके से सीखने के लिए।" },
+      { bold: "30 दिन मास्टरी:", text: "आराम से हाईवे और पार्किंग अभ्यास के साथ सीखें।" }
+    ],
+    timeSlots: {
+      MORNING: { title: "सुबह का बैच", time: "6:00 AM - 12:00 PM", desc: "ठंडा मौसम और शांत सुबह की सड़कें।" },
+      AFTERNOON: { title: "दोपहर का बैच", time: "12:00 PM - 4:00 PM", desc: "लचीले दोपहर के समय के लिए उपयुक्त।" },
+      EVENING: { title: "शाम का बैच", time: "4:00 PM - 7:00 PM", desc: "नौकरीपेशा लोगों और छात्रों के लिए उत्तम।" }
+    },
+    preferredBatchLabel: "पसंदीदा बैच:",
+    sessionWord: "बैच",
+    licenseAddonLine: "लाइसेंस प्रक्रिया सहायता",
+    confirmSubtext: "आपका विवरण दर्ज हो गया है। RTO मॉक टेस्ट के लिए छात्र पोर्टल खोलें या एंड्रॉइड ऐप डाउनलोड करें।",
+    whatsappBtn: "WhatsApp पर पुष्टि भेजें",
+    downloadApkBtn: "एंड्रॉइड ऐप डाउनलोड करें"
   },
   TE: {
     scheduleTrial: "ట్రయల్ క్లాస్ బుక్ చేసుకోండి",
@@ -310,7 +348,38 @@ const BOOKING_DICT = {
       { label: "అభ్యాస రోడ్‌మ్యాప్‌ను కేటాయిస్తోంది", iconKey: "BookOpen" },
       { label: "శాండ్‌బాక్స్ వాతావరణాన్ని సిద్ధం చేస్తోంది", iconKey: "Award" },
       { label: "బుకింగ్ నిర్ధారణను ఖరారు చేస్తోంది", iconKey: "CheckCircle" }
-    ]
+    ],
+    deskBadge: "శ్రీ గురు బుకింగ్ డెస్క్",
+    onlyNandyalTitle: "ఒకే 1 స్కూల్ — నంద్యాల",
+    onlyNandyalAddr: "షాప్ నం. 27282-P2, అను హాస్పిటల్ దగ్గర, బొమ్మలసత్రం, కడప రోడ్, నంద్యాల, ఆంధ్రప్రదేశ్.",
+    choosePlanLabel: "మీ ప్లాన్ ఎంచుకోండి",
+    plan1Title: "కేవలం డ్రైవింగ్",
+    plan1Desc: "రోడ్ డ్రైవింగ్ శిక్షణ మాత్రమే — స్టీరింగ్ కంట్రోల్, క్లచ్ బ్యాలెన్స్, సిటీ ట్రాఫిక్ & RTO ట్రాక్ ప్రాక్టీస్.",
+    plan2Title: "డ్రైవింగ్ + లైసెన్స్ ప్రక్రియ",
+    plan2Popular: "ప్రసిద్ధమైనది",
+    plan2Desc: "డ్రైవింగ్‌తో పాటు LLR, పర్మనెంట్ లైసెన్స్ (DL) దరఖాస్తు, డాక్యుమెంటేషన్ & RTO పరీక్ష మద్దతు.",
+    plan2Tags: ["LLR దరఖాస్తు", "DL దరఖాస్తు", "RTO డాక్యుమెంట్లు", "పరీక్ష సన్నద్ధత"],
+    selectDurationLabel: "రోజులు ఎంచుకోండి",
+    kmPerDayUnit: "కి.మీ/రోజు",
+    kmTotalLabel: "కి.మీ మొత్తం",
+    guideTitle: "కోర్సు ఎంపిక సూచన",
+    guideItems: [
+      { bold: "7 రోజుల రిఫ్రెషర్:", text: "బేసిక్స్ తెలిసిన వారికి త్వరిత సాధన." },
+      { bold: "10 రోజుల బిల్డర్:", text: "ట్రాఫిక్‌లో నమ్మకం పెంచుకోవడానికి." },
+      { bold: "15 రోజుల బిగినర్ (సిఫార్సు):", text: "మొదటి నుండి చక్కగా నేర్చుకోవడానికి ఉత్తమం." },
+      { bold: "30 రోజుల మాస్టరీ:", text: "హైవే & పార్కింగ్ ఫోకస్‌తో నిదానంగా నేర్చుకోండి." }
+    ],
+    timeSlots: {
+      MORNING: { title: "ఉదయం సెషన్", time: "6:00 AM - 12:00 PM", desc: "చల్లని వాతావరణం మరియు ప్రశాంతమైన రోడ్లు." },
+      AFTERNOON: { title: "మధ్యాహ్నం సెషన్", time: "12:00 PM - 4:00 PM", desc: "మధ్యాహ్న సమయానికి అనుకూలమైనది." },
+      EVENING: { title: "సాయంత్రం సెషన్", time: "4:00 PM - 7:00 PM", desc: "ఉద్యోగులు & విద్యార్థులకు ఉత్తమ సమయం." }
+    },
+    preferredBatchLabel: "ఎంచుకున్న బ్యాచ్:",
+    sessionWord: "సెషన్",
+    licenseAddonLine: "లైసెన్స్ ప్రక్రియ సహాయం",
+    confirmSubtext: "మీ వివరాలు నమోదయ్యాయి. RTO మాక్ టెస్ట్‌ల కోసం స్టూడెంట్ పోర్టల్ తెరవండి లేదా ఆండ్రాయిడ్ యాప్ డౌన్‌లోడ్ చేయండి.",
+    whatsappBtn: "WhatsApp ద్వారా నిర్ధారణ పంపండి",
+    downloadApkBtn: "ఆండ్రాయిడ్ యాప్ డౌన్‌లోడ్"
   }
 }
 
@@ -336,20 +405,18 @@ export default function PublicBookingSystem() {
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [step1SubPhase, setStep1SubPhase] = useState<'EMAIL' | 'DETAILS'>('EMAIL')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const [password] = useState('')
   const [autoFilled, setAutoFilled] = useState(false)
-  
+
   // Real-time inline validations
   const [errors, setErrors] = useState({ name: '', phone: '', email: '' })
-  const [passwordError, setPasswordError] = useState('')
 
   const { data: session } = useSession()
 
   // Auto-fill from active Google/OAuth session
   useEffect(() => {
     if (session?.user && !autoFilled) {
-      if ((session.user as any).role === 'STUDENT') {
+      if ((session.user as { role?: string }).role === 'STUDENT') {
         if (session.user.email) setEmail(session.user.email)
         if (session.user.name) setName(session.user.name)
         setStep1SubPhase('DETAILS')
@@ -415,7 +482,7 @@ export default function PublicBookingSystem() {
     }
   }, [])
 
-  const handleApplyPromo = (code: string) => {
+  const handleApplyPromo = React.useCallback((code: string) => {
     const searchCode = code.trim().toUpperCase()
     if (!searchCode) {
       setAppliedPromo(null)
@@ -431,14 +498,14 @@ export default function PublicBookingSystem() {
       setAppliedPromo(null)
       setPromoError('Invalid or expired coupon code')
     }
-  }
+  }, [offers])
 
   // Auto-apply promo code once offers are loaded
   useEffect(() => {
     if (offers.length > 0 && promoCodeInput) {
       handleApplyPromo(promoCodeInput)
     }
-  }, [offers, promoCodeInput])
+  }, [offers, promoCodeInput, handleApplyPromo])
 
 
 
@@ -459,16 +526,6 @@ export default function PublicBookingSystem() {
     }
     setErrors(prev => ({ ...prev, [field]: err }))
     return err === ''
-  }
-
-  const handleNextStep1 = () => {
-    const isNameValid = validateField('name', name)
-    const isPhoneValid = validateField('phone', phone)
-    const isEmailValid = validateField('email', email)
-
-    if (isNameValid && isPhoneValid && isEmailValid && !errors.name && !errors.phone && !errors.email) {
-      setStep(2)
-    }
   }
 
   const handleBookingSubmit = async () => {
@@ -532,67 +589,76 @@ export default function PublicBookingSystem() {
     }
   }
 
+  const stepLabels =
+    activeLang === 'HI'
+      ? ['विवरण', 'प्लान और दिन', 'समय', 'पुष्टि']
+      : activeLang === 'TE'
+      ? ['వివరాలు', 'ప్లాన్ & రోజులు', 'సమయం', 'నిర్ధారణ']
+      : ['Details', 'Plan & Days', 'Timing', 'Confirm']
+
   return (
     <div className="min-h-screen bg-void text-text-1 font-body pt-24 pb-24 px-4 sm:px-6 relative flex flex-col items-center">
-      {/* Roster Container */}
-      <div className="max-w-4xl w-full flex flex-col gap-8 relative z-10">
-        
-        {/* Title branding header */}
+      <div className="max-w-4xl w-full flex flex-col gap-6 relative z-10">
+        {/* Title & Nandyal Notice */}
         <header className="text-center">
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary">Sri Guru Booking Desk</span>
-          <h1 className="text-3xl md:text-4xl font-bold text-text-1 font-display tracking-tight mt-1">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+            {t.deskBadge}
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-bold text-text-1 font-display tracking-tight mt-3">
             {t.scheduleTrial}
           </h1>
-          <p className="text-sm text-text-2 mt-2 max-w-md mx-auto">
+          <p className="text-sm sm:text-base text-text-2 mt-2 max-w-lg mx-auto">
             {t.reviewCal}
           </p>
-          {/* Address & Location Notice */}
-          <div className="mt-4 inline-flex flex-col sm:flex-row items-center gap-2.5 bg-accent/10 border border-accent/25 rounded-2xl px-4 py-3 text-left max-w-lg mx-auto">
+
+          <div className="mt-5 inline-flex flex-col sm:flex-row items-center gap-2.5 bg-surface border border-border rounded-2xl px-4 py-3 text-left max-w-xl mx-auto shadow-flagship">
             <Info className="w-5 h-5 text-accent shrink-0" />
             <div>
-              <p className="text-xs font-bold text-accent uppercase tracking-wider">Only 1 School — Nandyal</p>
-              <p className="text-xs text-text-2 font-body leading-relaxed mt-0.5">
-                Shop No.27282-P2, Near Anu Hospital, Bommalasatram, Kadapa Road, <strong className="text-text-1">Nandyal, Andhra Pradesh</strong>.
-                Training is available only in Nandyal.
+              <p className="text-xs font-bold text-accent uppercase tracking-wide">{t.onlyNandyalTitle}</p>
+              <p className="text-xs sm:text-sm text-text-2 leading-relaxed mt-0.5">
+                {t.onlyNandyalAddr}
               </p>
             </div>
           </div>
         </header>
 
-        {/* ----------------------------------------------------
-            4-DOTS PROGRESS INDICATOR (No progress bar)
-            ---------------------------------------------------- */}
+        {/* Clean 4-Step Segmented Progress Indicator */}
         {step < 5 && (
-          <div className="flex items-center justify-center gap-10 py-4 relative max-w-xs mx-auto">
-            {/* Connecting background line */}
-            <div className="absolute left-0 right-0 h-0.5 bg-border/40 top-1/2 -translate-y-1/2 z-0" />
-            
-            {[1, 2, 3, 4].map((num) => {
+          <nav aria-label="Booking progress" className="grid grid-cols-4 gap-2 sm:gap-3 max-w-2xl mx-auto w-full">
+            {[1, 2, 3, 4].map((num, idx) => {
               const isActive = step === num
               const isCompleted = step > num
-
               return (
-                <div key={num} className="relative z-10 flex flex-col items-center">
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-mono font-bold transition-all duration-300 ${
-                    isCompleted 
-                      ? 'bg-success text-white' 
-                      : isActive 
-                        ? 'bg-accent text-void shadow-lg shadow-accent/25 border border-accent animate-pulse' 
-                        : 'bg-surface border border-border text-text-3'
-                  }`}>
+                <div
+                  key={num}
+                  className={`flex items-center gap-2 px-2.5 sm:px-3.5 py-2.5 rounded-2xl border transition-all duration-200 ${
+                    isCompleted
+                      ? 'bg-success/10 border-success/30 text-success'
+                      : isActive
+                      ? 'bg-surface border-primary text-primary shadow-flagship'
+                      : 'bg-surface/60 border-border text-text-3'
+                  }`}
+                >
+                  <span
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 ${
+                      isCompleted
+                        ? 'bg-success text-white'
+                        : isActive
+                        ? 'bg-primary text-white'
+                        : 'bg-surface-2 text-text-3'
+                    }`}
+                  >
                     {isCompleted ? <Check className="w-3.5 h-3.5" /> : num}
-                  </div>
+                  </span>
+                  <span className="text-xs font-semibold truncate hidden sm:inline">{stepLabels[idx]}</span>
                 </div>
               )
             })}
-          </div>
+          </nav>
         )}
 
-        {/* ----------------------------------------------------
-            DYNAMIC MULTI-STEP SLIDE DESK
-            ---------------------------------------------------- */}
-        <div className="bg-surface border border-border rounded-3xl p-6 md:p-10 shadow-2xl relative min-h-[400px] flex flex-col justify-between">
-          
+        {/* Flagship Multi-Step Card */}
+        <div className="bg-surface border border-border rounded-3xl p-6 sm:p-10 shadow-flagship relative min-h-[400px] flex flex-col justify-between">
           <AnimatePresence mode="wait">
             {submitting ? (
               <motion.div
@@ -602,64 +668,59 @@ export default function PublicBookingSystem() {
                 exit={{ opacity: 0, y: -10 }}
                 className="flex flex-col items-center justify-center text-center py-6 gap-6 max-w-md mx-auto my-auto w-full"
               >
-                {/* Loader Animation */}
                 <div className="relative w-14 h-14">
-                  <span className="absolute inset-0 rounded-full border-4 border-accent/20 animate-pulse"></span>
-                  <span className="absolute inset-0 rounded-full border-4 border-t-accent border-r-transparent border-b-transparent border-l-transparent animate-spin"></span>
+                  <span className="absolute inset-0 rounded-full border-4 border-primary/20"></span>
+                  <span className="absolute inset-0 rounded-full border-4 border-t-primary border-r-transparent border-b-transparent border-l-transparent animate-spin"></span>
                 </div>
-                
-                <div className="flex flex-col gap-1.5 w-full">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-accent font-bold animate-pulse">
-                    Processing Sri Guru Ledger
-                  </span>
-                  <h3 className="text-base font-bold text-text-1 font-display uppercase tracking-tight">
+
+                <div className="flex flex-col gap-2 w-full">
+                  <span className="text-xs font-semibold text-primary">Confirming Your Batch</span>
+                  <h3 className="text-xl font-bold text-text-1 font-display">
                     Preparing Student Profile
                   </h3>
-                  
-                  {/* Progress Bar */}
-                  <div className="w-full bg-void rounded-full h-2 overflow-hidden border border-border/80 mt-2">
-                    <motion.div 
-                      className="bg-gradient-to-r from-primary via-accent to-success h-full"
+
+                  <div className="w-full bg-surface-2 rounded-full h-2 overflow-hidden border border-border mt-2">
+                    <motion.div
+                      className="bg-primary h-full rounded-full"
                       initial={{ width: "0%" }}
                       animate={{ width: `${(submitStage + 1) * 20}%` }}
-                      transition={{ duration: 0.5, ease: "easeInOut" }}
+                      transition={{ duration: 0.4, ease: "easeInOut" }}
                     />
                   </div>
-                  <div className="flex justify-between items-center text-[8px] font-mono text-text-3 uppercase mt-1">
-                    <span>Initiated</span>
-                    <span>{Math.min((submitStage + 1) * 20, 100)}% Complete</span>
+                  <div className="flex justify-between items-center text-xs font-mono tabular-nums text-text-3 mt-1">
+                    <span>Processing</span>
+                    <span>{Math.min((submitStage + 1) * 20, 100)}%</span>
                   </div>
                 </div>
 
-                {/* Checklist of Stages */}
-                <div className="w-full bg-void/40 border border-border/60 rounded-2xl p-4 flex flex-col gap-3 text-left">
+                <div className="w-full bg-void border border-border rounded-2xl p-4 flex flex-col gap-3 text-left">
                   {SUBMIT_STAGES.map((s, index) => {
                     const isCompleted = submitStage > index
                     const isActive = submitStage === index
                     const Icon = getStageIcon(s.iconKey)
 
                     return (
-                      <div key={index} className="flex items-center gap-3 transition-opacity duration-300">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center border shrink-0 transition-all duration-300 ${
-                          isCompleted
-                            ? 'bg-success/20 border-success text-success'
-                            : isActive
-                              ? 'bg-accent/20 border-accent text-accent animate-pulse'
-                              : 'bg-void/40 border-border/60 text-text-3 opacity-50'
-                        }`}>
-                          {isCompleted ? (
-                            <Check className="w-3.5 h-3.5" />
-                          ) : (
-                            <Icon className={`w-3 h-3 ${isActive ? 'animate-pulse' : ''}`} />
-                          )}
+                      <div key={index} className="flex items-center gap-3">
+                        <div
+                          className={`w-7 h-7 rounded-full flex items-center justify-center border shrink-0 transition-colors ${
+                            isCompleted
+                              ? 'bg-success/15 border-success text-success'
+                              : isActive
+                              ? 'bg-primary/15 border-primary text-primary'
+                              : 'bg-surface border-border text-text-3 opacity-60'
+                          }`}
+                        >
+                          {isCompleted ? <Check className="w-3.5 h-3.5" /> : <Icon className="w-3.5 h-3.5" />}
                         </div>
-                        <span className={`text-[11px] font-mono uppercase tracking-wider transition-colors duration-300 ${
-                          isCompleted
-                            ? 'text-success/80 line-through decoration-success/25'
-                            : isActive
-                              ? 'text-text-1 font-bold'
-                              : 'text-text-3 opacity-50'
-                        }`}>
+                        <span
+                          className={`text-xs font-medium ${
+                            isCompleted
+                              ? 'text-success line-through'
+                              : isActive
+                              ? 'text-text-1 font-semibold'
+                              : 'text-text-3'
+                          }`}
+                        >
                           {s.label}
                         </span>
                       </div>
@@ -667,732 +728,654 @@ export default function PublicBookingSystem() {
                   })}
                 </div>
 
-                {/* Interactive Tip Card to Divert Time */}
-                <div className="w-full bg-void/50 border border-border/80 rounded-2xl p-4 flex flex-col gap-2 relative overflow-hidden text-left shadow-sm">
-                  <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                    <span className="text-[10px] font-mono text-accent uppercase tracking-wider font-bold flex items-center gap-1.5">
-                      💡 Driving Tip of the Day
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTipIndex(prev => (prev + 1) % DRIVING_TIPS.length)}
-                      className="text-[9px] font-mono text-primary hover:text-primary/80 transition-colors uppercase font-bold border border-primary/20 px-2 py-0.5 rounded cursor-pointer select-none"
-                    >
-                      Next Tip ➔
-                    </button>
+                {DRIVING_TIPS.length > 0 && (
+                  <div className="w-full bg-void border border-border rounded-2xl p-4 flex flex-col gap-2 text-left">
+                    <div className="flex items-center justify-between border-b border-border pb-2">
+                      <span className="text-xs font-semibold text-accent">Driving Tip</span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTipIndex((prev) => (prev + 1) % DRIVING_TIPS.length)}
+                        className="text-xs font-semibold text-primary hover:underline"
+                      >
+                        Next Tip →
+                      </button>
+                    </div>
+                    <p className="text-sm font-bold text-text-1 font-display mt-0.5">
+                      {DRIVING_TIPS[activeTipIndex].title}
+                    </p>
+                    <p className="text-xs sm:text-sm text-text-2 leading-relaxed">
+                      {DRIVING_TIPS[activeTipIndex].desc}
+                    </p>
                   </div>
-                  <p className="text-xs font-bold text-text-1 font-display mt-0.5">
-                    {DRIVING_TIPS[activeTipIndex].title}
-                  </p>
-                  <p className="text-[11px] text-text-2 leading-relaxed font-body">
-                    {DRIVING_TIPS[activeTipIndex].desc}
-                  </p>
-                </div>
+                )}
               </motion.div>
             ) : (
               <>
-                {/* STEP 1: PERSONAL DETAILS (Identity-First Funnel) */}
+                {/* STEP 1: PERSONAL DETAILS */}
                 {step === 1 && (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="flex flex-col gap-6 text-left"
-              >
-                {step1SubPhase === 'EMAIL' ? (
-                  <>
-                    <div>
-                      <h3 className="text-lg font-bold text-text-1 uppercase font-display">{t.letsGetStarted}</h3>
-                      <p className="text-[10px] text-text-3 mt-1 font-mono uppercase">{t.emailSsoDesc}</p>
-                    </div>
-
-                    <div className="flex flex-col gap-5">
-                      {/* Premium Continue with Google Button */}
-                      <button
-                        type="button"
-                        onClick={() => signIn('google')}
-                        className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-void border border-border hover:border-white/20 rounded-xl font-bold text-xs text-text-1 hover:bg-white/[0.02] active:scale-[0.98] transition-all duration-200 shadow-sm"
-                      >
-                        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                        </svg>
-                        {t.continueWithGoogle}
-                      </button>
-
-                      {/* Premium Divider */}
-                      <div className="flex items-center gap-3">
-                        <div className="flex-1 h-px bg-border/50" />
-                        <span className="text-[9px] font-mono text-text-3 uppercase tracking-wider">{t.orRegisterManually}</span>
-                        <div className="flex-1 h-px bg-border/50" />
-                      </div>
-
-                      {/* Email Address Input */}
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-[9px] font-mono text-text-3 uppercase font-bold">{t.emailAddr}</label>
-                        <div className="relative">
-                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-3" />
-                          <input
-                            type="email"
-                            placeholder="vikram@outlook.com"
-                            value={email}
-                            onChange={(e) => {
-                              setEmail(e.target.value)
-                              validateField('email', e.target.value)
-                            }}
-                            className="w-full bg-void/60 border border-border focus:border-primary pl-10 pr-4 py-3 rounded-xl text-xs text-text-1 placeholder-text-3 transition-all duration-200 outline-none"
-                          />
+                  <motion.div
+                    key="step1"
+                    initial={{ opacity: 0, x: 16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -16 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex flex-col gap-6 text-left"
+                  >
+                    {step1SubPhase === 'EMAIL' ? (
+                      <>
+                        <div>
+                          <h2 className="text-xl sm:text-2xl font-bold text-text-1 font-display">{t.letsGetStarted}</h2>
+                          <p className="text-sm text-text-2 mt-1">{t.emailSsoDesc}</p>
                         </div>
-                        {errors.email && <span className="text-[9px] text-danger font-mono font-bold mt-1">{errors.email}</span>}
-                      </div>
-                    </div>
 
-                    <div className="flex justify-end border-t border-border mt-8 pt-5">
-                      <button
-                        onClick={() => {
-                          if (validateField('email', email) && !errors.email) {
-                            setStep1SubPhase('DETAILS')
-                          }
-                        }}
-                        className="px-6 py-3 bg-primary hover:bg-primary/95 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-lg shadow-primary/10 transition-all duration-200"
-                      >
-                        {t.nextBtn}
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div>
-                      <h3 className="text-lg font-bold text-text-1 uppercase font-display">{t.rosterContactDetails}</h3>
-                      <p className="text-[10px] text-text-3 mt-1 font-mono uppercase">{t.rosterContactDesc}</p>
-                    </div>
+                        <div className="flex flex-col gap-5">
+                          <button
+                            type="button"
+                            onClick={() => signIn('google')}
+                            className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-void border border-border hover:border-primary/50 rounded-xl font-semibold text-sm text-text-1 hover:bg-surface-2 active:scale-[0.98] transition-all duration-200"
+                          >
+                            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                            </svg>
+                            <span>{t.continueWithGoogle}</span>
+                          </button>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {/* Name Input */}
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-[9px] font-mono text-text-3 uppercase font-bold">{t.fullName}</label>
-                        <div className="relative">
-                          <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-3" />
-                          <input
-                            type="text"
-                            placeholder="Vikram Singh"
-                            value={name}
-                            onChange={(e) => {
-                              setName(e.target.value)
-                              validateField('name', e.target.value)
-                            }}
-                            className="w-full bg-void/60 border border-border focus:border-primary pl-10 pr-4 py-3 rounded-xl text-xs text-text-1 placeholder-text-3 transition-all duration-200 outline-none"
-                          />
+                          <div className="flex items-center gap-3">
+                            <div className="flex-1 h-px bg-border" />
+                            <span className="text-xs font-medium text-text-3">{t.orRegisterManually}</span>
+                            <div className="flex-1 h-px bg-border" />
+                          </div>
+
+                          <div className="flex flex-col gap-1.5">
+                            <label htmlFor="booking-email" className="text-xs font-semibold text-text-2">{t.emailAddr}</label>
+                            <div className="relative">
+                              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-3" />
+                              <input
+                                id="booking-email"
+                                type="email"
+                                placeholder="ramesh@gmail.com"
+                                value={email}
+                                onChange={(e) => {
+                                  setEmail(e.target.value)
+                                  validateField('email', e.target.value)
+                                }}
+                                className="w-full bg-void border border-border focus:border-primary pl-10 pr-4 py-3 rounded-xl text-sm text-text-1 placeholder:text-text-3 transition-colors outline-none"
+                              />
+                            </div>
+                            {errors.email && <span className="text-xs text-danger font-semibold mt-1">{errors.email}</span>}
+                          </div>
                         </div>
-                        {errors.name && <span className="text-[9px] text-danger font-mono font-bold mt-1">{errors.name}</span>}
-                      </div>
 
-                      {/* Phone Input */}
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-[9px] font-mono text-text-3 uppercase font-bold">{t.indianContact}</label>
-                        <div className="relative">
-                          <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-3" />
-                          <input
-                            type="tel"
-                            placeholder="98765 43210"
-                            value={phone}
-                            onChange={(e) => {
-                              setPhone(e.target.value)
-                              validateField('phone', e.target.value)
+                        <div className="flex justify-end border-t border-border mt-6 pt-5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (validateField('email', email)) {
+                                setStep1SubPhase('DETAILS')
+                              }
                             }}
-                            className="w-full bg-void/60 border border-border focus:border-primary pl-10 pr-4 py-3 rounded-xl text-xs text-text-1 placeholder-text-3 transition-all duration-200 outline-none"
-                          />
+                            className="px-6 py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                          >
+                            <span>{t.nextBtn}</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
                         </div>
-                        {errors.phone && <span className="text-[9px] text-danger font-mono font-bold mt-1">{errors.phone}</span>}
-                      </div>
-                    </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <h2 className="text-xl sm:text-2xl font-bold text-text-1 font-display">{t.rosterContactDetails}</h2>
+                          <p className="text-sm text-text-2 mt-1">{t.rosterContactDesc}</p>
+                        </div>
 
-                    <div className="flex justify-between border-t border-border mt-8 pt-5">
-                      <button
-                        onClick={() => setStep1SubPhase('EMAIL')}
-                        className="px-5 py-3 bg-void border border-border text-text-2 hover:text-text-1 font-bold text-xs rounded-xl flex items-center gap-1 transition-all duration-200"
-                      >
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                        {t.back}
-                      </button>
-                      <button
-                        onClick={() => {
-                          const isNameValid = validateField('name', name)
-                          const isPhoneValid = validateField('phone', phone)
-                          if (isNameValid && isPhoneValid && !errors.name && !errors.phone) {
-                            setStep(2)
-                          }
-                        }}
-                        className="px-6 py-3 bg-primary hover:bg-primary/95 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-lg shadow-primary/10 transition-all duration-200"
-                      >
-                        {t.selectProgram}
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                          <div className="flex flex-col gap-1.5">
+                            <label htmlFor="booking-name" className="text-xs font-semibold text-text-2">{t.fullName}</label>
+                            <div className="relative">
+                              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-3" />
+                              <input
+                                id="booking-name"
+                                type="text"
+                                placeholder="Ramesh Kumar"
+                                value={name}
+                                onChange={(e) => {
+                                  setName(e.target.value)
+                                  validateField('name', e.target.value)
+                                }}
+                                className="w-full bg-void border border-border focus:border-primary pl-10 pr-4 py-3 rounded-xl text-sm text-text-1 placeholder:text-text-3 transition-colors outline-none"
+                              />
+                            </div>
+                            {errors.name && <span className="text-xs text-danger font-semibold mt-1">{errors.name}</span>}
+                          </div>
+
+                          <div className="flex flex-col gap-1.5">
+                            <label htmlFor="booking-phone" className="text-xs font-semibold text-text-2">{t.indianContact}</label>
+                            <div className="relative">
+                              <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-3" />
+                              <input
+                                id="booking-phone"
+                                type="tel"
+                                placeholder="9876543210"
+                                value={phone}
+                                onChange={(e) => {
+                                  setPhone(e.target.value)
+                                  validateField('phone', e.target.value)
+                                }}
+                                className="w-full bg-void border border-border focus:border-primary pl-10 pr-4 py-3 rounded-xl text-sm text-text-1 placeholder:text-text-3 transition-colors outline-none"
+                              />
+                            </div>
+                            {errors.phone && <span className="text-xs text-danger font-semibold mt-1">{errors.phone}</span>}
+                          </div>
+                        </div>
+
+                        <div className="flex justify-between border-t border-border mt-6 pt-5">
+                          <button
+                            type="button"
+                            onClick={() => setStep1SubPhase('EMAIL')}
+                            className="px-5 py-3 bg-surface-2 border border-border text-text-2 hover:text-text-1 font-semibold text-sm rounded-xl flex items-center gap-1.5 transition-colors"
+                          >
+                            <ArrowLeft className="w-4 h-4" />
+                            <span>{t.back}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const isNameValid = validateField('name', name)
+                              const isPhoneValid = validateField('phone', phone)
+                              if (isNameValid && isPhoneValid) {
+                                setStep(2)
+                              }
+                            }}
+                            className="px-6 py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all duration-200 active:scale-[0.98]"
+                          >
+                            <span>{t.selectProgram}</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </motion.div>
                 )}
-              </motion.div>
-            )}
 
-            {/* STEP 2: PLAN SELECTION + DURATION */}
-            {step === 2 && (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="flex flex-col gap-5 text-left"
-              >
-                <div>
-                  <h3 className="text-lg font-bold text-text-1 uppercase font-display">{t.step2Title}</h3>
-                  <p className="text-[10px] text-text-3 mt-1 font-mono uppercase">{t.step2Desc}</p>
-                </div>
-
-                {/* ─── PLAN CARDS ─── */}
-                <div className="flex flex-col gap-3">
-                  <span className="text-[9px] font-mono text-text-3 uppercase font-bold tracking-wider">Choose Your Plan</span>
-
-                  {/* Plan 1: Just Driving */}
-                  <div
-                    onClick={() => setIncludeLicense(false)}
-                    className={`relative p-4 rounded-2xl border cursor-pointer transition-all duration-300 flex items-start gap-4 ${
-                      !includeLicense
-                        ? 'bg-primary/5 border-primary shadow-lg shadow-primary/5'
-                        : 'bg-void/40 border-border hover:bg-white/[0.02]'
-                    }`}
+                {/* STEP 2: PLAN SELECTION + DURATION */}
+                {step === 2 && (
+                  <motion.div
+                    key="step2"
+                    initial={{ opacity: 0, x: 16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -16 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex flex-col gap-6 text-left"
                   >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                      !includeLicense ? 'bg-primary/15 text-primary' : 'bg-void text-text-3 border border-border'
-                    }`}>
-                      <BookOpen className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-text-1">Just Driving</span>
-                        <span className="px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-extrabold border border-accent/20">₹3,500</span>
-                      </div>
-                      <p className="text-[10px] text-text-3 font-mono mt-1 leading-relaxed">
-                        On-road driving training only — steering control, road confidence, gear handling & RTO track practice.
-                      </p>
-                    </div>
-                    {!includeLicense && (
-                      <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Plan 2: Driving + License */}
-                  <div
-                    onClick={() => setIncludeLicense(true)}
-                    className={`relative p-4 rounded-2xl border cursor-pointer transition-all duration-300 flex items-start gap-4 ${
-                      includeLicense
-                        ? 'bg-accent/5 border-accent shadow-lg shadow-accent/5'
-                        : 'bg-void/40 border-border hover:bg-white/[0.02]'
-                    }`}
-                  >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                      includeLicense ? 'bg-accent/15 text-accent' : 'bg-void text-text-3 border border-border'
-                    }`}>
-                      <Award className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-text-1">Driving + License Process</span>
-                          <span className="px-1.5 py-0.5 rounded bg-accent/20 text-accent text-[8px] font-extrabold uppercase tracking-wider">POPULAR</span>
-                        </div>
-                        <span className="px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-extrabold border border-accent/20">₹5,000</span>
-                      </div>
-                      <p className="text-[10px] text-text-3 font-mono mt-1 leading-relaxed">
-                        Everything in Driving + RTO learner license, permanent license application, documentation & exam support.
-                      </p>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {['LL Application', 'DL Application', 'RTO Docs Help', 'Exam Prep'].map(tag => (
-                          <span key={tag} className="px-2 py-0.5 rounded bg-accent/10 text-accent text-[8px] font-bold uppercase tracking-wider border border-accent/10">{tag}</span>
-                        ))}
-                      </div>
-                    </div>
-                    {includeLicense && (
-                      <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-accent flex items-center justify-center">
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* ─── DURATION PICKER ─── */}
-                <div className="flex flex-col gap-3">
-                  <span className="text-xs font-semibold text-text-2 uppercase tracking-wide">Select Duration</span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {([
-                      { days: 7,  kmPerDay: 22 },
-                      { days: 10, kmPerDay: 15 },
-                      { days: 15, kmPerDay: 10 },
-                      { days: 30, kmPerDay: 5  }
-                    ] as const).map(({ days, kmPerDay }) => {
-                      const isActive = selectedDuration === days
-                      const totalKm = days * kmPerDay
-                      return (
-                        <button
-                          key={days}
-                          type="button"
-                          onClick={() => setSelectedDuration(days)}
-                          className={`flex flex-col items-center justify-center py-5 px-3 rounded-2xl border cursor-pointer transition-all duration-300 gap-1 ${
-                            isActive
-                              ? 'bg-primary/10 border-primary shadow-xl shadow-primary/5 scale-[1.03]'
-                              : 'bg-void/40 border-border hover:border-primary/50 hover:bg-white/[0.03]'
-                          }`}
-                        >
-                          <span className={`text-3xl font-bold font-display leading-none ${
-                            isActive ? 'text-primary' : 'text-text-1'
-                          }`}>{days}</span>
-                          <span className={`text-xs font-bold uppercase tracking-wider ${
-                            isActive ? 'text-primary/90' : 'text-text-3'
-                          }`}>Days</span>
-                          <div className="w-full border-t border-border/30 my-2" />
-                          <span className={`text-sm font-bold font-display ${
-                            isActive ? 'text-primary' : 'text-text-2'
-                          }`}>{kmPerDay} km</span>
-                          <span className={`text-xs font-medium ${
-                            isActive ? 'text-primary/80' : 'text-text-3'
-                          }`}>per day</span>
-                          <span className={`text-xs font-semibold mt-1 px-2 py-0.5 rounded-full ${
-                            isActive ? 'bg-primary/20 text-primary' : 'bg-white/5 text-text-3'
-                          }`}>({totalKm} km total)</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-
-                  {/* Clarifying course duration guidelines */}
-                  <div className="mt-4 bg-primary/5 border border-primary/20 p-5 rounded-2xl flex flex-col gap-3 font-sans text-sm text-text-2">
-                    <span className="text-sm font-bold text-primary tracking-wide flex items-center gap-1.5">
-                      💡 Course Selection Guide
-                    </span>
-                    <div className="grid grid-cols-1 gap-3 leading-relaxed">
-                      <div className="flex flex-col gap-0.5 border-l-2 border-primary/30 pl-3 text-left">
-                        <span className="font-bold text-text-1 text-sm">7 Days Refresher</span>
-                        <span className="text-xs text-text-3 font-sans normal-case">Crash course for people who already know basic driving but need a quick refresher.</span>
-                      </div>
-                      <div className="flex flex-col gap-0.5 border-l-2 border-primary/30 pl-3 text-left">
-                        <span className="font-bold text-text-1 text-sm">10 Days Confidence Builder</span>
-                        <span className="text-xs text-text-3 font-sans normal-case">Standard practice for semi-confident drivers to gain road confidence.</span>
-                      </div>
-                      <div className="flex flex-col gap-0.5 border-l-2 border-primary/30 pl-3 text-left">
-                        <span className="font-bold text-text-1 text-sm">15 Days Complete Beginner (Recommended)</span>
-                        <span className="text-xs text-text-3 font-sans normal-case">Beginner's ideal course. Recommended to learn driving from scratch.</span>
-                      </div>
-                      <div className="flex flex-col gap-0.5 border-l-2 border-primary/30 pl-3 text-left">
-                        <span className="font-bold text-text-1 text-sm">30 Days Elite Mastery</span>
-                        <span className="text-xs text-text-3 font-sans normal-case">Ultimate mastery course covering advanced highway, parking, and night driving.</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-between border-t border-border mt-8 pt-5">
-                  <button
-                    onClick={() => setStep(1)}
-                    className="px-5 py-3 bg-void border border-border text-text-2 hover:text-text-1 font-bold text-xs rounded-xl flex items-center gap-1 transition-all duration-200"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    {t.back}
-                  </button>
-                  <button
-                    onClick={() => setStep(3)}
-                    className="px-6 py-3 bg-primary hover:bg-primary/95 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200"
-                  >
-                    {t.selectSlot}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* STEP 3: PREFERRED TIME SLOT */}
-            {step === 3 && (
-              <motion.div
-                key="step3"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="flex flex-col gap-6 text-left"
-              >
-                <div>
-                  <h3 className="text-lg font-bold text-text-1 uppercase font-display">{t.step3Title}</h3>
-                  <p className="text-[10px] text-text-3 mt-1 font-mono uppercase">{t.step3Desc}</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {/* Morning Option */}
-                  <div
-                    onClick={() => setPreferredTime('MORNING')}
-                    className={`relative p-5 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center gap-3 ${
-                      preferredTime === 'MORNING'
-                        ? 'bg-primary/5 border-primary shadow-lg shadow-primary/5 scale-[1.02]'
-                        : 'bg-void/40 border-border hover:bg-white/[0.02] hover:border-primary/40'
-                    }`}
-                  >
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      preferredTime === 'MORNING' ? 'bg-primary/15 text-primary' : 'bg-void text-text-3 border border-border'
-                    }`}>
-                      <Sun className="w-6 h-6" />
-                    </div>
                     <div>
-                      <span className="text-sm font-bold text-text-1 uppercase font-display tracking-tight">Morning Session</span>
-                      <p className="text-[10px] text-text-3 font-mono mt-1 leading-relaxed">
-                        6:00 AM - 12:00 PM
-                      </p>
-                      <p className="text-[10px] text-text-2 font-body mt-2 leading-relaxed italic">
-                        Best for cooler weather and starting early.
-                      </p>
-                    </div>
-                    {preferredTime === 'MORNING' && (
-                      <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Afternoon Option */}
-                  <div
-                    onClick={() => setPreferredTime('AFTERNOON')}
-                    className={`relative p-5 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center gap-3 ${
-                      preferredTime === 'AFTERNOON'
-                        ? 'bg-primary/5 border-primary shadow-lg shadow-primary/5 scale-[1.02]'
-                        : 'bg-void/40 border-border hover:bg-white/[0.02] hover:border-primary/40'
-                    }`}
-                  >
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      preferredTime === 'AFTERNOON' ? 'bg-primary/15 text-primary' : 'bg-void text-text-3 border border-border'
-                    }`}>
-                      <Clock className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <span className="text-sm font-bold text-text-1 uppercase font-display tracking-tight">Afternoon Session</span>
-                      <p className="text-[10px] text-text-3 font-mono mt-1 leading-relaxed">
-                        12:00 PM - 4:00 PM
-                      </p>
-                      <p className="text-[10px] text-text-2 font-body mt-2 leading-relaxed italic">
-                        Ideal for flexible mid-day schedules.
-                      </p>
-                    </div>
-                    {preferredTime === 'AFTERNOON' && (
-                      <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Evening Option */}
-                  <div
-                    onClick={() => setPreferredTime('EVENING')}
-                    className={`relative p-5 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center gap-3 ${
-                      preferredTime === 'EVENING'
-                        ? 'bg-primary/5 border-primary shadow-lg shadow-primary/5 scale-[1.02]'
-                        : 'bg-void/40 border-border hover:bg-white/[0.02] hover:border-primary/40'
-                    }`}
-                  >
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      preferredTime === 'EVENING' ? 'bg-primary/15 text-primary' : 'bg-void text-text-3 border border-border'
-                    }`}>
-                      <Moon className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <span className="text-sm font-bold text-text-1 uppercase font-display tracking-tight">Evening Session</span>
-                      <p className="text-[10px] text-text-3 font-mono mt-1 leading-relaxed">
-                        4:00 PM - 7:00 PM
-                      </p>
-                      <p className="text-[10px] text-text-2 font-body mt-2 leading-relaxed italic">
-                        Best for working professionals & students.
-                      </p>
-                    </div>
-                    {preferredTime === 'EVENING' && (
-                      <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex justify-between border-t border-border mt-8 pt-5">
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setStep(2)}
-                      className="px-5 py-3 bg-void border border-border text-text-2 hover:text-text-1 font-bold text-xs rounded-xl flex items-center gap-1 transition-all duration-200"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      {t.back}
-                    </button>
-                  </div>
-                  <button
-                    onClick={() => setStep(4)}
-                    className="px-6 py-3 bg-primary hover:bg-primary/95 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200"
-                  >
-                    {t.validateSum}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* STEP 4: CONFIRM SUMMARY */}
-            {step === 4 && (
-              <motion.div
-                key="step4"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="flex flex-col gap-6 text-left"
-              >
-                <div>
-                  <h3 className="text-lg font-bold text-text-1 uppercase font-display">{t.step4Title}</h3>
-                  <p className="text-[10px] text-text-3 mt-1 font-mono uppercase">{t.step4Desc}</p>
-                </div>
-
-                {/* SUMMARY DETAILS AND RECEIPTS */}
-                <div className="bg-void/70 border border-border/80 p-6 rounded-2xl flex flex-col gap-5 shadow-[0_0_20px_rgba(var(--color-primary),0.08)]">
-                  <div className="grid grid-cols-2 gap-4 text-xs font-mono">
-                    
-                    <div className="flex flex-col gap-1 border-b border-border/40 pb-3">
-                      <span className="text-[9px] text-text-3 uppercase font-semibold">{t.yourName}</span>
-                      <span className="text-text-1 font-bold">{name}</span>
+                      <h2 className="text-xl sm:text-2xl font-bold text-text-1 font-display">{t.step2Title}</h2>
+                      <p className="text-sm text-text-2 mt-1">{t.step2Desc}</p>
                     </div>
 
-                    <div className="flex flex-col gap-1 border-b border-border/40 pb-3">
-                      <span className="text-[9px] text-text-3 uppercase font-semibold">{t.phoneReg}</span>
-                      <span className="text-text-1 font-bold">{phone}</span>
-                    </div>
+                    <div className="flex flex-col gap-3">
+                      <span className="text-xs font-semibold text-text-2 uppercase tracking-wide">{t.choosePlanLabel}</span>
 
-                    <div className="flex flex-col gap-1 border-b border-border/40 pb-3">
-                      <span className="text-[9px] text-text-3 uppercase font-semibold">{t.emailReg}</span>
-                      <span className="text-text-1 font-bold">{email}</span>
-                    </div>
-
-                    <div className="flex flex-col gap-1 border-b border-border/40 pb-3">
-                      <span className="text-[9px] text-text-3 uppercase font-semibold">{t.trainingMod}</span>
-                      <span className="text-accent font-bold uppercase">{courseTitle}</span>
-                    </div>
-
-                  </div>
-
-                  <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 p-3.5 rounded-xl mt-2 text-xs leading-relaxed text-text-2 shadow-[0_0_10px_rgba(var(--color-primary),0.05)]">
-                    <Clock className="w-5 h-5 text-primary flex-shrink-0" />
-                    <div>
-                      <span className="font-bold text-text-1 uppercase font-mono">PREFERRED TIME SLOT:</span>{' '}
-                      <span className="text-text-1 uppercase font-bold">{preferredTime} SESSION</span>
-                    </div>
-                  </div>
-
-                  <div className="text-[10px] text-text-3 font-mono leading-relaxed bg-void/50 border border-border/40 p-3.5 rounded-xl">
-                    ⚠️ Note: Our instructors will coordinate with you to assign the exact timing within your preferred window.
-                  </div>
-
-                  {/* Receipt breakdown ledger */}
-                  <div className="border-t border-border/45 pt-4 flex flex-col gap-2.5 font-mono text-xs">
-                    <span className="text-[9px] text-text-3 uppercase tracking-wider block font-bold mb-1">
-                      {t.receiptLedger}
-                    </span>
-                    <div className="flex justify-between items-center text-text-2">
-                      <span className="uppercase text-[10px]">Driving Course ({selectedDuration} Days)</span>
-                      <span className="font-bold text-text-1">₹3,500</span>
-                    </div>
-                    {includeLicense && (
-                      <div className="flex justify-between items-center text-text-2">
-                        <span className="uppercase text-[10px]">License Process Add-on</span>
-                        <span className="font-bold text-text-1">+₹1,500</span>
-                      </div>
-                    )}
-                    {appliedPromo && (
-                      <div className="flex justify-between items-center text-success font-medium">
-                        <span className="uppercase text-[10px]">{t.promoDed} ({appliedPromo.promoCode})</span>
-                        <span className="font-bold">-₹{discountAmount.toFixed(0)}</span>
-                      </div>
-                    )}
-                    <div className="flex justify-between items-center text-accent font-bold border-t border-border/40 pt-2.5 text-sm tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-                      <span className="uppercase text-[11px]">{t.totalDue}</span>
-                      <span className="text-accent text-base">₹{grandTotal.toFixed(0)}</span>
-                    </div>
-                  </div>
-
-                  <div className="bg-void/40 border border-border/30 p-3 rounded-xl text-center text-text-3 text-[10px] font-mono leading-relaxed uppercase">
-                    {t.secureProcess}
-                  </div>
-                </div>
-
-                {/* PROMO VOUCHER CONSOLE */}
-                <div className="border border-border/60 bg-void/50 p-5 rounded-2xl flex flex-col gap-3.5 shadow-[0_0_15px_rgba(var(--color-primary),0.04)]">
-                  <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                    <span className="text-[10px] font-mono text-text-3 uppercase tracking-wider font-bold flex items-center gap-1.5">
-                      <Zap className="w-3.5 h-3.5 text-accent animate-pulse" />
-                      {t.promoDesk}
-                    </span>
-                    {appliedPromo && (
-                      <span className="text-[8px] font-mono bg-success/20 text-success border border-success/30 px-2 py-0.5 rounded uppercase font-bold">
-                        {t.deductionApp}
-                      </span>
-                    )}
-                  </div>
-                  
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder={t.enterPromo}
-                      value={promoCodeInput}
-                      onChange={(e) => {
-                        setPromoCodeInput(e.target.value.toUpperCase())
-                        setPromoError('')
-                      }}
-                      className="flex-1 bg-void/70 border border-border/60 focus:border-primary px-3.5 py-2.5 rounded-xl text-xs font-mono text-text-1 placeholder-text-3 uppercase tracking-wider outline-none transition-all duration-200"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleApplyPromo(promoCodeInput)}
-                      className="px-5 py-2.5 bg-primary hover:bg-primary/95 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all duration-200 flex-shrink-0"
-                    >
-                      {t.apply}
-                    </button>
-                  </div>
-
-                  {promoError && (
-                    <span className="text-[10px] text-danger font-mono font-bold">{promoError}</span>
-                  )}
-                  {appliedPromo && (
-                    <div className="flex items-center justify-between bg-success/15 border border-success/30 p-2.5 rounded-xl text-[10px] font-mono text-success">
-                      <span className="font-bold uppercase">🎫 CODE: {appliedPromo.promoCode} (-{appliedPromo.discountPercent}%)</span>
-                      <button 
+                      <button
                         type="button"
-                        onClick={() => {
-                          setAppliedPromo(null)
-                          setPromoCodeInput('')
-                        }}
-                        className="text-danger hover:underline font-bold uppercase ml-2 text-[9px]"
+                        onClick={() => setIncludeLicense(false)}
+                        className={`relative p-5 rounded-2xl border text-left cursor-pointer transition-all duration-200 flex items-start gap-4 ${
+                          !includeLicense
+                            ? 'bg-primary/5 border-primary shadow-sm'
+                            : 'bg-void border-border hover:border-primary/40'
+                        }`}
                       >
-                        {t.remove}
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                          !includeLicense ? 'bg-primary/15 text-primary' : 'bg-surface text-text-3 border border-border'
+                        }`}>
+                          <BookOpen className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0 pr-6">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="text-base font-bold text-text-1">{t.plan1Title}</span>
+                            <span className="px-3 py-1 rounded-full bg-surface-2 text-text-1 font-mono tabular-nums text-sm font-bold border border-border">
+                              ₹3,500
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
+                            {t.plan1Desc}
+                          </p>
+                        </div>
+                        {!includeLicense && (
+                          <div className="absolute top-4 right-4 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-3 h-3 text-white" />
+                          </div>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIncludeLicense(true)}
+                        className={`relative p-5 rounded-2xl border text-left cursor-pointer transition-all duration-200 flex items-start gap-4 ${
+                          includeLicense
+                            ? 'bg-primary/5 border-primary shadow-sm'
+                            : 'bg-void border-border hover:border-primary/40'
+                        }`}
+                      >
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                          includeLicense ? 'bg-accent/15 text-accent' : 'bg-surface text-text-3 border border-border'
+                        }`}>
+                          <Award className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0 pr-6">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-2">
+                              <span className="text-base font-bold text-text-1">{t.plan2Title}</span>
+                              <span className="px-2 py-0.5 rounded-full bg-accent/15 text-accent text-[11px] font-bold">
+                                {t.plan2Popular}
+                              </span>
+                            </div>
+                            <span className="px-3 py-1 rounded-full bg-accent/15 text-accent font-mono tabular-nums text-sm font-bold">
+                              ₹5,000
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
+                            {t.plan2Desc}
+                          </p>
+                          <div className="flex flex-wrap gap-2 mt-3">
+                            {t.plan2Tags.map((tag) => (
+                              <span key={tag} className="px-2.5 py-0.5 rounded-lg bg-surface-2 text-text-2 text-xs font-medium border border-border">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                        {includeLicense && (
+                          <div className="absolute top-4 right-4 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                            <Check className="w-3 h-3 text-white" />
+                          </div>
+                        )}
                       </button>
                     </div>
-                  )}
 
-                  {/* Available Vouchers Picker */}
-                  {offers.length > 0 && (
-                    <div className="flex flex-col gap-2 mt-1 border-t border-border/30 pt-3">
-                      <span className="text-[9px] font-mono text-text-3 uppercase tracking-wider font-bold">
-                        {t.availVouchers}
-                      </span>
-                      <div className="flex flex-wrap gap-2">
-                        {offers.map((offer) => {
-                          const isApplied = appliedPromo?.id === offer.id
+                    <div className="flex flex-col gap-3">
+                      <span className="text-xs font-semibold text-text-2 uppercase tracking-wide">{t.selectDurationLabel}</span>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {([
+                          { days: 7, kmPerDay: 22 },
+                          { days: 10, kmPerDay: 15 },
+                          { days: 15, kmPerDay: 10 },
+                          { days: 30, kmPerDay: 5 }
+                        ] as const).map(({ days, kmPerDay }) => {
+                          const isActive = selectedDuration === days
+                          const totalKm = days * kmPerDay
                           return (
                             <button
-                              key={offer.id}
+                              key={days}
                               type="button"
-                              onClick={() => {
-                                setPromoCodeInput(offer.promoCode)
-                                handleApplyPromo(offer.promoCode)
-                              }}
-                              className={`px-3 py-1.5 rounded-xl border text-[9px] font-mono transition-all duration-200 uppercase tracking-wider font-bold ${
-                                isApplied
-                                  ? 'bg-success/20 border-success text-success shadow-sm shadow-success/10'
-                                  : 'bg-void hover:bg-surface border-border/80 text-text-2 hover:text-text-1'
+                              onClick={() => setSelectedDuration(days)}
+                              className={`flex flex-col items-center justify-center py-4 px-3 rounded-2xl border cursor-pointer transition-all duration-200 gap-1 active:scale-[0.98] ${
+                                isActive
+                                  ? 'bg-primary/10 border-primary shadow-sm'
+                                  : 'bg-void border-border hover:border-primary/40'
                               }`}
                             >
-                              🎫 {offer.promoCode} (-{offer.discountPercent}%)
+                              <span className={`text-2xl font-bold font-display tabular-nums ${isActive ? 'text-primary' : 'text-text-1'}`}>
+                                {days}
+                              </span>
+                              <span className={`text-xs font-semibold ${isActive ? 'text-primary' : 'text-text-3'}`}>{t.days}</span>
+                              <div className="w-full border-t border-border my-1.5" />
+                              <span className={`text-sm font-bold font-mono tabular-nums ${isActive ? 'text-primary' : 'text-text-2'}`}>
+                                {kmPerDay} {t.kmPerDayUnit}
+                              </span>
+                              <span className="text-xs text-text-3">({totalKm} {t.kmTotalLabel})</span>
                             </button>
                           )
                         })}
                       </div>
+
+                      <div className="mt-2 bg-void border border-border p-4 sm:p-5 rounded-2xl flex flex-col gap-2.5 text-sm text-text-2">
+                        <span className="text-xs font-bold text-primary uppercase tracking-wide">{t.guideTitle}</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                          {t.guideItems.map((item) => (
+                            <div key={item.bold}>
+                              <strong className="text-text-1">{item.bold}</strong> {item.text}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </div>
 
-                <div className="flex justify-between border-t border-border mt-8 pt-5">
-                  <button
-                    onClick={() => setStep(3)}
-                    className="px-5 py-3 bg-void border border-border text-text-2 hover:text-text-1 font-bold text-xs rounded-xl flex items-center gap-1 transition-all duration-200"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    {t.back}
-                  </button>
-                  <button
-                    onClick={handleBookingSubmit}
-                    disabled={submitting}
-                    className="px-8 py-3 bg-accent hover:bg-accent/90 text-void font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-accent/10 flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-40"
-                  >
-                    {submitting ? t.confirming : t.submitBooking}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
-            {/* STEP 5: FULL-PAGE SUCCESS DISPLAY STATE */}
-            {step === 5 && bookingResult && (
-              <motion.div
-                key="step5"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="flex flex-col items-center justify-center text-center py-8 gap-6 max-w-lg mx-auto"
-              >
-                <div className="w-[84px] h-[84px] rounded-full bg-success/15 border-2 border-success/40 flex items-center justify-center text-success animate-bounce">
-                  <CheckCircle className="w-12 h-12 text-success" />
-                </div>
-
-                <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-primary font-bold">{t.slotAcquired}</span>
-                  <h2 className="text-2xl font-extrabold text-text-1 font-display tracking-tight mt-2 uppercase">
-                    Booking Confirmed!
-                  </h2>
-                  <p className="text-xs text-text-2 leading-relaxed mt-2 font-body px-4">
-                    Your details are recorded. To continue learning, practicing RTO exams, or tracking your schedule, please use our dedicated student portal or download our Android app.
-                  </p>
-                </div>
-
-                {whatsappUrl && (
-                  <button
-                    onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}
-                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-500/10 flex items-center justify-center gap-2 transition-all duration-200"
-                  >
-                    💬 Send Confirmation via WhatsApp
-                  </button>
+                    <div className="flex justify-between border-t border-border pt-5">
+                      <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        className="px-5 py-3 bg-surface-2 border border-border text-text-2 hover:text-text-1 font-semibold text-sm rounded-xl flex items-center gap-1.5"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>{t.back}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStep(3)}
+                        className="px-6 py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+                      >
+                        <span>{t.selectSlot}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </motion.div>
                 )}
 
-                <div className="w-full bg-void/60 border border-border p-5 rounded-2xl text-left flex flex-col gap-3 font-mono text-xs">
-                  <div className="flex justify-between items-center">
-                    <span className="text-text-3 uppercase">{t.refId}</span>
-                    <span className="text-accent font-bold uppercase">{bookingResult.ref}</span>
-                  </div>
-                </div>
+                {/* STEP 3: PREFERRED TIME SLOT */}
+                {step === 3 && (
+                  <motion.div
+                    key="step3"
+                    initial={{ opacity: 0, x: 16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -16 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex flex-col gap-6 text-left"
+                  >
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-text-1 font-display">{t.step3Title}</h2>
+                      <p className="text-sm text-text-2 mt-1">{t.step3Desc}</p>
+                    </div>
 
-                <div className="w-full flex flex-col sm:flex-row gap-3 mt-4">
-                  <a
-                    href="/student/dashboard"
-                    className="flex-1 px-5 py-3.5 bg-primary hover:bg-primary/90 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 text-center"
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {([
+                        { id: 'MORNING', Icon: Sun },
+                        { id: 'AFTERNOON', Icon: Clock },
+                        { id: 'EVENING', Icon: Moon }
+                      ] as const).map(({ id, Icon }) => {
+                        const slotInfo = t.timeSlots[id]
+                        const isActive = preferredTime === id
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => setPreferredTime(id)}
+                            className={`relative p-6 rounded-2xl border text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-3 active:scale-[0.98] ${
+                              isActive
+                                ? 'bg-primary/10 border-primary shadow-sm'
+                                : 'bg-void border-border hover:border-primary/40'
+                            }`}
+                          >
+                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                              isActive ? 'bg-primary text-white' : 'bg-surface text-text-3 border border-border'
+                            }`}>
+                              <Icon className="w-6 h-6" />
+                            </div>
+                            <div>
+                              <span className="text-base font-bold text-text-1 font-display block">{slotInfo.title}</span>
+                              <p className="text-xs font-mono text-primary font-semibold mt-1">{slotInfo.time}</p>
+                              <p className="text-xs text-text-2 mt-2 leading-relaxed">{slotInfo.desc}</p>
+                            </div>
+                            {isActive && (
+                              <div className="absolute top-3.5 right-3.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                                <Check className="w-3 h-3 text-white" />
+                              </div>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    <div className="flex justify-between border-t border-border pt-5">
+                      <button
+                        type="button"
+                        onClick={() => setStep(2)}
+                        className="px-5 py-3 bg-surface-2 border border-border text-text-2 hover:text-text-1 font-semibold text-sm rounded-xl flex items-center gap-1.5"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>{t.back}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStep(4)}
+                        className="px-6 py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+                      >
+                        <span>{t.validateSum}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* STEP 4: CONFIRM SUMMARY */}
+                {step === 4 && (
+                  <motion.div
+                    key="step4"
+                    initial={{ opacity: 0, x: 16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -16 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex flex-col gap-6 text-left"
                   >
-                    {t.viewDash}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                  
-                  <a
-                    href="/downloads/sriguru-rto-app.apk"
-                    download="sriguru-rto-app.apk"
-                    className="flex-1 px-5 py-3.5 bg-void border border-border text-text-1 hover:border-primary/50 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 text-center"
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-text-1 font-display">{t.step4Title}</h2>
+                      <p className="text-sm text-text-2 mt-1">{t.step4Desc}</p>
+                    </div>
+
+                    <div className="bg-void border border-border p-5 sm:p-6 rounded-2xl flex flex-col gap-5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div className="flex flex-col gap-0.5 border-b border-border pb-3">
+                          <span className="text-xs text-text-3 font-medium">{t.yourName}</span>
+                          <span className="text-text-1 font-semibold">{name}</span>
+                        </div>
+                        <div className="flex flex-col gap-0.5 border-b border-border pb-3">
+                          <span className="text-xs text-text-3 font-medium">{t.phoneReg}</span>
+                          <span className="text-text-1 font-semibold font-mono tabular-nums">{phone}</span>
+                        </div>
+                        <div className="flex flex-col gap-0.5 border-b border-border pb-3">
+                          <span className="text-xs text-text-3 font-medium">{t.emailReg}</span>
+                          <span className="text-text-1 font-semibold break-all">{email}</span>
+                        </div>
+                        <div className="flex flex-col gap-0.5 border-b border-border pb-3">
+                          <span className="text-xs text-text-3 font-medium">{t.trainingMod}</span>
+                          <span className="text-primary font-bold">{courseTitle}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 p-4 rounded-xl text-sm text-text-1">
+                        <Clock className="w-5 h-5 text-primary shrink-0" />
+                        <div>
+                          <span className="text-text-2">{t.preferredBatchLabel} </span>
+                          <strong className="font-semibold">{t.timeSlots[preferredTime].title}</strong>
+                        </div>
+                      </div>
+
+                      <div className="border-t border-border pt-4 flex flex-col gap-2.5 text-sm">
+                        <span className="text-xs font-semibold text-text-3 uppercase tracking-wide">
+                          {t.receiptLedger}
+                        </span>
+                        <div className="flex justify-between items-center text-text-2">
+                          <span>{t.courseTitle} ({selectedDuration} {t.days})</span>
+                          <span className="font-mono tabular-nums font-semibold text-text-1">₹3,500</span>
+                        </div>
+                        {includeLicense && (
+                          <div className="flex justify-between items-center text-text-2">
+                            <span>{t.licenseAddonLine}</span>
+                            <span className="font-mono tabular-nums font-semibold text-text-1">+₹1,500</span>
+                          </div>
+                        )}
+                        {appliedPromo && (
+                          <div className="flex justify-between items-center text-success font-medium">
+                            <span>{t.promoDed} ({appliedPromo.promoCode})</span>
+                            <span className="font-mono tabular-nums font-bold">-₹{discountAmount.toFixed(0)}</span>
+                          </div>
+                        )}
+                        <div className="flex justify-between items-center font-bold border-t border-border pt-3 text-base">
+                          <span className="text-text-1">{t.totalDue}</span>
+                          <span className="text-primary font-mono tabular-nums text-xl">₹{grandTotal.toFixed(0)}</span>
+                        </div>
+                      </div>
+
+                      <div className="text-xs text-text-3 text-center">
+                        {t.secureProcess}
+                      </div>
+                    </div>
+
+                    {/* Promo Voucher Box */}
+                    <div className="border border-border bg-void p-5 rounded-2xl flex flex-col gap-3.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-text-2 flex items-center gap-1.5">
+                          <Zap className="w-4 h-4 text-accent" />
+                          {t.promoDesk}
+                        </span>
+                        {appliedPromo && (
+                          <span className="text-xs bg-success/15 text-success px-2.5 py-0.5 rounded-full font-semibold">
+                            {t.deductionApp}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder={t.enterPromo}
+                          value={promoCodeInput}
+                          onChange={(e) => {
+                            setPromoCodeInput(e.target.value.toUpperCase())
+                            setPromoError('')
+                          }}
+                          className="flex-1 bg-surface border border-border focus:border-primary px-3.5 py-2.5 rounded-xl text-sm font-mono text-text-1 placeholder:text-text-3 uppercase outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleApplyPromo(promoCodeInput)}
+                          className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl shrink-0"
+                        >
+                          {t.apply}
+                        </button>
+                      </div>
+
+                      {promoError && <span className="text-xs text-danger font-semibold">{promoError}</span>}
+                      {appliedPromo && (
+                        <div className="flex items-center justify-between bg-success/10 border border-success/30 px-3.5 py-2.5 rounded-xl text-xs text-success font-semibold">
+                          <span>CODE: {appliedPromo.promoCode} (-{appliedPromo.discountPercent}%)</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAppliedPromo(null)
+                              setPromoCodeInput('')
+                            }}
+                            className="text-danger hover:underline"
+                          >
+                            {t.remove}
+                          </button>
+                        </div>
+                      )}
+
+                      {offers.length > 0 && (
+                        <div className="flex flex-col gap-2 pt-2 border-t border-border">
+                          <span className="text-xs text-text-3 font-medium">{t.availVouchers}</span>
+                          <div className="flex flex-wrap gap-2">
+                            {offers.map((offer) => {
+                              const isApplied = appliedPromo?.id === offer.id
+                              return (
+                                <button
+                                  key={offer.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setPromoCodeInput(offer.promoCode)
+                                    handleApplyPromo(offer.promoCode)
+                                  }}
+                                  className={`px-3 py-1.5 rounded-xl border text-xs font-mono font-semibold transition-colors ${
+                                    isApplied
+                                      ? 'bg-success/15 border-success text-success'
+                                      : 'bg-surface border-border text-text-2 hover:text-text-1'
+                                  }`}
+                                >
+                                  {offer.promoCode} (-{offer.discountPercent}%)
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex justify-between border-t border-border pt-5">
+                      <button
+                        type="button"
+                        onClick={() => setStep(3)}
+                        className="px-5 py-3 bg-surface-2 border border-border text-text-2 hover:text-text-1 font-semibold text-sm rounded-xl flex items-center gap-1.5"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>{t.back}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleBookingSubmit}
+                        disabled={submitting}
+                        className="px-7 py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
+                      >
+                        <span>{submitting ? t.confirming : t.submitBooking}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* STEP 5: SUCCESS */}
+                {step === 5 && bookingResult && (
+                  <motion.div
+                    key="step5"
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="flex flex-col items-center justify-center text-center py-8 gap-6 max-w-lg mx-auto"
                   >
-                    Download Android App (APK)
-                    <Download className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </motion.div>
+                    <div className="w-20 h-20 rounded-full bg-success/15 border border-success/30 flex items-center justify-center text-success">
+                      <CheckCircle className="w-10 h-10" />
+                    </div>
+
+                    <div>
+                      <span className="text-xs font-semibold text-success uppercase tracking-wider">{t.slotAcquired}</span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-text-1 font-display mt-1">
+                        {t.bookingConf}
+                      </h2>
+                      <p className="text-sm text-text-2 leading-relaxed mt-2">
+                        {t.confirmSubtext}
+                      </p>
+                    </div>
+
+                    {whatsappUrl && (
+                      <button
+                        type="button"
+                        onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}
+                        className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition-colors"
+                      >
+                        {t.whatsappBtn}
+                      </button>
+                    )}
+
+                    <div className="w-full bg-void border border-border p-4 rounded-2xl flex justify-between items-center text-sm font-mono">
+                      <span className="text-text-3">{t.refId}</span>
+                      <span className="text-primary font-bold">{bookingResult.ref}</span>
+                    </div>
+
+                    <div className="w-full flex flex-col sm:flex-row gap-3">
+                      <a
+                        href="/student/dashboard"
+                        className="flex-1 px-5 py-3.5 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <span>{t.viewDash}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </a>
+
+                      <a
+                        href="/downloads/sriguru-rto-app.apk"
+                        download="sriguru-rto-app.apk"
+                        className="flex-1 px-5 py-3.5 bg-surface-2 hover:bg-border/60 border border-border text-text-1 font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <span>{t.downloadApkBtn}</span>
+                        <Download className="w-4 h-4" />
+                      </a>
+                    </div>
+                  </motion.div>
+                )}
+              </>
             )}
-          </>)}
           </AnimatePresence>
-
         </div>
-
       </div>
     </div>
   )

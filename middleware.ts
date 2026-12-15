@@ -2,15 +2,27 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
+const PUBLIC_FREE_PRACTICE_ROUTES = [
+  '/student/rto',
+  '/student/learn',
+  '/student/flashcards',
+  '/api/student/learning-cards',
+]
+
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  // Free public study/simulator routes advertised as "No login needed"
+  if (PUBLIC_FREE_PRACTICE_ROUTES.some((route) => pathname === route || pathname.startsWith(route + '/'))) {
+    return NextResponse.next()
+  }
+
   const isSecure = process.env.NODE_ENV === 'production'
   const token = await getToken({ 
     req: request, 
     secret: process.env.NEXTAUTH_SECRET || 'srigurusecretkey1234567890',
     secureCookie: isSecure
   })
-
-  const { pathname } = request.nextUrl
 
   if (pathname === '/login') {
     const targetUrl = new URL('/admin-portal-login', request.url)

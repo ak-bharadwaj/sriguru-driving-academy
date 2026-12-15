@@ -7,10 +7,10 @@ export default function PublicLayout({
 }>) {
   return (
     <>
-      <div className="absolute inset-0 pointer-events-none z-[-1]">
+      <div className="fixed inset-0 pointer-events-none z-[-1]">
         <AmbientBackground />
       </div>
-      <div className="w-full min-h-full bg-void/50 backdrop-blur-3xl">
+      <div className="w-full min-h-full relative">
         {children}
       </div>
     </>

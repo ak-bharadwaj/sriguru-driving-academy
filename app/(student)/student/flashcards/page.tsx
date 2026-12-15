@@ -1,60 +1,63 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { RotateCcw } from 'lucide-react'
+import { RotateCcw, Search, ChevronLeft, ChevronRight } from 'lucide-react'
 
-// Import icons
 import * as RoadSigns from '@/lib/icons/road-signs'
 import { ROAD_SIGNS_DATA } from '@/lib/data/rto-data'
-
 import { useLanguageStore } from '@/store/languageStore'
 
 const PAGE_DICT = {
   EN: {
     card: 'Card',
-    clickFlip: 'Click to Flip',
-    concept: 'Concept Meaning',
+    clickFlip: 'Tap to Flip',
+    concept: 'Meaning',
     safety: 'Safety Guidelines',
     rule: 'RULE',
-    info: 'INFO',
-    title: 'All Flashcards Verification',
-    desc: (count: number) => `Displaying all ${count} interactive 3D Flashcards. Click any card to flip.`
+    info: 'GUIDE',
+    title: 'Road Sign Flashcards',
+    desc: (count: number) => `Explore ${count} interactive flashcards. Tap any card to flip and review the rule.`,
+    searchPlaceholder: 'Search signs (e.g. speed, stop, parking)...',
+    all: 'All'
   },
   HI: {
     card: 'कार्ड',
-    clickFlip: 'पलटने के लिए क्लिक करें',
-    concept: 'अवधारणा अर्थ',
-    safety: 'सुरक्षा दिशा निर्देश',
+    clickFlip: 'पलटने के लिए टैप करें',
+    concept: 'अर्थ',
+    safety: 'सुरक्षा दिशानिर्देश',
     rule: 'नियम',
-    info: 'जानकारी',
-    title: 'सभी फ्लैशकार्ड सत्यापन',
-    desc: (count: number) => `सभी ${count} 3D फ्लैशकार्ड दिखा रहा है। पलटने के लिए किसी भी कार्ड पर क्लिक करें।`
+    info: 'गाइड',
+    title: 'सड़क संकेत फ्लैशकार्ड',
+    desc: (count: number) => `${count} इंटरएक्टिव फ्लैशकार्ड देखें। नियम पढ़ने के लिए कार्ड पर टैप करें।`,
+    searchPlaceholder: 'संकेत खोजें...',
+    all: 'सभी'
   },
   TE: {
     card: 'కార్డు',
-    clickFlip: 'తిప్పడానికి క్లిక్ చేయండి',
-    concept: 'కాన్సెప్ట్ అర్థం',
-    safety: 'భద్రతా మార్గదర్శకాలు',
+    clickFlip: 'తిప్పడానికి నొక్కండి',
+    concept: 'అర్థం',
+    safety: 'భద్రతా సూచనలు',
     rule: 'నియమం',
-    info: 'సమాచారం',
-    title: 'అన్ని ఫ్లాష్‌కార్డ్‌ల ధృవీకరణ',
-    desc: (count: number) => `అన్ని ${count} 3D ఫ్లాష్‌కార్డ్‌లను ప్రదర్శిస్తోంది. తిప్పడానికి ఏదైనా కార్డ్‌పై క్లిక్ చేయండి.`
+    info: 'గైడ్',
+    title: 'రోడ్ సైన్ ఫ్లాష్‌కార్డులు',
+    desc: (count: number) => `${count} ఇంటరాక్టివ్ ఫ్లాష్‌కార్డులు చూడండి. నియమం చూడటానికి కార్డుపై నొక్కండి.`,
+    searchPlaceholder: 'సంకేతాలు వెతకండి...',
+    all: 'అన్నీ'
   }
 }
 
 const translateName = (name: string, lang: string) => {
-  const upperLang = lang.toUpperCase();
-  if (upperLang === 'EN') return name;
-  let translated = name;
+  const upperLang = lang.toUpperCase()
+  if (upperLang === 'EN') return name
+  let translated = name
   const dict: Record<string, [string, string]> = {
     'Prohibited': ['निषिद्ध', 'నిషేధించబడింది'],
     'No Entry': ['प्रवेश निषेध', 'ప్రవేశం లేదు'],
     'Compulsory': ['अनिवार्य', 'తప్పనిసరి'],
     'Ahead': ['आगे', 'ముందుకు'],
     'Turn Left': ['बाएं मुड़ें', 'ఎడమవైపు మలుపు'],
-    'Turn Right': ['दाएं मुड़ें', 'कुడివైపు మలుపు'],
+    'Turn Right': ['दाएं मुड़ें', 'కుడివైపు మలుపు'],
     'Keep Left': ['बाएं रहें', 'ఎడమవైపు ఉండండి'],
     'Keep Right': ['दाएं रहें', 'కుడివైపు ఉండండి'],
     'Speed Limit': ['गति सीमा', 'వేగ పరిమితి'],
@@ -65,140 +68,223 @@ const translateName = (name: string, lang: string) => {
     'Buses': ['बसें', 'బస్సులు'],
     'Cycles': ['साइकिल', 'సైకిళ్ళు'],
     'Trucks': ['ट्रक', 'ట్రక్కులు']
-  };
-  
+  }
+
   Object.entries(dict).forEach(([eng, [hi, te]]) => {
-    const replacement = upperLang === 'HI' ? hi : te;
-    translated = translated.replace(new RegExp(eng, 'gi'), replacement);
-  });
-  
-  return translated;
+    const replacement = upperLang === 'HI' ? hi : te
+    translated = translated.replace(new RegExp(eng, 'gi'), replacement)
+  })
+
+  return translated
 }
 
+const ITEMS_PER_PAGE = 24
+
 export default function VerifyFlashcardsPage() {
-  const [flippedCards, setFlippedCards] = useState<Record<number, boolean>>({})
+  const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({})
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('All')
+  const [page, setPage] = useState(0)
+
   const { language } = useLanguageStore()
   const activeLang = language.toUpperCase() as keyof typeof PAGE_DICT
   const t = PAGE_DICT[activeLang] || PAGE_DICT.EN
 
-  const toggleFlip = (index: number) => {
-    setFlippedCards(prev => ({
+  const categories = useMemo(() => {
+    const set = new Set(ROAD_SIGNS_DATA.map((s) => s.category))
+    return ['All', ...Array.from(set)]
+  }, [])
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return ROAD_SIGNS_DATA.filter((s) => {
+      const catMatch = category === 'All' || s.category === category
+      const qMatch = !q || s.name.toLowerCase().includes(q) || s.meaning.toLowerCase().includes(q)
+      return catMatch && qMatch
+    })
+  }, [search, category])
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE))
+  const safePage = Math.min(page, totalPages - 1)
+  const paginated = filtered.slice(safePage * ITEMS_PER_PAGE, (safePage + 1) * ITEMS_PER_PAGE)
+
+  const toggleFlip = (key: string) => {
+    setFlippedCards((prev) => ({
       ...prev,
-      [index]: !prev[index]
+      [key]: !prev[key]
     }))
   }
 
   return (
-    <div className="min-h-screen bg-void text-text-1 flex flex-col items-center pt-20 pb-32 overflow-x-hidden font-body relative">
-      <div className="fixed top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="fixed bottom-20 left-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-void text-text-1 pt-8 md:pt-10 pb-28 px-4 sm:px-6 font-body">
+      <div className="max-w-7xl mx-auto">
+        <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">Interactive Study Deck</span>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-text-1 tracking-tight mt-1">{t.title}</h1>
+            <p className="text-sm text-text-2 mt-1">{t.desc(ROAD_SIGNS_DATA.length)}</p>
+          </div>
+          <span className="text-xs font-mono tabular-nums font-semibold text-text-2 bg-surface border border-border px-3.5 py-1.5 rounded-full self-start">
+            {filtered.length} cards
+          </span>
+        </header>
 
-      <div className="text-center mb-12 relative z-10 px-4">
-        <h1 className="text-4xl font-display font-bold text-primary">{t.title}</h1>
-        <p className="text-text-3 mt-2">{t.desc(ROAD_SIGNS_DATA.length)}</p>
-      </div>
+        {/* Search & Category Controls */}
+        <div className="bg-surface border border-border rounded-2xl p-4 mb-8 shadow-flagship flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
+          <div className="relative w-full lg:w-80">
+            <Search className="w-4 h-4 text-text-3 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(0)
+              }}
+              placeholder={t.searchPlaceholder}
+              className="w-full bg-void border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-1 placeholder:text-text-3 focus:outline-none focus:border-primary"
+            />
+          </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 px-6 max-w-[1600px] mx-auto z-10">
-        {ROAD_SIGNS_DATA.map((activeSign, index) => {
-          const isFlipped = !!flippedCards[index]
-          
-          return (
-            <div key={index} className="relative w-[320px] h-[380px] flex items-center justify-center select-none perspective-1000">
-              
-              <motion.div
-                onClick={() => toggleFlip(index)}
-                className="w-full h-full cursor-pointer relative duration-700 transition-transform"
-                style={{ 
-                  transformStyle: 'preserve-3d',
-                  transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
+          <div className="flex flex-wrap gap-2">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  setCategory(cat)
+                  setPage(0)
                 }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                  category === cat
+                    ? 'bg-primary border-primary text-white'
+                    : 'bg-void border-border text-text-2 hover:text-text-1'
+                }`}
               >
-                {/* CARD FRONT CONTAINER */}
-                <div 
-                  className="absolute inset-0 bg-surface border border-border rounded-3xl p-6 flex flex-col items-center justify-between shadow-[0_8px_30px_rgba(0,0,0,0.4)] hover:border-primary/50 transition-colors"
-                  style={{ backfaceVisibility: 'hidden' }}
-                >
-                  <div className="flex justify-between w-full text-[10px] font-mono text-text-3">
-                    <span>{t.card} {index + 1}/{ROAD_SIGNS_DATA.length}</span>
-                    <span className="uppercase text-primary font-bold">{translateName(activeSign.category, language)}</span>
-                  </div>
+                {cat === 'All' ? t.all : cat}
+              </button>
+            ))}
+          </div>
+        </div>
 
-                  <div className="w-[120px] h-[120px] flex items-center justify-center drop-shadow-[0_4px_12px_rgba(0,0,0,0.3)] relative">
-                    {(() => {
-                      const SVGComponent = activeSign.signKey ? RoadSigns[activeSign.signKey as keyof typeof RoadSigns] : null
-                      if (activeSign.imagePath) {
-                        return <Image src={activeSign.imagePath} alt="Sign" width={120} height={120} className="object-contain" />
-                      } else if (SVGComponent) {
-                        return React.createElement(SVGComponent as React.ComponentType<{ size: number; glow?: boolean }>, { size: 120, glow: true })
-                      }
-                      
-                      const shapeClass = activeSign.fallbackShape === 'circle' ? 'rounded-full' 
-                                       : activeSign.fallbackShape === 'octagon' ? 'clip-octagon'
-                                       : activeSign.fallbackShape === 'triangle' ? 'clip-triangle'
-                                       : 'rounded-xl'
-                      const colorClass = activeSign.fallbackColor === 'red' ? 'bg-[#ff3b30]'
-                                       : activeSign.fallbackColor === 'blue' ? 'bg-[#007aff]'
-                                       : activeSign.fallbackColor === 'yellow' ? 'bg-[#ffcc00]'
-                                       : 'bg-[#34c759]'
-                                       
-                      return (
-                        <div className={`w-28 h-28 ${shapeClass} ${colorClass} flex items-center justify-center border-4 border-white shadow-lg`}>
-                          <span className="text-white font-bold text-[10px] uppercase text-center px-1">{activeSign.name}</span>
-                        </div>
-                      )
-                    })()}
-                  </div>
+        {/* Grid of 3D Flip Flashcards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {paginated.map((activeSign, idx) => {
+            const cardKey = `${activeSign.name}-${safePage}-${idx}`
+            const isFlipped = !!flippedCards[cardKey]
 
-                  <div className="text-center">
-                    <span className="text-[9px] text-text-3 font-mono uppercase tracking-widest flex items-center justify-center gap-1"><RotateCcw className="w-3 h-3"/> {t.clickFlip}</span>
-                    <h4 className="text-base font-bold text-text-1 font-display tracking-tight mt-1 line-clamp-2">
-                      {translateName(activeSign.name, language)}
-                    </h4>
-                  </div>
-                </div>
-
-                {/* CARD BACK CONTAINER */}
-                <div 
-                  className="absolute inset-0 bg-surface border border-primary/30 rounded-3xl p-6 flex flex-col justify-between shadow-[0_8px_30px_rgba(56,189,248,0.15)]"
-                  style={{ 
-                    backfaceVisibility: 'hidden',
-                    transform: 'rotateY(180deg)'
+            return (
+              <div key={cardKey} className="relative h-[340px] w-full select-none" style={{ perspective: '1000px' }}>
+                <button
+                  type="button"
+                  onClick={() => toggleFlip(cardKey)}
+                  aria-pressed={isFlipped}
+                  className="w-full h-full cursor-pointer relative transition-transform duration-500 ease-spring text-left"
+                  style={{
+                    transformStyle: 'preserve-3d',
+                    transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
                   }}
                 >
-                  <div className="flex justify-between w-full text-[10px] font-mono text-text-3 border-b border-border pb-2">
-                    <span>{translateName(activeSign.category, language)} {t.rule}</span>
-                    <span className="text-accent font-bold">{t.info}</span>
+                  {/* FRONT */}
+                  <div
+                    className="absolute inset-0 bg-surface border border-border hover:border-primary/40 rounded-3xl p-6 flex flex-col items-center justify-between shadow-flagship transition-colors"
+                    style={{ backfaceVisibility: 'hidden' }}
+                  >
+                    <div className="flex justify-between w-full text-xs font-mono text-text-3">
+                      <span>{t.card} {safePage * ITEMS_PER_PAGE + idx + 1}</span>
+                      <span className="uppercase text-primary font-bold">{translateName(activeSign.category, language)}</span>
+                    </div>
+
+                    <div className="w-[120px] h-[120px] rounded-2xl bg-white border border-slate-200 p-2.5 flex items-center justify-center relative">
+                      {(() => {
+                        const SVGComponent = activeSign.signKey ? RoadSigns[activeSign.signKey as keyof typeof RoadSigns] : null
+                        if (activeSign.imagePath) {
+                          return <Image src={activeSign.imagePath} alt={activeSign.name} width={100} height={100} className="object-contain" />
+                        } else if (SVGComponent) {
+                          return React.createElement(SVGComponent as React.ComponentType<{ size: number }>, { size: 96 })
+                        }
+                        return (
+                          <span className="text-slate-900 font-bold text-xs text-center px-2">{activeSign.name}</span>
+                        )
+                      })()}
+                    </div>
+
+                    <div className="text-center w-full">
+                      <span className="text-[11px] text-text-3 font-medium flex items-center justify-center gap-1">
+                        <RotateCcw className="w-3 h-3" /> {t.clickFlip}
+                      </span>
+                      <h2 className="text-base font-bold text-text-1 font-display tracking-tight mt-1 line-clamp-2">
+                        {translateName(activeSign.name, language)}
+                      </h2>
+                    </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col gap-3 justify-center mt-2 overflow-y-auto scrollbar-none pr-1">
-                    <div>
-                      <h6 className="text-[9px] font-mono text-text-3 uppercase tracking-wider">{t.concept}</h6>
-                      <p className="text-xs text-text-1 font-body mt-1 leading-relaxed">{translateName(activeSign.meaning, language)}</p>
+                  {/* BACK */}
+                  <div
+                    className="absolute inset-0 bg-surface border-2 border-primary/40 rounded-3xl p-6 flex flex-col justify-between shadow-flagship"
+                    style={{
+                      backfaceVisibility: 'hidden',
+                      transform: 'rotateY(180deg)'
+                    }}
+                  >
+                    <div className="flex justify-between w-full text-xs font-mono text-text-3 border-b border-border pb-2.5">
+                      <span>{translateName(activeSign.category, language)} {t.rule}</span>
+                      <span className="text-primary font-bold">{t.info}</span>
                     </div>
-                    <div className="border-t border-border pt-3">
-                      <h6 className="text-[9px] font-mono text-accent uppercase tracking-wider">{t.safety}</h6>
-                      <div className="mt-1.5 flex flex-col gap-1.5">
-                        {activeSign.steps && activeSign.steps.length > 0 ? (
-                          activeSign.steps.map((step, sIdx) => (
-                            <div key={sIdx} className="flex gap-2 items-start text-[11px] text-text-2 font-body italic border-l border-l-accent pl-2 leading-snug">
-                              <span className="flex-shrink-0 text-accent font-bold">{sIdx + 1}.</span>
-                              <span>{step}</span>
-                            </div>
-                          ))
-                        ) : (
-                          <p className="text-[11px] text-text-2 font-body italic border-l border-l-accent pl-2 leading-snug">
-                            {activeSign.rule}
-                          </p>
-                        )}
+
+                    <div className="flex-1 flex flex-col gap-3 justify-center mt-2 overflow-y-auto scrollbar-none pr-1">
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-3">{t.concept}</span>
+                        <p className="text-sm text-text-1 mt-1 leading-relaxed">{translateName(activeSign.meaning, language)}</p>
+                      </div>
+                      <div className="border-t border-border pt-3">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{t.safety}</span>
+                        <div className="mt-1.5 flex flex-col gap-1.5">
+                          {activeSign.steps && activeSign.steps.length > 0 ? (
+                            activeSign.steps.slice(0, 2).map((step, sIdx) => (
+                              <div key={sIdx} className="flex gap-2 items-start text-xs text-text-2 leading-snug">
+                                <span className="shrink-0 text-accent font-bold">{sIdx + 1}.</span>
+                                <span>{step}</span>
+                              </div>
+                            ))
+                          ) : (
+                            <p className="text-xs text-text-2 leading-snug">{activeSign.rule}</p>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                </button>
+              </div>
+            )
+          })}
+        </div>
 
-              </motion.div>
-            </div>
-          )
-        })}
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="mt-10 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              disabled={safePage === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              className="px-4 py-2.5 rounded-xl bg-surface border border-border text-sm font-semibold text-text-1 disabled:opacity-40 inline-flex items-center gap-1.5"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Prev</span>
+            </button>
+            <span className="text-xs font-mono tabular-nums text-text-2 px-3">
+              Page {safePage + 1} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages - 1}
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              className="px-4 py-2.5 rounded-xl bg-surface border border-border text-sm font-semibold text-text-1 disabled:opacity-40 inline-flex items-center gap-1.5"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

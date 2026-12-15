@@ -320,13 +320,13 @@ export const VehicleStartupSimulation: React.FC<SimulationProps> = ({ onComplete
   }
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full bg-[#1e293b] overflow-hidden flex flex-col border-b border-white/5">
         
         {/* WINDSHIELD (Outside View) - Garage Scene */}
         <div className={`absolute top-0 left-0 right-0 h-[130px] transition-colors duration-1000 ${step >= 4 ? 'bg-slate-600' : 'bg-slate-800'}`} style={{ clipPath: 'polygon(0 0, 100% 0, 95% 100%, 5% 100%)' }}>
           {/* Garage Wall texture */}
-          <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/brick-wall.png')]" />
+          <div className="absolute inset-0 opacity-20 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:20px_10px]" />
           {/* Overhead Garage Lights reflection */}
           <div className={`absolute top-0 left-1/4 right-1/4 h-8 bg-white/20 blur-xl transition-all duration-500 ${step >= 4 ? 'opacity-100 scale-110' : 'opacity-40'}`} />
           <div className="absolute top-4 left-[35%] w-[30%] h-1.5 bg-slate-100/40 rounded-full blur-[2px]" />
@@ -508,9 +508,9 @@ export const VehicleStartupSimulation: React.FC<SimulationProps> = ({ onComplete
       </div>
 
       {/* BOTTOM CONTROLS PANE */}
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 relative z-50">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 relative z-50">
         <div className="flex items-center gap-3">
-          <div className={`relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner transition-colors duration-1000 ${step === 4 ? 'text-primary border-primary/30 shadow-[0_0_15px_rgba(56,189,248,0.2)]' : 'text-text-3'}`}>
+          <div className={`relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner transition-colors duration-1000 ${step === 4 ? 'text-primary border-primary/30 shadow-[0_0_15px_rgba(56,189,248,0.2)]' : 'text-text-3'}`}>
             <Key className={`w-6 h-6 transition-transform duration-500 ${step === 4 ? 'rotate-90' : 'rotate-0'}`} />
           </div>
           <div className="flex flex-col justify-center">
@@ -528,7 +528,7 @@ export const VehicleStartupSimulation: React.FC<SimulationProps> = ({ onComplete
         </div>
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}
@@ -602,12 +602,12 @@ export const SteeringControlSimulation: React.FC<SimulationProps> = ({ onComplet
   }
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full bg-[#353839] border-b border-white/5 overflow-hidden">
         <ScaledCanvas canvasWidth={700}>
           <div className="w-[700px] h-full relative" style={{ minHeight: '280px' }}>
           
-          <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
           
           <div className="absolute top-[-100px] left-[-1000px] right-[-1000px] h-[100px] bg-green-900/30 border-b-[4px] border-slate-500 shadow-md" />
           <div className="absolute bottom-[-100px] left-[-1000px] right-[-1000px] h-[100px] bg-green-900/30 border-t-[4px] border-slate-500 shadow-md" />
@@ -636,21 +636,21 @@ export const SteeringControlSimulation: React.FC<SimulationProps> = ({ onComplet
         </ScaledCanvas>
       </div>
 
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 z-30">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 z-30">
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
             <svg className="w-9 h-9 text-text-2 transition-transform duration-[1500ms] ease-in-out" style={{ transform: `rotate(${activeWheelAngle}deg)` }} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="8" />
               <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="18" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="82" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
             </svg>
-            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">{activeWheelAngle}°</span>
+            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">{activeWheelAngle}°</span>
           </div>
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-              <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+              <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
                 {["P", "R", "N", "D"].map(g => (
                   <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${activeGear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>{g}</span>
                 ))}
@@ -667,7 +667,7 @@ export const SteeringControlSimulation: React.FC<SimulationProps> = ({ onComplet
 
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}
@@ -757,7 +757,7 @@ export const ClutchControlSimulation: React.FC<SimulationProps> = ({ onComplete 
   const carX = getCarX()
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       
       <div className="flex-1 relative w-full border-b border-white/5 overflow-hidden flex flex-col">
         
@@ -766,7 +766,7 @@ export const ClutchControlSimulation: React.FC<SimulationProps> = ({ onComplete 
           <div className="absolute top-2 left-10 w-20 h-6 bg-white/40 rounded-full blur-sm" />
           
           <div className="absolute left-[-20%] right-[-20%] h-[300px] bg-[#353839] border-t-8 border-slate-500 origin-top-left" style={{ transform: 'rotate(-10deg)', top: '140px' }}>
-             <div className="w-full h-full opacity-20 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+             <div className="w-full h-full opacity-20 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
           </div>
 
           <div 
@@ -806,21 +806,21 @@ export const ClutchControlSimulation: React.FC<SimulationProps> = ({ onComplete 
 
       </div>
 
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 z-30">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 z-30">
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
             <svg className="w-9 h-9 text-text-2 transition-transform duration-[1500ms] ease-in-out" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="8" />
               <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="18" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="82" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
             </svg>
-            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">0°</span>
+            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">0°</span>
           </div>
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-              <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+              <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
                 {["P", "R", "N", "1"].map(g => (
                   <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${activeGear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>{g}</span>
                 ))}
@@ -837,7 +837,7 @@ export const ClutchControlSimulation: React.FC<SimulationProps> = ({ onComplete 
 
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}
@@ -906,20 +906,20 @@ export const HighwayMergingSimulation: React.FC<SimulationProps> = ({ onComplete
   }
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       
       <div className="flex-1 relative w-full bg-[#2a2c2d] border-b border-white/5 overflow-hidden">
         <ScaledCanvas canvasWidth={700}>
           <div className="w-[700px] h-full relative" style={{ minHeight: '280px' }}>
           
-          <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
 
           <div className="absolute top-[80px] bottom-[20px] left-[-1000px] right-[-1000px] border-t-[6px] border-b-[6px] border-slate-500 bg-[#353839] shadow-inner">
              <div className="absolute top-[50%] left-0 right-0 h-0 border-t-[6px] border-dashed border-white/60" />
           </div>
           
           <div className="absolute top-[30px] left-[-100px] w-[350px] h-[55px] bg-[#353839] border-t-[6px] border-slate-500 shadow-xl" style={{ transform: 'rotate(8deg)', transformOrigin: 'top right' }}>
-             <div className="w-full h-full opacity-20 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+             <div className="w-full h-full opacity-20 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
           </div>
           
           <div className={`absolute transition-all duration-[5000ms] ease-linear drop-shadow-xl z-10`} style={{ left: step > 0 ? '700px' : '50px', top: '110px' }}>
@@ -940,21 +940,21 @@ export const HighwayMergingSimulation: React.FC<SimulationProps> = ({ onComplete
         </ScaledCanvas>
       </div>
 
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 z-30">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 z-30">
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
             <svg className="w-9 h-9 text-text-2 transition-transform duration-[1500ms] ease-in-out" style={{ transform: `rotate(${activeWheelAngle}deg)` }} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="8" />
               <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="18" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="82" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
             </svg>
-            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">{activeWheelAngle}°</span>
+            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">{activeWheelAngle}°</span>
           </div>
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-              <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+              <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
                 {["P", "R", "N", "D"].map(g => (
                   <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${activeGear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>{g}</span>
                 ))}
@@ -971,7 +971,7 @@ export const HighwayMergingSimulation: React.FC<SimulationProps> = ({ onComplete
 
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}
@@ -1092,11 +1092,11 @@ export const ThreePointTurnSimulation: React.FC<SimulationProps> = ({ onComplete
   }
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full bg-[#353839] border-b border-white/5 overflow-hidden">
         <ScaledCanvas canvasWidth={600}>
           <div className="w-[600px] h-full relative" style={{ minHeight: '280px' }}>
-            <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
             <div className="absolute top-[60px] left-[-1000px] right-[-1000px] h-[160px] bg-[#2a2c2d] border-y-4 border-yellow-600/70" />
             <div className="absolute top-[140px] left-[-1000px] right-[-1000px] h-0 border-t-2 border-dashed border-white/30" />
             
@@ -1111,21 +1111,21 @@ export const ThreePointTurnSimulation: React.FC<SimulationProps> = ({ onComplete
           </div>
         </ScaledCanvas>
       </div>
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 z-30">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 z-30">
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
             <svg className="w-9 h-9 text-text-2 transition-transform duration-[1500ms] ease-in-out" style={{ transform: `rotate(${activeWheelAngle}deg)` }} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="8" />
               <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="18" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="82" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
             </svg>
-            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">{activeWheelAngle}°</span>
+            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">{activeWheelAngle}°</span>
           </div>
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-              <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+              <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
                 {["P", "R", "N", "D"].map(g => (
                   <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${activeGear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>{g}</span>
                 ))}
@@ -1140,7 +1140,7 @@ export const ThreePointTurnSimulation: React.FC<SimulationProps> = ({ onComplete
         </div>
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}
@@ -1256,11 +1256,11 @@ export const EmergencyBrakingSimulation: React.FC<SimulationProps> = ({ onComple
   }
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full bg-[#353839] border-b border-white/5 overflow-hidden">
         <ScaledCanvas canvasWidth={600}>
           <div className="w-[600px] h-full relative" style={{ minHeight: '280px' }}>
-            <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
             <div className="absolute top-[80px] bottom-[20px] left-[-1000px] right-[-1000px] bg-[#2a2c2d] border-y-4 border-slate-500 shadow-inner" />
             <div className="absolute top-[150px] left-[-1000px] right-[-1000px] h-0 border-t border-dashed border-white/30" />
             
@@ -1286,21 +1286,21 @@ export const EmergencyBrakingSimulation: React.FC<SimulationProps> = ({ onComple
           </div>
         </ScaledCanvas>
       </div>
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 z-30">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 z-30">
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
             <svg className="w-9 h-9 text-text-2 transition-transform duration-[1500ms] ease-in-out" style={{ transform: `rotate(${activeWheelAngle}deg)` }} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="8" />
               <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="18" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="82" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
             </svg>
-            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">{activeWheelAngle}°</span>
+            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">{activeWheelAngle}°</span>
           </div>
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-              <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+              <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
                 {["P", "R", "N", "D"].map(g => (
                   <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${activeGear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>{g}</span>
                 ))}
@@ -1315,7 +1315,7 @@ export const EmergencyBrakingSimulation: React.FC<SimulationProps> = ({ onComple
         </div>
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}
@@ -1436,11 +1436,11 @@ export const RoundaboutSimulation: React.FC<SimulationProps> = ({ onComplete }) 
   }
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full bg-[#353839] border-b border-white/5 overflow-hidden">
         <ScaledCanvas canvasWidth={600}>
           <div className="w-[600px] h-full relative" style={{ minHeight: '280px' }}>
-            <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
             
             <div className="absolute left-0 top-[170px] right-0 h-[60px] bg-[#2a2c2d]" />
             <div className="absolute left-[310px] top-0 bottom-0 w-[60px] bg-[#2a2c2d]" />
@@ -1458,21 +1458,21 @@ export const RoundaboutSimulation: React.FC<SimulationProps> = ({ onComplete }) 
           </div>
         </ScaledCanvas>
       </div>
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 z-30">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 z-30">
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
             <svg className="w-9 h-9 text-text-2 transition-transform duration-[1500ms] ease-in-out" style={{ transform: `rotate(${activeWheelAngle}deg)` }} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="8" />
               <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="18" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="82" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
             </svg>
-            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">{activeWheelAngle}°</span>
+            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">{activeWheelAngle}°</span>
           </div>
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-              <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+              <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
                 {["P", "R", "N", "D"].map(g => (
                   <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${activeGear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>{g}</span>
                 ))}
@@ -1487,7 +1487,7 @@ export const RoundaboutSimulation: React.FC<SimulationProps> = ({ onComplete }) 
         </div>
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}
@@ -1601,11 +1601,11 @@ export const NightDrivingSimulation: React.FC<SimulationProps> = ({ onComplete }
   }
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full bg-[#0a0c10] border-b border-white/5 overflow-hidden">
         <ScaledCanvas canvasWidth={600}>
           <div className="w-[600px] h-full relative" style={{ minHeight: '280px' }}>
-            <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
             <div className="absolute top-[80px] bottom-[20px] left-[-1000px] right-[-1000px] bg-[#1a1c20] border-y-2 border-white/10" />
             
             {step === 3 && (
@@ -1628,21 +1628,21 @@ export const NightDrivingSimulation: React.FC<SimulationProps> = ({ onComplete }
           </div>
         </ScaledCanvas>
       </div>
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 z-30">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 z-30">
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
             <svg className="w-9 h-9 text-text-2 transition-transform duration-[1500ms] ease-in-out" style={{ transform: `rotate(${activeWheelAngle}deg)` }} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="8" />
               <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="18" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <line x1="82" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
             </svg>
-            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">{activeWheelAngle}°</span>
+            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">{activeWheelAngle}°</span>
           </div>
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-              <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+              <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
                 {["P", "R", "N", "D"].map(g => (
                   <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${activeGear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>{g}</span>
                 ))}
@@ -1657,7 +1657,7 @@ export const NightDrivingSimulation: React.FC<SimulationProps> = ({ onComplete }
         </div>
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}

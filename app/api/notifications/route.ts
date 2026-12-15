@@ -11,7 +11,10 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const userId = (session.user as any).id
+    const userId = (session.user as { id?: string }).id
+    if (!userId || userId.startsWith('mock-')) {
+      return NextResponse.json([], { status: 200 })
+    }
 
     // select only the fields the frontend reads — no extra columns
     const notifications = await db.notification.findMany({
@@ -45,7 +48,11 @@ export async function GET() {
     response.headers.set('Cache-Control', 'private, max-age=5, stale-while-revalidate=15')
     return response
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to retrieve notifications' }, { status: 500 })
+    console.warn('Notifications DB unreachable, returning empty list:', error)
+    return NextResponse.json([], {
+      status: 200,
+      headers: { 'X-Notifications-Fallback': 'offline' }
+    })
   }
 }
 
@@ -56,7 +63,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const userId = (session.user as any).id
+    const userId = (session.user as { id?: string }).id
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
     const action = searchParams.get('action')

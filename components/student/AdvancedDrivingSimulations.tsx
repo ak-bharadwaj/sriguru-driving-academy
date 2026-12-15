@@ -195,16 +195,16 @@ const ControlBar = ({
   title: string, desc: string, doneLabel: string, beginLabel: string, nextLabel: string,
   t: { kmh: string, telemetry: string }
 }) => (
-  <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 relative z-30">
+  <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 relative z-30">
     <div className="flex items-center gap-3">
-      <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+      <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
         <WheelIcon angle={wheelAngle} />
-        <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">{wheelAngle}°</span>
+        <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">{wheelAngle}°</span>
       </div>
       <div className="flex flex-col justify-center">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-          <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+          <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
             {["P","R","N","D"].map(g => (
               <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${gear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>{g}</span>
             ))}
@@ -219,7 +219,7 @@ const ControlBar = ({
     </div>
     <div className="flex gap-2">
       {step > 0 && (
-        <button onClick={onReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none">
+        <button onClick={onReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none">
           <RotateCcw className="w-4 h-4"/>
         </button>
       )}
@@ -304,7 +304,7 @@ export const ThreePointTurnSimulation: React.FC<SimulationProps> = ({ onComplete
   const curAngle  = step === 0 ? 0   : stepsInfo[step - 1].wheelAngle
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full border-b border-white/5 overflow-hidden">
         <div className="w-full h-full relative bg-[#353839] flex justify-center">
 
@@ -442,7 +442,7 @@ export const EmergencyBrakingSimulation: React.FC<SimulationProps> = ({ onComple
   const skidLen = step >= 3 ? 80 : 0
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full border-b border-white/5 overflow-hidden bg-[#3d4043]">
 
         {/* Sky horizon */}
@@ -618,7 +618,7 @@ export const RoundaboutSimulation: React.FC<SimulationProps> = ({ onComplete }) 
   const curAngle = step === 0 ? 0 : step <= 2 ? -20 : step === 3 ? -45 : 0
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full border-b border-white/5 overflow-hidden">
         <div className="w-full h-full relative bg-green-900/40">
 
@@ -747,7 +747,7 @@ export const NightDrivingSimulation: React.FC<SimulationProps> = ({ onComplete }
   const foggy      = step === 4
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       <div className="flex-1 relative w-full border-b border-white/5 overflow-hidden">
 
         {/* Sky */}

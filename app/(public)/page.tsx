@@ -13,18 +13,18 @@ export default async function PublicAcademyLandingPage() {
   const defaultImages = [
     {
       id: 'default-1',
-      imageKey: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=1000&auto=format&fit=crop',
-      caption: 'Advanced Simulators',
+      imageKey: '/images/hero-highway.jpg',
+      caption: 'Dual-Control Highway & City Fleet',
     },
     {
       id: 'default-2',
-      imageKey: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?q=80&w=1000&auto=format&fit=crop',
-      caption: 'One-on-One Coaching',
+      imageKey: '/images/cockpit-training.jpg',
+      caption: '1-on-1 Calm Cockpit Coaching',
     },
     {
       id: 'default-3',
-      imageKey: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=1000&auto=format&fit=crop',
-      caption: 'Late-Model Fleet',
+      imageKey: '/academy-hero.png',
+      caption: 'RTO Track & Parallel Parking Practice',
     }
   ]
 

@@ -139,13 +139,13 @@ export const ReverseBayParkingSimulation: React.FC<ReverseBayParkingSimulationPr
   const activeWheelAngle = step === 0 ? 0 : stepsInfo[step - 1].wheelAngle
 
   return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col justify-between bg-void relative overflow-hidden select-none">
       
       <div className="flex-1 relative w-full min-h-[300px] bg-[#353839] border-b border-white/5 overflow-hidden">
         <ScaledCanvas canvasWidth={600}>
           <div className="w-[600px] h-full relative">
             
-            <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
+            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:12px_12px]" />
 
             <div className="absolute top-0 left-[-1000px] right-[-1000px] h-[20px] bg-green-900/40 border-b-4 border-slate-500 shadow-md z-0" />
 
@@ -180,9 +180,9 @@ export const ReverseBayParkingSimulation: React.FC<ReverseBayParkingSimulationPr
           </div>
         </ScaledCanvas>
       </div>
-      <div className="h-[90px] bg-[#07090e] border-t border-white/10 px-4 py-2 flex items-center justify-between gap-4 relative z-30">
+      <div className="h-[90px] bg-surface border-t border-border px-4 py-2 flex items-center justify-between gap-4 relative z-30">
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-white/10 rounded-full flex items-center justify-center shadow-inner">
+          <div className="relative w-12 h-12 flex-shrink-0 bg-void border border-border rounded-full flex items-center justify-center shadow-inner">
             <svg className="w-9 h-9 text-text-2 transition-transform duration-[1500ms] ease-in-out" style={{ transform: `rotate(${activeWheelAngle}deg)` }} viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="8" />
               <line x1="50" y1="10" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
@@ -190,7 +190,7 @@ export const ReverseBayParkingSimulation: React.FC<ReverseBayParkingSimulationPr
               <line x1="82" y1="68" x2="50" y2="50" stroke="currentColor" strokeWidth="8" />
               <circle cx="50" cy="50" r="10" fill="currentColor" />
             </svg>
-            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-white/10 px-0.5 rounded text-accent">
+            <span className="absolute -bottom-1 right-[-4px] text-[9px] font-mono bg-void border border-border px-0.5 rounded text-accent">
               {activeWheelAngle}°
             </span>
           </div>
@@ -198,7 +198,7 @@ export const ReverseBayParkingSimulation: React.FC<ReverseBayParkingSimulationPr
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold font-mono text-text-1 w-8">{speed} <span className="text-[9px] text-text-3">{t.kmh}</span></span>
-              <div className="flex gap-1 bg-void border border-white/5 p-1 rounded text-[10px] font-mono font-bold">
+              <div className="flex gap-1 bg-void border border-border p-1 rounded text-[10px] font-mono font-bold">
                 {["P", "R", "N", "D"].map(g => (
                   <span key={g} className={`w-4 h-4 rounded-sm flex items-center justify-center transition-colors ${activeGear === g ? 'bg-primary text-white' : 'text-text-3 opacity-40'}`}>
                     {g}
@@ -223,7 +223,7 @@ export const ReverseBayParkingSimulation: React.FC<ReverseBayParkingSimulationPr
 
         <div className="flex gap-2">
           {step > 0 && (
-            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-white/[0.02] border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
+            <button onClick={handleReset} disabled={isAnimating} className="p-2 bg-void hover:bg-surface-2 border border-border text-text-3 hover:text-text-1 rounded-xl transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none" title="Reset">
               <RotateCcw className="w-4 h-4" />
             </button>
           )}

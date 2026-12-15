@@ -75,7 +75,7 @@ function _stopPolling() {
 }
 
 // ─── The hook — just subscribes to the shared state ──────────────────────────
-export function useNotifications() {
+export function useNotifications(enabled = true) {
   const [, forceUpdate] = useState(0)
   const mounted = useRef(true)
 
@@ -86,6 +86,7 @@ export function useNotifications() {
   }, [])
 
   useEffect(() => {
+    if (!enabled) return
     mounted.current = true
     const unsub = subscribe()
 
@@ -112,7 +113,7 @@ export function useNotifications() {
       // Polling stops only when zero listeners remain
       if (_listeners.length === 0) _stopPolling()
     }
-  }, [subscribe])
+  }, [subscribe, enabled])
 
   const markAllAsRead = useCallback(async () => {
     try {

@@ -3,18 +3,23 @@
 @tailwind utilities;
 
 :root {
-  /* Light Mode Color Tokens - Crisp Daylight Highway */
-  --color-void: 248 250 252;      /* #F8FAFC */
+  /* Light Mode Color Tokens - Apple Daylight & Precision Highway */
+  --color-void: 245 246 248;      /* #F5F6F8 */
   --color-surface: 255 255 255;   /* #FFFFFF */
-  --color-surface-2: 241 245 249; /* #F1F5F9 */
-  --color-border: 226 232 240;    /* #E2E8F0 */
-  --color-primary: 29 78 216;     /* Highway Cobalt #1D4ED8 */
+  --color-surface-2: 238 241 246; /* #EEF1F6 */
+  --color-border: 226 230 238;    /* #E2E6EE */
+  --color-primary: 21 94 239;     /* Precision Cobalt #155EEF */
   --color-accent: 217 119 6;      /* Signal Amber #D97706 */
   --color-success: 5 150 105;     /* Go Emerald #059669 */
   --color-danger: 220 38 38;      /* Stop Red #DC2626 */
-  --color-text-1: 15 23 42;       /* Deep Ink #0F172A */
-  --color-text-2: 51 65 85;       /* Slate 700 #334155 */
-  --color-text-3: 100 116 139;    /* Slate 500 #64748B (AA contrast) */
+  --color-text-1: 11 15 25;       /* Deep Obsidian Ink #0B0F19 */
+  --color-text-2: 60 69 86;       /* Graphite Slate #3C4556 */
+  --color-text-3: 100 110 128;    /* Muted Titanium #646E80 (AA contrast) */
+
+  /* Layered Elevation Shadows */
+  --shadow-card: 0 1px 2px rgba(11, 15, 25, 0.04), 0 10px 28px -8px rgba(11, 15, 25, 0.07);
+  --shadow-card-hover: 0 4px 8px rgba(11, 15, 25, 0.05), 0 20px 44px -12px rgba(11, 15, 25, 0.12);
+  --shadow-glass: 0 8px 32px -8px rgba(11, 15, 25, 0.1);
 
   /* Spacing Scale */
   --space-xs: 4px;
@@ -31,18 +36,22 @@
 }
 
 .dark {
-  /* Dark Mode Color Tokens - Instrument Cluster Night */
-  --color-void: 11 17 32;         /* #0B1120 */
-  --color-surface: 17 24 39;      /* #111827 */
-  --color-surface-2: 30 41 59;    /* #1E293B */
-  --color-border: 51 65 85;       /* #334155 */
-  --color-primary: 59 130 246;    /* Cobalt Blue #3B82F6 */
-  --color-accent: 245 158 11;     /* Amber 500 #F59E0B */
+  /* Dark Mode Color Tokens - Obsidian Automotive Cockpit */
+  --color-void: 9 11 16;          /* #090B10 */
+  --color-surface: 17 20 28;      /* #11141C */
+  --color-surface-2: 26 30 41;    /* #1A1E29 */
+  --color-border: 40 46 62;       /* #282E3E */
+  --color-primary: 59 130 246;    /* Luminous Blue #3B82F6 */
+  --color-accent: 245 158 11;     /* Instrument Amber #F59E0B */
   --color-success: 16 185 129;    /* Emerald 500 #10B981 */
-  --color-danger: 248 113 113;    /* Red 400 #F87171 */
-  --color-text-1: 248 250 252;    /* Slate 50 */
-  --color-text-2: 203 213 225;    /* Slate 300 */
-  --color-text-3: 148 163 184;    /* Slate 400 (High contrast) */
+  --color-danger: 248 113 113;    /* Coral Red #F87171 */
+  --color-text-1: 246 248 252;    /* Pearl White #F6F8FC */
+  --color-text-2: 196 203 217;    /* Silver Mist #C4CBD9 */
+  --color-text-3: 142 152 171;    /* Instrument Gray #8E98AB */
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 48px -12px rgba(0, 0, 0, 0.72);
+  --shadow-glass: 0 12px 36px -8px rgba(0, 0, 0, 0.65);
 }
 
 
@@ -51,6 +60,32 @@ body {
   background-color: rgb(var(--color-void));
   font-family: var(--font-body), sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-flagship {
+  box-shadow: var(--shadow-card);
+}
+
+.shadow-flagship-hover:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.shadow-glass {
+  box-shadow: var(--shadow-glass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 h1, h2, h3, h4, h5, h6 {

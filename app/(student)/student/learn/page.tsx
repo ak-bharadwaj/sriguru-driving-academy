@@ -2,16 +2,13 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { 
-  RotateCcw, 
+import {
+  RotateCcw,
   ArrowRight,
-  TrendingUp,
   Award as AwardIcon,
   BookOpen,
   FileText,
   Search,
-  ChevronDown,
-  ChevronUp,
   CheckCircle,
   HelpCircle,
   Play,
@@ -19,17 +16,7 @@ import {
   AlertTriangle,
   ShieldAlert,
   Sparkles,
-  Check,
-  Calendar,
-  Clock,
-  Flame,
-  Download,
-  Upload,
-  MessageSquare,
-  Car,
-  Sliders,
-  User,
-  CheckSquare
+  Check
 } from 'lucide-react'
 
 // Import Zustand stores
@@ -91,7 +78,9 @@ const PAGE_DICT = {
     verifyAnswer: "Verify Answer",
     closeDetails: "Close Details",
     runSimFirst: "Run Simulation First",
-    takeChallenge: "Take Challenge"
+    takeChallenge: "Take Challenge",
+    markComplete: "Mark Complete",
+    eyebrow: "Step-by-Step Driving Lessons"
   },
   HI: {
     acqHub: "अधिग्रहण केंद्र",
@@ -124,7 +113,7 @@ const PAGE_DICT = {
     rtoRationale: "स्पष्टीकरण:",
     category: "श्रेणी:",
     selectAnswer: "एक उत्तर चुनें",
-    noSignboards: "आपके चयनित फ़िल्टर से कोई भी साइनबोर्ड मेल উভয় मेल नहीं खाता।",
+    noSignboards: "आपके चयनित फ़िल्टर से कोई भी साइनबोर्ड मेल नहीं खाता।",
     all: "सभी",
     signs: "संकेत",
     parking: "पार्किंग",
@@ -147,7 +136,9 @@ const PAGE_DICT = {
     verifyAnswer: "उत्तर सत्यापित करें",
     closeDetails: "विवरण बंद करें",
     runSimFirst: "पहले सिम चलाएं",
-    takeChallenge: "चुनौती लें"
+    takeChallenge: "चुनौती लें",
+    markComplete: "पूर्ण चिह्नित करें",
+    eyebrow: "चरण-दर-चरण ड्राइविंग पाठ"
   },
   TE: {
     acqHub: "అక్విజిషన్ హబ్",
@@ -203,7 +194,9 @@ const PAGE_DICT = {
     verifyAnswer: "సమాధానాన్ని ధృవీకరించండి",
     closeDetails: "వివరాలను మూసివేయండి",
     runSimFirst: "ముందుగా సిమ్ రన్ చేయండి",
-    takeChallenge: "ఛాలెంజ్ తీసుకోండి"
+    takeChallenge: "ఛాలెంజ్ తీసుకోండి",
+    markComplete: "పూర్తయినట్లు గుర్తించు",
+    eyebrow: "దశల వారీ డ్రైవింగ్ పాఠాలు"
   }
 }
 
@@ -296,10 +289,7 @@ export default function StudentLearnPortal() {
   
   // Selected category for signs filter
   const [selectedSignCategory, setSelectedSignCategory] = useState('All')
-  
-  // Active expanded question in theory accordion (legacy)
-  const [expandedQuestionId, setExpandedQuestionId] = useState<string | null>(null)
-  
+
   // New paginated quiz view states
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [showCurrentAnswer, setShowCurrentAnswer] = useState(false)
@@ -311,27 +301,6 @@ export default function StudentLearnPortal() {
 
   // Selected card for detail visualizer modal
   const [selectedCard, setSelectedCard] = useState<LearningCardData | null>(null)
-
-  // Course active state switcher
-  const [hasActiveCourse, setHasActiveCourse] = useState(false)
-  const [bookedCourse, setBookedCourse] = useState<{
-    transmission: 'manual' | 'automatic'
-    duration: 'standard' | 'premium' | 'express'
-    pickDrop: boolean
-    vipWeekend: boolean
-    branch: 'mohali' | 'chandigarh'
-    fee: number
-    enrolledAt: string
-    sessionsCompleted: number
-  } | null>(null)
-
-  // Interactive Course Builder & Estimator states
-  const [courseTransmission, setCourseTransmission] = useState<'manual' | 'automatic'>('manual')
-  const [courseDuration, setCourseDuration] = useState<'standard' | 'premium' | 'express'>('standard')
-  const [coursePickDrop, setCoursePickDrop] = useState(false)
-  const [courseVIPWeekend, setCourseVIPWeekend] = useState(false)
-  const [courseBranch, setCourseBranch] = useState<'mohali' | 'chandigarh'>('mohali')
-  const [courseCheckoutSubmitted, setCourseCheckoutSubmitted] = useState(false)
 
   // Interactive Quiz / Simulation states
   const [simCompleted, setSimCompleted] = useState(false)
@@ -347,11 +316,22 @@ export default function StudentLearnPortal() {
     setQuizFeedback('idle')
   }, [selectedCard])
 
+  // Escape closes the lesson / simulator modal
+  useEffect(() => {
+    if (!selectedCard) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedCard(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedCard])
+
   // Auto-complete skill when simulation is completed
   useEffect(() => {
     if (simCompleted && selectedCard) {
       handleMasterSkill(selectedCard)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [simCompleted, selectedCard])
 
   // Card select wrapper
@@ -367,73 +347,6 @@ export default function StudentLearnPortal() {
   const [completedIds, setCompletedIds] = useState<string[]>([])
 
   const { addXP, addToast, level } = useXPStore()
-
-  // Dynamic course fee calculations
-  const estimatedFee = useMemo(() => {
-    let base = 4999
-    if (courseDuration === 'premium') {
-      base = 6499
-    } else if (courseDuration === 'express') {
-      base = 1999
-    }
-
-    // Transmission premium
-    if (courseTransmission === 'automatic') {
-      base += 1000
-    }
-
-    // Addons
-    if (coursePickDrop) base += 1000
-    if (courseVIPWeekend) base += 500
-
-    return base
-  }, [courseTransmission, courseDuration, coursePickDrop, courseVIPWeekend])
-
-  // Helper calculations for booked course
-  const courseDetails = useMemo(() => {
-    if (!bookedCourse) return null
-    
-    let title = "LMV Comprehensive Starter"
-    let totalSlots = 15
-    if (bookedCourse.duration === 'premium') {
-      title = "LMV Elite Premium Masterclass"
-      totalSlots = 20
-    } else if (bookedCourse.duration === 'express') {
-      title = "LMV Refresher Fast Track"
-      totalSlots = 8
-    }
-
-    const transmissionText = bookedCourse.transmission === 'manual' ? 'Manual' : 'Automatic'
-    const vehicleName = bookedCourse.transmission === 'manual' ? 'Suzuki Swift LXi' : 'Suzuki Swift Auto'
-    const vehiclePlate = bookedCourse.transmission === 'manual' ? 'CH-01-A-4832 • Dual Control Pedal' : 'CH-01-A-9912 • Automatic Safety Car'
-    const percent = totalSlots > 0 ? (bookedCourse.sessionsCompleted / totalSlots) * 100 : 0
-
-    // Schedule status calculation
-    let scheduleStatus = "4 Days Overdue"
-    let scheduleDesc = "Cadence recommends a lesson every 3 days. Your last session was 7 days ago."
-    let isWarning = true
-    let isOk = false
-
-    if (bookedCourse.sessionsCompleted === 0) {
-      scheduleStatus = "Ready to Start"
-      scheduleDesc = "Visit our desk to schedule your first simulator briefing with Vikram."
-      isWarning = false
-      isOk = true
-    }
-
-    return {
-      title,
-      totalSlots,
-      transmissionText,
-      vehicleName,
-      vehiclePlate,
-      percent,
-      scheduleStatus,
-      scheduleDesc,
-      isWarning,
-      isOk
-    }
-  }, [bookedCourse])
 
   // Fetch learning cards from API route
   const fetchCards = async () => {
@@ -452,39 +365,13 @@ export default function StudentLearnPortal() {
 
   useEffect(() => {
     fetchCards()
-    
+
     // Load completed card IDs from localStorage
     const saved = localStorage.getItem('completed_skills')
     if (saved) {
       try {
         setCompletedIds(JSON.parse(saved))
-      } catch (e) {}
-    }
-
-    // Load active course state
-    const active = localStorage.getItem('has_booked_course')
-    if (active !== null) {
-      setHasActiveCourse(JSON.parse(active))
-    } else {
-      setHasActiveCourse(true) // Default to true so user can see simulations
-    }
-
-    const courseData = localStorage.getItem('booked_course_details')
-    if (courseData) {
-      try {
-        setBookedCourse(JSON.parse(courseData))
-      } catch (e) {}
-    } else {
-      setBookedCourse({
-        transmission: 'manual',
-        duration: 'standard',
-        pickDrop: false,
-        vipWeekend: false,
-        branch: 'mohali',
-        fee: 4999,
-        enrolledAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-        sessionsCompleted: 6
-      })
+      } catch {}
     }
   }, [])
 
@@ -520,12 +407,7 @@ export default function StudentLearnPortal() {
   }
 
   // Progress metrics calculations
-  const totalCards = cards.length
   const completedCount = completedIds.length
-  const progressPercent = totalCards > 0 ? Math.min((completedCount / totalCards) * 100, 100) : 0
-  const roadPathLength = 580
-  const carX = 20 + (560 * progressPercent) / 100
-  const carY = 20 + 8 * Math.sin((progressPercent * Math.PI * 2.8) / 100)
 
   // Filter theory questions based on search query
   const filteredQuestions = useMemo(() => {
@@ -536,20 +418,15 @@ export default function StudentLearnPortal() {
     })
   }, [searchQuery])
 
-  // Filter road signs based on category and search query
+  // Filter road signs based on canonical category key and search query
   const filteredSigns = useMemo(() => {
     return ROAD_SIGNS_DATA.filter((sign: RoadSignItem) => {
-      const matchCategory = selectedSignCategory === t.all || sign.category === selectedSignCategory
+      const matchCategory = selectedSignCategory === 'All' || sign.category === selectedSignCategory
       const matchSearch = sign.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           sign.meaning.toLowerCase().includes(searchQuery.toLowerCase())
       return matchCategory && matchSearch
     })
   }, [selectedSignCategory, searchQuery])
-
-  // Toggle theory questions accordion
-  const toggleQuestion = (id: string) => {
-    setExpandedQuestionId(prev => (prev === id ? null : id))
-  }
 
   // Safe parsing helper for steps/mistakes content
   const parseCardContent = (card: LearningCardData) => {
@@ -559,7 +436,7 @@ export default function StudentLearnPortal() {
     } else if (typeof card.steps === 'string') {
       try {
         stepsArray = JSON.parse(card.steps)
-      } catch (e) {
+      } catch {
         stepsArray = card.steps.split(',').map(s => s.trim())
       }
     }
@@ -571,7 +448,7 @@ export default function StudentLearnPortal() {
       } else if (typeof card.quizOptions === 'string') {
         try {
           optionsArray = JSON.parse(card.quizOptions)
-        } catch (e) {
+        } catch {
           optionsArray = card.quizOptions.split(',').map(o => o.trim())
         }
       }
@@ -639,7 +516,7 @@ export default function StudentLearnPortal() {
         {/* Page Header */}
         <header className="w-full pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary">Step-by-Step Driving Lessons</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">{t.eyebrow}</span>
             <h1 className="text-2xl sm:text-3xl font-bold text-text-1 font-display tracking-tight mt-0.5">
               {t.academyTitle}
             </h1>
@@ -658,46 +535,46 @@ export default function StudentLearnPortal() {
           </div>
         </header>
 
-        {/* ----------------------------------------------------
-            TAB NAVIGATION BAR (Sleek Glassmorphic Pill)
-            ---------------------------------------------------- */}
-        <div className="w-full max-w-2xl flex flex-wrap justify-center gap-2 sm:gap-3 self-center">
+        {/* Segmented Tab Bar */}
+        <div className="w-full max-w-2xl bg-surface border border-border p-1.5 rounded-2xl flex flex-wrap sm:grid sm:grid-cols-3 gap-1.5 shadow-flagship self-center">
           <button
+            type="button"
             onClick={() => {
               setActiveSection('practical')
               setSearchQuery('')
             }}
-            className={`flex-1 min-w-[140px] max-w-[200px] py-3 px-4 rounded-full text-[11px] sm:text-xs font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm ${
+            className={`flex-1 sm:flex-initial py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all duration-200 active:scale-[0.98] ${
               activeSection === 'practical'
-                ? 'bg-primary border border-primary text-white shadow-primary/20'
-                : 'bg-surface/60 border border-border/80 text-text-2 hover:text-text-1 backdrop-blur-sm'
+                ? 'bg-primary text-white shadow-sm'
+                : 'text-text-2 hover:text-text-1 hover:bg-surface-2'
             }`}
           >
             <BookOpen className="w-4 h-4 shrink-0" />
-            <span className="whitespace-nowrap">{t.practicalTraining}</span>
+            <span>{t.practicalTraining}</span>
           </button>
-          
+
           <button
+            type="button"
             onClick={() => {
               setActiveSection('rto')
               setSearchQuery('')
             }}
-            className={`flex-1 min-w-[140px] max-w-[200px] py-3 px-4 rounded-full text-[11px] sm:text-xs font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm ${
+            className={`flex-1 sm:flex-initial py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all duration-200 active:scale-[0.98] ${
               activeSection === 'rto'
-                ? 'bg-primary border border-primary text-white shadow-primary/20'
-                : 'bg-surface/60 border border-border/80 text-text-2 hover:text-text-1 backdrop-blur-sm'
+                ? 'bg-primary text-white shadow-sm'
+                : 'text-text-2 hover:text-text-1 hover:bg-surface-2'
             }`}
           >
             <FileText className="w-4 h-4 shrink-0" />
-            <span className="whitespace-nowrap">{t.rtoMaterial}</span>
+            <span>{t.rtoMaterial}</span>
           </button>
-          
+
           <Link
             href="/student/rto"
-            className="flex-1 min-w-[140px] max-w-[200px] py-3 px-4 rounded-full text-[11px] sm:text-xs font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm bg-surface/60 border border-border/80 text-text-2 hover:text-text-1 backdrop-blur-sm"
+            className="flex-1 sm:flex-initial py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap text-accent hover:bg-surface-2 transition-colors"
           >
-            <AwardIcon className="w-4 h-4 text-accent shrink-0" />
-            <span className="whitespace-nowrap text-accent">{t.mockExam}</span>
+            <AwardIcon className="w-4 h-4 shrink-0" />
+            <span>{t.mockExam}</span>
           </Link>
         </div>
 
@@ -725,14 +602,15 @@ export default function StudentLearnPortal() {
               <div className="w-full flex flex-col gap-6">
                 
                 {/* Reset Progress & Header Tools */}
-                <div className="w-full flex justify-between items-center bg-surface border border-border/80 px-4 py-3 rounded-2xl shadow-xs">
-                  <span className="text-[11px] font-mono text-text-2">
+                <div className="w-full flex justify-between items-center bg-surface border border-border px-4 py-3 rounded-2xl shadow-flagship">
+                  <span className="text-xs font-mono text-text-2">
                     {t.availableTasks} <span className="font-bold text-primary">{cards.length} {t.skills}</span>
                   </span>
                   {completedCount > 0 && (
                     <button
+                      type="button"
                       onClick={handleResetProgress}
-                      className="text-[10px] font-mono text-danger hover:underline uppercase font-bold tracking-wider"
+                      className="text-xs font-semibold text-danger hover:underline"
                     >
                       {t.resetProgress}
                     </button>
@@ -744,61 +622,62 @@ export default function StudentLearnPortal() {
                   {cards.map((card) => {
                     const isCompleted = completedIds.includes(card.id)
                     const hasSim = ['parallel-parking', 'reverse-parking', 'vehicle-startup', 'steering-control', 'clutch-control', 'highway-merging', 'three-point-turn', 'emergency-braking', 'roundabout', 'night-driving'].includes(card.slug)
-                    
+
                     return (
-                      <motion.div
+                      <button
+                        type="button"
                         key={card.id}
-                        whileHover={{ y: -3, scale: 1.01 }}
                         onClick={() => handleSelectCard(card)}
-                        className={`bg-surface border p-5 rounded-2xl flex flex-col justify-between h-48 cursor-pointer select-none transition-all duration-300 relative group overflow-hidden ${
-                          isCompleted 
-                            ? 'border-success/40 shadow-xs' 
-                            : 'border-border/80 hover:border-primary hover:shadow-md'
+                        className={`bg-surface border p-5 rounded-3xl flex flex-col justify-between min-h-[192px] text-left cursor-pointer select-none shadow-flagship hover:shadow-flagship-hover transition-all duration-200 ease-spring hover:-translate-y-0.5 active:scale-[0.98] relative group overflow-hidden ${
+                          isCompleted
+                            ? 'border-success/40'
+                            : 'border-border hover:border-primary/50'
                         }`}
                       >
-                        {/* Status indicators */}
-                        <div className="flex justify-between items-start w-full relative z-10">
-                          <span className="text-[9px] font-mono text-primary bg-primary/10 px-2 py-0.5 rounded-full font-bold uppercase">
+                        <div className="flex justify-between items-start w-full gap-2">
+                          <span className="text-xs text-primary bg-primary/10 px-2.5 py-0.5 rounded-full font-semibold">
                             {card.category}
                           </span>
-                          
+
                           <div className="flex gap-1.5 items-center">
+                            {hasSim && (
+                              <span className="text-[11px] font-semibold text-accent bg-accent/10 px-2 py-0.5 rounded-full">
+                                Sim
+                              </span>
+                            )}
                             {isCompleted ? (
-                              <span className="text-[9px] font-bold text-success bg-success/15 border border-success/25 px-2 py-0.5 rounded-full flex items-center gap-0.5">
-                                <Check className="w-2.5 h-2.5" />
+                              <span className="text-xs font-semibold text-success bg-success/15 border border-success/25 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                <Check className="w-3 h-3" />
                                 {t.mastered}
                               </span>
                             ) : (
-                              <span className="text-[9px] font-bold text-text-3 font-mono bg-void border border-border px-1.5 py-0.5 rounded-full">
+                              <span className="text-xs font-semibold text-text-3 font-mono tabular-nums bg-void border border-border px-2 py-0.5 rounded-full">
                                 +{card.xpReward} XP
                               </span>
                             )}
                           </div>
                         </div>
 
-                        {/* Title and details */}
-                        <div className="mt-3 relative z-10 flex-1 flex flex-col justify-end">
-                          <span className="text-[11px] font-mono text-text-3 uppercase tracking-wider block">
+                        <div className="mt-4 flex-1 flex flex-col justify-end">
+                          <span className="text-xs font-mono text-text-3 uppercase tracking-wider block">
                             {t.phase} {card.phase}
                           </span>
-                          <h3 className="text-lg font-extrabold text-text-1 font-display tracking-tight leading-snug group-hover:text-primary transition-colors mt-1">
+                          <h3 className="text-lg font-bold text-text-1 font-display tracking-tight leading-snug group-hover:text-primary transition-colors mt-1">
                             {card.title}
                           </h3>
                         </div>
 
-                        {/* Card bottom arrow */}
-                        <div className={`flex justify-between items-center border-t pt-3 mt-3 w-full text-xs font-mono font-bold transition-colors ${
-                          isCompleted 
-                            ? 'border-success/20 text-success' 
-                            : 'border-border/40 text-text-3 group-hover:text-primary'
-                        }`}>
+                        <div
+                          className={`flex justify-between items-center border-t pt-3 mt-3 w-full text-xs font-semibold transition-colors ${
+                            isCompleted
+                              ? 'border-success/20 text-success'
+                              : 'border-border text-text-2 group-hover:text-primary'
+                          }`}
+                        >
                           <span>{isCompleted ? t.mastered : t.beginTraining}</span>
                           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </div>
-
-                        {/* Subtle interactive grid line overlays */}
-                        <div className="absolute right-0 bottom-0 w-24 h-24 bg-gradient-to-br from-primary/0 to-primary/5 rounded-tl-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                      </motion.div>
+                      </button>
                     )
                   })}
                 </div>
@@ -986,18 +865,25 @@ export default function StudentLearnPortal() {
               <div className="w-full flex flex-col gap-6">
                 
                 {/* Category horizontal filters */}
-                <div className="flex gap-2.5 flex-wrap items-center bg-surface border border-border p-3 rounded-2xl justify-center shadow-sm">
-                  {[t.all, t.signs, t.parking, t.emergencies, t.laws].map((cat) => (
+                <div className="flex gap-2 flex-wrap items-center bg-surface border border-border p-3 rounded-2xl justify-center shadow-flagship">
+                  {([
+                    { key: 'All', label: t.all },
+                    { key: 'Signs', label: t.signs },
+                    { key: 'Parking', label: t.parking },
+                    { key: 'Emergencies', label: t.emergencies },
+                    { key: 'Laws', label: t.laws }
+                  ] as const).map((cat) => (
                     <button
-                      key={cat}
-                      onClick={() => setSelectedSignCategory(cat)}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
-                        selectedSignCategory === cat
-                          ? 'bg-primary text-white shadow-md shadow-primary/20'
-                          : 'bg-void border border-border text-text-2 hover:text-text-1 hover:bg-surface'
+                      key={cat.key}
+                      type="button"
+                      onClick={() => setSelectedSignCategory(cat.key)}
+                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                        selectedSignCategory === cat.key
+                          ? 'bg-primary text-white shadow-sm'
+                          : 'bg-void border border-border text-text-2 hover:text-text-1 hover:bg-surface-2'
                       }`}
                     >
-                      {cat}
+                      {cat.label}
                     </button>
                   ))}
                 </div>
@@ -1041,7 +927,12 @@ export default function StudentLearnPortal() {
           const hasSim = ['parallel-parking', 'reverse-parking', 'vehicle-startup', 'steering-control', 'clutch-control', 'highway-merging', 'three-point-turn', 'emergency-braking', 'roundabout', 'night-driving'].includes(selectedCard.slug)
           
           return (
-            <div className="fixed inset-0 z-[500] flex flex-col">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="lesson-modal-title"
+              className="fixed inset-0 z-[500] flex flex-col"
+            >
               
               {/* Backdrop */}
               <motion.div
@@ -1049,7 +940,7 @@ export default function StudentLearnPortal() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setSelectedCard(null)}
-                className="absolute inset-0 bg-void/95 backdrop-blur-lg"
+                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
               />
 
               {/* Full-screen modal */}
@@ -1058,7 +949,7 @@ export default function StudentLearnPortal() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: '100%' }}
                 transition={{ type: 'spring', stiffness: 300, damping: 35 }}
-                className="relative w-full h-full flex flex-col bg-surface z-10 overflow-hidden sm:max-w-2xl sm:mx-auto sm:my-auto sm:h-[92vh] sm:rounded-[2rem] sm:border sm:border-border shadow-2xl"
+                className="relative w-full h-full flex flex-col bg-surface z-10 overflow-hidden sm:max-w-2xl sm:mx-auto sm:my-auto sm:h-[92vh] sm:rounded-3xl sm:border sm:border-border shadow-glass"
               >
                 {/* Close button — top right, above everything */}
                 <button
@@ -1093,11 +984,11 @@ export default function StudentLearnPortal() {
                 <div className="w-full flex-1 min-h-0 overflow-y-auto p-5">
 
                   {/* Header */}
-                  <div className="w-full border-b border-border/40 pb-4 pr-10">
-                    <span className="text-[9px] font-mono text-primary bg-primary/10 px-2 py-0.5 rounded-full font-bold uppercase inline-block">
+                  <div className="w-full border-b border-border pb-4 pr-10">
+                    <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full inline-block">
                       {selectedCard.category}
                     </span>
-                    <h3 className="text-xl font-extrabold text-text-1 font-display tracking-tight leading-tight mt-2">
+                    <h3 id="lesson-modal-title" className="text-xl font-bold text-text-1 font-display tracking-tight leading-tight mt-2">
                       {selectedCard.title}
                     </h3>
                   </div>
@@ -1115,10 +1006,10 @@ export default function StudentLearnPortal() {
                           className="flex flex-col gap-4 flex-1"
                         >
                           <div>
-                            <span className="text-[9px] font-mono font-bold text-accent bg-accent/10 border border-accent/20 px-2 py-0.5 rounded-full uppercase tracking-wider block w-max mb-3">
+                            <span className="text-xs font-semibold text-accent bg-accent/10 border border-accent/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider block w-max mb-3">
                               {t.rtoValidation}
                             </span>
-                            <h4 className="text-xs font-extrabold text-text-1 leading-relaxed">
+                            <h4 className="text-sm sm:text-base font-bold text-text-1 leading-relaxed">
                               {selectedCard.quizQuestion || `${t.masterPrefix}${selectedCard.title}${t.masterSuffix}`}
                             </h4>
                           </div>
@@ -1130,7 +1021,7 @@ export default function StudentLearnPortal() {
                                 const isSelected = selectedAnswerIndex === idx
                                 const isCorrectAnswer = option.toLowerCase() === (selectedCard.quizAnswer || '').toLowerCase()
                                 
-                                let optClass = 'bg-void/40 border-border text-text-2 hover:bg-white/[0.02] hover:border-text-3'
+                                let optClass = 'bg-void border-border text-text-1 hover:bg-surface-2 hover:border-primary/40'
                                 if (isSelected) {
                                   if (quizFeedback === 'correct') {
                                     optClass = 'bg-success/15 border-success text-success font-bold'
@@ -1147,12 +1038,13 @@ export default function StudentLearnPortal() {
                                 return (
                                   <button
                                     key={idx}
+                                    type="button"
                                     disabled={quizFeedback === 'correct'}
                                     onClick={() => {
                                       setSelectedAnswerIndex(idx)
                                       setQuizFeedback('idle')
                                     }}
-                                    className={`w-full text-left p-3.5 rounded-xl border text-[11px] transition-all duration-300 flex items-center justify-between gap-2 ${optClass}`}
+                                    className={`w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-all duration-200 flex items-center justify-between gap-2 ${optClass}`}
                                   >
                                     <span>{option}</span>
                                     {isSelected && quizFeedback === 'correct' && (
@@ -1169,12 +1061,13 @@ export default function StudentLearnPortal() {
                               <div className="flex flex-col gap-2">
                                 {[t.fullyCompleted, t.needReview].map((option, idx) => {
                                   const isSelected = selectedAnswerIndex === idx
-                                  const optClass = isSelected ? 'bg-primary/10 border-primary text-primary font-bold' : 'bg-void/40 border-border text-text-2'
+                                  const optClass = isSelected ? 'bg-primary/10 border-primary text-primary font-bold' : 'bg-void border-border text-text-1'
                                   return (
                                     <button
                                       key={idx}
+                                      type="button"
                                       onClick={() => setSelectedAnswerIndex(idx)}
-                                      className={`w-full text-left p-3.5 rounded-xl border text-[11px] transition-all ${optClass}`}
+                                      className={`w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-all ${optClass}`}
                                     >
                                       {option}
                                     </button>
@@ -1186,13 +1079,13 @@ export default function StudentLearnPortal() {
 
                           {/* Quiz feedback text */}
                           {quizFeedback === 'correct' && (
-                            <div className="bg-success/15 border border-success/30 px-3 py-2.5 rounded-xl text-[10px] text-success leading-relaxed flex items-center gap-2">
+                            <div className="bg-success/15 border border-success/30 px-3.5 py-2.5 rounded-xl text-xs text-success leading-relaxed flex items-center gap-2">
                               <Sparkles className="w-4 h-4 animate-bounce flex-shrink-0" />
                               <span><strong>{t.excellent}</strong> {t.masterySuccess}{selectedCard.xpReward} XP.</span>
                             </div>
                           )}
                           {quizFeedback === 'incorrect' && (
-                            <div className="bg-danger/10 border border-danger/25 px-3 py-2.5 rounded-xl text-[10px] text-danger leading-relaxed">
+                            <div className="bg-danger/10 border border-danger/25 px-3.5 py-2.5 rounded-xl text-xs text-danger leading-relaxed">
                               <span><strong>{t.incorrect}</strong> {t.checkMirror}</span>
                             </div>
                           )}
@@ -1206,34 +1099,34 @@ export default function StudentLearnPortal() {
                           className="flex flex-col gap-4 flex-1"
                         >
                           <div>
-                            <h5 className="text-[10px] font-mono text-text-3 uppercase tracking-wider mb-2.5">
+                            <h5 className="text-xs font-semibold text-text-3 uppercase tracking-wider mb-2.5">
                               {t.stepByStep}
                             </h5>
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-2.5">
                               {parsed.steps.map((step, sIdx) => (
                                 <div key={sIdx} className="flex gap-2.5 items-start">
-                                  <span className="w-5 h-5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                                  <span className="w-5 h-5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                                     {sIdx + 1}
                                   </span>
-                                  <p className="text-xs text-text-2 leading-relaxed font-body">{step}</p>
+                                  <p className="text-xs sm:text-sm text-text-2 leading-relaxed font-body">{step}</p>
                                 </div>
                               ))}
                             </div>
                           </div>
 
                           {/* Mistakes & Warnings Section */}
-                          <div className="border-t border-border/40 pt-4 flex flex-col gap-2.5">
-                            <div className="flex gap-2 items-start text-[10px] leading-relaxed">
+                          <div className="border-t border-border pt-4 flex flex-col gap-2.5">
+                            <div className="flex gap-2 items-start text-xs leading-relaxed">
                               <AlertTriangle className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
                               <div>
-                                <span className="font-bold text-accent font-mono uppercase tracking-wider">{t.mistakeAlert}</span>{' '}
+                                <span className="font-bold text-accent uppercase tracking-wider">{t.mistakeAlert}</span>{' '}
                                 <span className="text-text-2">{parsed.commonMistakes}</span>
                               </div>
                             </div>
-                            <div className="bg-danger/5 border border-danger/10 px-3 py-2 rounded-xl flex gap-2 items-start text-[10px] leading-relaxed text-text-2">
+                            <div className="bg-danger/5 border border-danger/15 px-3.5 py-2.5 rounded-xl flex gap-2 items-start text-xs leading-relaxed text-text-2">
                               <ShieldAlert className="w-4 h-4 text-danger mt-0.5 flex-shrink-0" />
                               <div>
-                                <span className="font-bold text-danger font-mono uppercase tracking-wider block mb-0.5">{t.safetyWarning}</span>
+                                <span className="font-bold text-danger uppercase tracking-wider block mb-0.5">{t.safetyWarning}</span>
                                 {parsed.safetyWarning}
                               </div>
                             </div>
@@ -1341,19 +1234,21 @@ export default function StudentLearnPortal() {
                           ) : (
                             <>
                               <button
+                                type="button"
                                 onClick={() => handleMasterSkill(selectedCard)}
-                                className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg hover:shadow-emerald-600/20 transition-all flex items-center justify-center gap-1.5"
+                                className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5"
                               >
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Mark Complete</span>
+                                <Check className="w-4 h-4" />
+                                <span>{t.markComplete}</span>
                               </button>
 
                               <button
+                                type="button"
                                 onClick={() => setShowQuiz(true)}
-                                className="flex-1 py-3 bg-primary hover:bg-primary/95 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg hover:shadow-primary/20 transition-all flex items-center justify-center gap-1.5"
+                                className="flex-1 py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5"
                               >
                                 <span>{t.takeChallenge}</span>
-                                <ArrowRight className="w-3.5 h-3.5" />
+                                <ArrowRight className="w-4 h-4" />
                               </button>
                             </>
                           )}
