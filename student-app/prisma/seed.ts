@@ -3,6 +3,7 @@ import { PrismaClient, Role, TrainingType, BadgeType, RoadmapPhase, NodeStatus }
 import * as bcrypt from 'bcryptjs'
 import * as fs from 'fs'
 import * as path from 'path'
+import { transferContentToDatabase } from './transfer-content'
 
 const prisma = new PrismaClient()
 
@@ -33,41 +34,17 @@ async function main() {
   console.log('Seeding Admin user...')
   await prisma.user.create({
     data: {
-      email: 'admin@sriguru.in',
-      passwordHash: hash('admin123'),
+      email: 'gurudrivingschool264@gmail.com',
+      phone: '9642589121',
+      passwordHash: hash('sriguru123'),
       role: Role.ADMIN,
-      name: 'Academy Administrator',
+      name: 'Sri Guru Driving School Admin',
       admin: { create: {} }
     }
   })
 
-  // Students
-  console.log('Seeding Students...')
-  const studentNames = ['Arjun Reddy']
-  
+  // No students seeded initially to keep it clean of mock data
   const createdStudents: any[] = []
-  for (let i = 0; i < studentNames.length; i++) {
-    const name = studentNames[i]
-    const slug = name.toLowerCase().replace(' ', '.')
-    const user = await prisma.user.create({
-      data: {
-        email: `${slug}@student.sriguru.in`,
-        passwordHash: hash('student123'),
-        role: Role.STUDENT,
-        name,
-        student: {
-          create: {
-            trainingType: TrainingType.BEGINNER,
-            xp: 500,
-            level: 3,
-            streakDays: 5,
-          }
-        }
-      },
-      include: { student: true }
-    })
-    createdStudents.push(user.student)
-  }
 
   // Load JSON Data files
   const dataDir = path.join(__dirname, 'data')
@@ -78,82 +55,73 @@ async function main() {
 
   // Badges
   console.log('Seeding Badges from JSON...')
-  for (const badge of badges) {
-    await prisma.badge.create({ data: badge })
-  }
+  await prisma.badge.createMany({ data: badges })
 
   // Learning Cards
   console.log('Seeding Learning Cards from JSON...')
-  const seededCards: any[] = []
-  for (const card of cards) {
-    const dbCard = await prisma.learningCard.create({
-      data: {
-        slug: card.slug,
-        title: card.title,
-        category: card.category,
-        phase: card.phase as RoadmapPhase,
-        xpReward: card.xpReward,
-        steps: card.steps,
-        commonMistakes: card.commonMistakes,
-        instructorTips: card.instructorTips,
-        safetyWarnings: card.safetyWarnings,
-        quizQuestion: card.quizQuestion,
-        quizOptions: card.quizOptions,
-        quizAnswer: card.quizAnswer,
-        orderIndex: card.orderIndex
-      }
-    })
-    seededCards.push(dbCard)
-  }
+  const cardsData = cards.map((card: any) => ({
+    slug: card.slug,
+    title: card.title,
+    category: card.category,
+    phase: card.phase as RoadmapPhase,
+    xpReward: card.xpReward,
+    steps: card.steps,
+    commonMistakes: card.commonMistakes,
+    instructorTips: card.instructorTips,
+    safetyWarnings: card.safetyWarnings,
+    quizQuestion: card.quizQuestion,
+    quizOptions: card.quizOptions,
+    quizAnswer: card.quizAnswer,
+    orderIndex: card.orderIndex
+  }))
+  await prisma.learningCard.createMany({ data: cardsData })
 
   // Roadmap Nodes
   console.log('Seeding Roadmap Nodes from JSON...')
-  const seededNodes: any[] = []
-  for (const node of roadmapNodes) {
-    const dbNode = await prisma.roadmapNode.create({
-      data: {
-        title: node.title,
-        description: node.description,
-        phase: node.phase as RoadmapPhase,
-        orderIndex: node.orderIndex,
-        icon: node.icon,
-        requiredCardSlugs: node.requiredCardSlugs,
-        unlockThreshold: node.unlockThreshold
-      }
-    })
-    seededNodes.push(dbNode)
-  }
+  const nodesData = roadmapNodes.map((node: any) => ({
+    title: node.title,
+    description: node.description,
+    phase: node.phase as RoadmapPhase,
+    orderIndex: node.orderIndex,
+    icon: node.icon,
+    requiredCardSlugs: node.requiredCardSlugs,
+    unlockThreshold: node.unlockThreshold
+  }))
+  await prisma.roadmapNode.createMany({ data: nodesData })
+  const seededNodes = await prisma.roadmapNode.findMany()
 
   // Bind initial nodes to students
   console.log('Seeding student roadmap nodes...')
+  const studentRoadmapData = []
   for (const student of createdStudents) {
     for (const node of seededNodes) {
-      await prisma.studentRoadmapNode.create({
-        data: {
-          studentId: student.id,
-          nodeId: node.id,
-          status: node.orderIndex === 1 ? NodeStatus.AVAILABLE : NodeStatus.LOCKED
-        }
+      studentRoadmapData.push({
+        studentId: student.id,
+        nodeId: node.id,
+        status: node.orderIndex === 1 ? NodeStatus.AVAILABLE : NodeStatus.LOCKED
       })
     }
   }
+  await prisma.studentRoadmapNode.createMany({ data: studentRoadmapData })
 
   // RTO Questions
   console.log('Seeding RTO Questions from JSON...')
-  for (const rtoQ of rtoQuestions) {
+  const rtoData = rtoQuestions.map((rtoQ: any) => {
     const answerVal = rtoQ.answer || (rtoQ.options && rtoQ.options[rtoQ.correctIndex]) || '';
     const categoryVal = rtoQ.category || rtoQ.topic || 'general';
-    await prisma.rTOQuestion.create({
-      data: {
-        question: rtoQ.question,
-        options: rtoQ.options,
-        answer: answerVal,
-        category: categoryVal,
-        difficulty: rtoQ.difficulty || 'medium',
-        explanation: rtoQ.explanation
-      }
-    })
-  }
+    return {
+      question: rtoQ.question,
+      options: rtoQ.options,
+      answer: answerVal,
+      category: categoryVal,
+      difficulty: rtoQ.difficulty || 'medium',
+      explanation: rtoQ.explanation
+    };
+  });
+  await prisma.rTOQuestion.createMany({ data: rtoData })
+
+  const summary = await transferContentToDatabase(prisma, path.join(__dirname, '..'))
+  console.log('Transferred Signs, Flashcards & Simulations:', summary)
 
   console.log('Database Seeding Completed Successfully!')
 }

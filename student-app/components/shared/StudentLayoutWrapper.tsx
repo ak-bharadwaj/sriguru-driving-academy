@@ -81,7 +81,7 @@ export function StudentLayoutWrapper({ children }: { children: React.ReactNode }
                 <Car className="w-4 h-4" />
               </div>
               <span className="font-display font-bold text-sm text-text-1 truncate">
-                Sri Guru RTO Study
+                {lang === 'HI' ? 'श्री गुरु RTO स्टडी' : lang === 'TE' ? 'శ్రీ గురు RTO స్టడీ' : 'Sri Guru RTO Study'}
               </span>
             </Link>
 
@@ -112,10 +112,10 @@ export function StudentLayoutWrapper({ children }: { children: React.ReactNode }
               </div>
               <div className="flex flex-col">
                 <span className="font-display font-bold text-sm lg:text-base leading-tight text-text-1 whitespace-nowrap">
-                  Sri Guru RTO Study
+                  {lang === 'HI' ? 'श्री गुरु RTO स्टडी' : lang === 'TE' ? 'శ్రీ గురు RTO స్టడీ' : 'Sri Guru RTO Study'}
                 </span>
                 <span className="text-[11px] font-medium text-text-3 leading-none hidden lg:block">
-                  Mock Exams &amp; Simulators
+                  {lang === 'HI' ? 'मॉक टेस्ट और सिमुलेटर' : lang === 'TE' ? 'మాక్ టెస్టులు & సిమ్యులేటర్లు' : 'Mock Exams & Simulators'}
                 </span>
               </div>
             </Link>

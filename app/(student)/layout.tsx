@@ -85,9 +85,20 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
       localStorage.removeItem('completed_signs')
       localStorage.setItem('last_weekly_reset_time', Date.now().toString())
       setTimeout(() => {
+        const currentLang = useLanguageStore.getState().language.toUpperCase()
         addToast({
-          title: 'Weekly Refresh',
-          description: 'Practice cards and road signs are refreshed for this week.',
+          title:
+            currentLang === 'HI'
+              ? 'साप्ताहिक रीफ़्रेश'
+              : currentLang === 'TE'
+              ? 'వారపు రీఫ్రెష్'
+              : 'Weekly Refresh',
+          description:
+            currentLang === 'HI'
+              ? 'इस सप्ताह के अभ्यास कार्ड और सड़क संकेत अपडेट हो गए हैं।'
+              : currentLang === 'TE'
+              ? 'ఈ వారం ప్రాక్టీస్ కార్డులు మరియు రోడ్ సైన్లు రీఫ్రెష్ అయ్యాయి.'
+              : 'Practice cards and road signs are refreshed for this week.',
           type: 'xp'
         })
       }, 1000)

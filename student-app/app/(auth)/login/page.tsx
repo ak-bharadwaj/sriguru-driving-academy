@@ -1,11 +1,10 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { signIn, getSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { Lock, Mail, Loader2, ArrowRight, ShieldCheck, CarFront } from 'lucide-react'
-import Image from 'next/image'
+import { Lock, Mail, Loader2, ArrowRight } from 'lucide-react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { Capacitor } from '@capacitor/core'
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in'
@@ -20,22 +19,10 @@ const fadeUpSpring = {
   show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 70, damping: 20 } }
 } as const
 
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.1 }
-  }
-} as const
-
 export default function CentralLoginHub() {
   const router = useRouter()
-  const { t } = useTranslation()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const { t, currentLanguage } = useTranslation()
+  const lang = (currentLanguage?.toUpperCase() || 'EN') as 'EN' | 'HI' | 'TE'
 
   const [isAuthenticating, setIsAuthenticating] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
@@ -62,8 +49,7 @@ export default function CentralLoginHub() {
       } else {
         const session = await getSession()
         const role = (session?.user as { role?: string })?.role
-
-        if (role === 'ADMIN') router.push('/admin/students')
+        if (role === 'ADMIN') router.push('/dashboard')
         else router.push('/dashboard')
       }
     } catch {
@@ -104,30 +90,12 @@ export default function CentralLoginHub() {
         return
       }
 
-      // If running locally, bypass with mock google credentials login for instant local verification
-      if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-        const res = await signIn('credentials', {
-          redirect: false,
-          email: 'student.google@sriguru.com',
-          name: 'Gaurav Singh (Google Demo)',
-          avatarUrl: '',
-          isGoogleNative: 'true',
-          password: 'google-auth-bypass-secure'
-        })
-        if (res?.error) {
-          setErrorMsg('Authentication failed on local server.')
-          setIsAuthenticating(false)
-        } else {
-          router.push('/dashboard')
-        }
-        return
-      }
-
-      // Real Google OAuth redirect in production
+      // Real Google OAuth redirect
       await signIn('google', { callbackUrl: '/dashboard' })
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err)
-      setErrorMsg(`Google sign-in failed: ${err?.message || JSON.stringify(err) || err}`)
+      const msg = err instanceof Error ? err.message : String(err)
+      setErrorMsg(`Google sign-in failed: ${msg}`)
       setIsAuthenticating(false)
     }
   }
@@ -136,7 +104,7 @@ export default function CentralLoginHub() {
     <div className="min-h-screen w-full flex flex-col items-center justify-center bg-void relative overflow-x-hidden font-body px-4 py-8">
       <div className="w-full max-w-[460px] flex items-center justify-between mb-6 relative z-10">
         <Link href="/" className="text-sm font-semibold text-text-2 hover:text-text-1 transition-colors px-3 py-2 rounded-xl bg-surface border border-border">
-          &larr; Back Home
+          &larr; {lang === 'HI' ? 'होम' : lang === 'TE' ? 'హోమ్' : 'Back Home'}
         </Link>
         <div className="flex items-center gap-2">
           <LanguageToggle dropdownDirection="down" />
@@ -271,30 +239,38 @@ export default function CentralLoginHub() {
               )}
             </button>
             
-            <div className="mt-2 text-center flex flex-col items-center justify-center">
+            <div className="mt-3 text-center flex flex-col items-center justify-center gap-2">
+              <Link href="/forgot-password" className="text-xs text-text-2 hover:text-primary font-medium transition-colors">
+                {lang === 'HI' ? 'पासवर्ड भूल गए?' : lang === 'TE' ? 'పాస్‌వర్డ్ మర్చిపోయారా?' : 'Forgot password?'}
+              </Link>
               <span className="text-[13px] text-text-3 font-medium">{t('auth.signupPrompt')}</span>
-              <button 
-                type="button" 
-                onClick={() => router.push('/booking')}
-                className="mt-1 text-[13px] text-primary font-bold hover:underline transition-all"
+              <a
+                href="https://srigurudrivingschool.in/booking"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[13px] text-primary font-bold hover:underline transition-all"
               >
                 {t('auth.signupBtn')}
-              </button>
+              </a>
             </div>
           </form>
 
         </motion.div>
 
-        {/* Bottom Support Link */}
+        {/* Bottom Support & Privacy Link */}
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6, duration: 1 }}
-          className="mt-8 flex items-center justify-center text-center"
+          className="mt-8 flex flex-wrap items-center justify-center gap-4 text-center"
         >
-          <button type="button" className="text-xs text-text-2 hover:text-primary font-semibold transition-colors duration-200">
+          <a href="tel:+919642589121" className="text-xs text-text-2 hover:text-primary font-semibold transition-colors duration-200">
             {t('auth.support')}
-          </button>
+          </a>
+          <span className="text-text-3 text-xs">•</span>
+          <Link href="/privacy" className="text-xs text-text-2 hover:text-primary font-semibold transition-colors duration-200">
+            {lang === 'HI' ? 'गोपनीयता नीति' : lang === 'TE' ? 'గోప్యతా విధానం' : 'Privacy Policy'}
+          </Link>
         </motion.div>
 
       </motion.div>

@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
+    "db:push": "prisma db push",
+    "db:transfer": "ts-node -P prisma/tsconfig.seed.json prisma/transfer-content.ts",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test:perf": "artillery run tests/performance/load-test.yml"
@@ -68,7 +70,7 @@
     "vitest": "^4.1.7"
   },
   "prisma": {
-    "seed": "ts-node --compilerOptions {\"module\":\"CommonJS\"} prisma/seed.ts"
+    "seed": "ts-node -P prisma/tsconfig.seed.json prisma/seed.ts"
   },
   "overrides": {
     "effect": "3.17.7"

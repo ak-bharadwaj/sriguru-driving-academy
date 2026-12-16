@@ -3,6 +3,7 @@ import { PrismaClient, Role, TrainingType, BadgeType, RoadmapPhase, NodeStatus }
 import * as bcrypt from 'bcryptjs'
 import * as fs from 'fs'
 import * as path from 'path'
+import { transferContentToDatabase } from './transfer-content'
 
 const prisma = new PrismaClient()
 
@@ -118,6 +119,9 @@ async function main() {
     };
   });
   await prisma.rTOQuestion.createMany({ data: rtoData })
+
+  const summary = await transferContentToDatabase(prisma, path.join(__dirname, '..'))
+  console.log('Transferred Signs, Flashcards & Simulations:', summary)
 
   console.log('Database Seeding Completed Successfully!')
 }

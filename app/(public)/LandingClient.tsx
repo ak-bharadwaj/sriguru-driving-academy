@@ -229,7 +229,8 @@ const GUIDE_DICT = {
     footerRto: 'Free RTO Test',
     footerSigns: 'Road Signs',
     footerBook: 'Book Lesson',
-    footerSignIn: 'Sign In'
+    footerSignIn: 'Sign In',
+    footerPrivacy: 'Privacy Policy'
   },
   HI: {
     howTitle: '3 आसान चरणों में शुरुआत करें',
@@ -328,7 +329,8 @@ const GUIDE_DICT = {
     footerRto: 'मुफ्त RTO टेस्ट',
     footerSigns: 'सड़क संकेत',
     footerBook: 'क्लास बुक करें',
-    footerSignIn: 'लॉग इन'
+    footerSignIn: 'लॉग इन',
+    footerPrivacy: 'गोपनीयता नीति'
   },
   TE: {
     howTitle: '3 సులభ దశల్లో ప్రారంభించండి',
@@ -427,7 +429,8 @@ const GUIDE_DICT = {
     footerRto: 'ఉచిత RTO టెస్ట్',
     footerSigns: 'రోడ్ సైన్లు',
     footerBook: 'క్లాస్ బుక్',
-    footerSignIn: 'లాగిన్'
+    footerSignIn: 'లాగిన్',
+    footerPrivacy: 'గోప్యతా విధానం'
   }
 } as const
 
@@ -1422,6 +1425,7 @@ export default function LandingClient({ branding, gallery = [] }: LandingClientP
             <Link href="/signs" className="hover:text-text-1">{g.footerSigns}</Link>
             <Link href="/booking" className="hover:text-text-1">{g.footerBook}</Link>
             <Link href="/admin-portal-login" className="hover:text-text-1">{g.footerSignIn}</Link>
+            <Link href="/privacy" className="hover:text-text-1">{g.footerPrivacy}</Link>
           </div>
         </div>
       </footer>

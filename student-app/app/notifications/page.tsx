@@ -1,16 +1,18 @@
-﻿import React from 'react'
+import React from 'react'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { Bell, ArrowLeft, Trophy, CalendarClock, ShieldCheck, CheckCircle2 } from 'lucide-react'
-import Link from 'next/link'
+import { NotificationsClient, type NotificationItem } from '@/components/student/NotificationsClient'
 
-// Mock Data for demonstration purposes if DB is empty
-const MOCK_NOTIFICATIONS = [
+const MOCK_NOTIFICATIONS: NotificationItem[] = [
   {
     id: '1',
     title: 'Upcoming Session Alert',
-    message: 'Your driving session with Capt. Vikram starts in 30 minutes. Please report to Zone A.',
+    titleHI: 'आगामी ड्राइविंग क्लास सूचना',
+    titleTE: 'రాబోయే డ్రైవింగ్ క్లాస్ సమాచారం',
+    message: 'Your dual-control driving session starts in 30 minutes at Nandyal Training Ground.',
+    messageHI: 'आपकी डुअल-कंट्रोल ड्राइविंग क्लास नंद्याल ट्रेनिंग ग्राउंड में 30 मिनट में शुरू होगी।',
+    messageTE: 'మీ డ్యూయల్-కంట్రోల్ డ్రైవింగ్ సెషన్ నంద్యాల ట్రైనింగ్ గ్రౌండ్‌లో 30 నిమిషాల్లో ప్రారంభమవుతుంది.',
     type: 'SCHEDULE',
     isRead: false,
     createdAt: new Date().toISOString()
@@ -18,32 +20,44 @@ const MOCK_NOTIFICATIONS = [
   {
     id: '2',
     title: 'Achievement Unlocked!',
-    message: 'You earned the "Smooth Operator" badge for perfect clutch control.',
+    titleHI: 'नया बैज अनलॉक हुआ!',
+    titleTE: 'కొత్త బ్యాడ్జ్ సాధించారు!',
+    message: 'You earned the "Smooth Operator" badge for clutch bite control.',
+    messageHI: 'बेहतर क्लच कंट्रोल के लिए आपको "स्मूथ ऑपरेटर" बैज मिला है।',
+    messageTE: 'క్లచ్ బైట్ కంట్రోల్‌లో ప్రతిభ చూపినందుకు "స్మూత్ ఆపరేటర్" బ్యాడ్జ్ గెలుచుకున్నారు.',
     type: 'GAMIFICATION',
     isRead: false,
-    createdAt: new Date(Date.now() - 3600000).toISOString() // 1 hour ago
+    createdAt: new Date(Date.now() - 3600000).toISOString()
   },
   {
     id: '3',
     title: 'RTO Mock Exam Passed',
-    message: 'Congratulations! You scored 95% on your theoretical mock exam.',
+    titleHI: 'RTO मॉक परीक्षा पास',
+    titleTE: 'RTO మాక్ టెస్ట్ పాస్',
+    message: 'Congratulations! You scored 95% on your RTO mock exam.',
+    messageHI: 'बधाई हो! आपने अपने RTO मॉक टेस्ट में 95% अंक प्राप्त किए।',
+    messageTE: 'అభినందనలు! మీరు RTO మాక్ టెస్ట్‌లో 95% మార్కులు సాధించారు.',
     type: 'ACADEMIC',
     isRead: true,
-    createdAt: new Date(Date.now() - 86400000).toISOString() // 1 day ago
+    createdAt: new Date(Date.now() - 86400000).toISOString()
   },
   {
     id: '4',
     title: 'Course Fee Received',
-    message: 'We have received your payment of $250.00. Receipt #48291.',
+    titleHI: 'कोर्स फीस रसीद प्राप्त',
+    titleTE: 'కోర్సు ఫీజు అందింది',
+    message: 'We have received your course fee of ₹5,000. Receipt #48291.',
+    messageHI: 'आपकी ₹5,000 की कोर्स फीस प्राप्त हो गई है। रसीद #48291।',
+    messageTE: 'మీ ₹5,000 కోర్సు ఫీజు అందింది. రసీదు #48291.',
     type: 'SYSTEM',
     isRead: true,
-    createdAt: new Date(Date.now() - 172800000).toISOString() // 2 days ago
+    createdAt: new Date(Date.now() - 172800000).toISOString()
   }
 ]
 
 export default async function NotificationsPage() {
   const session = await getServerSession(authOptions)
-  let notifications: any[] = []
+  let notifications: NotificationItem[] = []
 
   try {
     if (session?.user?.email) {
@@ -52,13 +66,21 @@ export default async function NotificationsPage() {
       })
 
       if (user) {
-        notifications = await db.notification.findMany({
+        const dbNotifs = await db.notification.findMany({
           where: { userId: user.id },
           orderBy: { createdAt: 'desc' },
           take: 50
         })
 
-        // Mark all as read when visited
+        notifications = dbNotifs.map((n) => ({
+          id: n.id,
+          title: n.title,
+          message: n.message,
+          type: n.type,
+          isRead: n.isRead,
+          createdAt: n.createdAt.toISOString()
+        }))
+
         await db.notification.updateMany({
           where: { userId: user.id, isRead: false },
           data: { isRead: true }
@@ -66,95 +88,12 @@ export default async function NotificationsPage() {
       }
     }
   } catch (err) {
-    console.error("Failed to query notifications from DB:", err)
+    console.error('Failed to query notifications from DB:', err)
   }
 
-  // Use mock data if database is empty or offline
   if (notifications.length === 0) {
     notifications = MOCK_NOTIFICATIONS
   }
 
-  return (
-    <div className="min-h-screen bg-void font-body text-text-1 pb-28 relative overflow-x-hidden pt-8 md:pt-12">
-
-      {/* -----------------------------
-          HEADER BAR
-          ----------------------------- */}
-      <div className="max-w-2xl mx-auto px-6 relative z-10 mb-8">
-        <div className="flex justify-between items-center mb-6">
-          <Link href="/dashboard" className="w-10 h-10 flex items-center justify-center bg-surface hover:bg-border/50 border border-border rounded-xl transition-all">
-            <ArrowLeft className="w-5 h-5 text-text-1" />
-          </Link>
-          <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center border border-primary/30 shadow-[0_0_15px_rgba(37,99,235,0.4)]">
-            <Bell className="w-6 h-6 text-primary animate-pulse" />
-          </div>
-        </div>
-
-        <h1 className="text-3xl font-extrabold font-display text-text-1 tracking-tight">Notifications</h1>
-        <p className="text-text-3 text-sm mt-1">Stay updated on your learning journey.</p>
-      </div>
-
-      {/* -----------------------------
-          NOTIFICATIONS LIST
-          ----------------------------- */}
-      <div className="max-w-2xl mx-auto px-6 relative z-10 flex flex-col gap-4">
-        {notifications.map(notif => {
-          let Icon = Bell
-          let iconColor = 'text-primary'
-          let bgColor = 'bg-primary/10 border-primary/20'
-
-          if (notif.type === 'SCHEDULE') {
-            Icon = CalendarClock
-            iconColor = 'text-emerald-500'
-            bgColor = 'bg-emerald-500/10 border-emerald-500/20'
-          } else if (notif.type === 'GAMIFICATION') {
-            Icon = Trophy
-            iconColor = 'text-amber-500'
-            bgColor = 'bg-amber-500/10 border-amber-500/20'
-          } else if (notif.type === 'ACADEMIC') {
-            Icon = ShieldCheck
-            iconColor = 'text-accent'
-            bgColor = 'bg-accent/10 border-accent/20'
-          } else if (notif.type === 'SYSTEM') {
-            Icon = CheckCircle2
-            iconColor = 'text-text-3'
-            bgColor = 'bg-surface border-border'
-          }
-
-          return (
-            <div 
-              key={notif.id} 
-              className={`relative p-5 rounded-2xl border flex gap-4 transition-all hover:bg-surface-2 ${
-                notif.isRead ? 'bg-void border-border opacity-75' : 'bg-surface border-border shadow-flagship'
-              }`}
-            >
-              {/* Unread indicator */}
-              {!notif.isRead && (
-                <div className="absolute top-1/2 -translate-y-1/2 left-0 w-1 h-8 bg-primary rounded-r-full shadow-[0_0_10px_rgba(37,99,235,0.8)]" />
-              )}
-              
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${bgColor}`}>
-                <Icon className={`w-6 h-6 ${iconColor}`} />
-              </div>
-
-              <div className="flex-1 flex flex-col justify-center">
-                <div className="flex justify-between items-start gap-2">
-                  <h3 className={`font-bold text-sm md:text-base ${notif.isRead ? 'text-text-2' : 'text-text-1'}`}>
-                    {notif.title}
-                  </h3>
-                  <span className="text-[10px] text-text-3 font-mono shrink-0 pt-1">
-                    {new Date(notif.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-                <p className={`text-xs md:text-sm mt-1 leading-relaxed ${notif.isRead ? 'text-text-3' : 'text-text-2'}`}>
-                  {notif.message}
-                </p>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-    </div>
-  )
+  return <NotificationsClient notifications={notifications} backHref="/dashboard" />
 }

@@ -17,9 +17,14 @@ export async function middleware(request: NextRequest) {
                        pathname === '/login' || 
                        pathname === '/forgot-password' || 
                        pathname === '/unauthorized' ||
+                       pathname === '/privacy' ||
+                       pathname === '/privacy-policy' ||
+                       pathname === '/signs' ||
+                       pathname === '/study' ||
                        pathname === '/rto' ||
                        pathname === '/learn' ||
                        pathname === '/flashcards' ||
+                       pathname.startsWith('/api/content') ||
                        pathname.startsWith('/api/student/learning-cards') ||
                        pathname.startsWith('/api/auth') ||
                        pathname.startsWith('/api/public') ||

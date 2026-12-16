@@ -4,7 +4,6 @@ import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
   Check, 
-  Map, 
   Award, 
   AlertCircle, 
   Play, 
@@ -197,7 +196,7 @@ export default function StudentLearningRoadmap() {
         const res = await fetch('/api/student/roadmap')
         if (res.ok) {
           const nodes = await res.json()
-          const mapped: Milestone[] = nodes.map((n: any) => {
+          const mapped: Milestone[] = nodes.map((n: { id: string; orderIndex: number; title: string; phase: string; description: string; icon: string; completed?: boolean }) => {
             const coords = getDynamicCoords(n.orderIndex)
             return {
               id: n.id,
@@ -402,7 +401,7 @@ export default function StudentLearningRoadmap() {
                     <span className="text-xs font-bold text-text-1 font-mono">{t.warningSignsMastery}</span>
                     <span className="text-[9px] text-text-3 font-mono mt-1">{t.accuracyScored}</span>
                   </div>
-                  <button onClick={() => window.location.href = '/rto'} className="px-3.5 py-1.5 bg-accent hover:bg-accent/90 text-void font-bold text-[9px] font-mono rounded-lg transition-all duration-200">
+                  <button onClick={() => window.location.href = '/student/rto'} className="px-3.5 py-1.5 bg-accent hover:bg-accent/90 text-void font-bold text-[9px] font-mono rounded-lg transition-all duration-200">
                     {t.practiceNow}
                   </button>
                 </div>
@@ -413,7 +412,7 @@ export default function StudentLearningRoadmap() {
                       <span className="text-xs font-bold text-text-1 font-mono uppercase">{topic} {t.moduleSuffix}</span>
                       <span className="text-[9px] text-text-3 font-mono mt-1">{t.failedTimesPre} {count} {t.failedTimesPost}</span>
                     </div>
-                    <button onClick={() => window.location.href = '/rto'} className="px-3.5 py-1.5 bg-accent hover:bg-accent/90 text-void font-bold text-[9px] font-mono rounded-lg transition-all duration-200">
+                    <button onClick={() => window.location.href = '/student/rto'} className="px-3.5 py-1.5 bg-accent hover:bg-accent/90 text-void font-bold text-[9px] font-mono rounded-lg transition-all duration-200">
                       {t.practiceNow}
                     </button>
                   </div>
@@ -466,7 +465,7 @@ export default function StudentLearningRoadmap() {
                 <button onClick={() => setSelectedMilestone(null)} className="flex-1 py-3 bg-void hover:bg-white/[0.02] border border-border text-text-2 font-bold text-xs rounded-xl transition-all duration-200">
                   {t.cancel}
                 </button>
-                <button onClick={() => window.location.href = '/learn'} className="flex-1 py-3 bg-primary hover:bg-primary/95 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1 shadow-lg shadow-primary/10 transition-all duration-200">
+                <button onClick={() => window.location.href = '/student/learn'} className="flex-1 py-3 bg-primary hover:bg-primary/95 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1 shadow-lg shadow-primary/10 transition-all duration-200">
                   <Play className="w-3.5 h-3.5" />
                   {t.continueCourse}
                 </button>

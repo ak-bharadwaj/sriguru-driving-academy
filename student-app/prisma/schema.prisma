@@ -409,6 +409,68 @@ model StudentSyllabusProgress {
   @@index([syllabusDayId])
 }
 
+model RoadSign {
+  id           String   @id @default(cuid())
+  signKey      String   @unique
+  name         String
+  category     String
+  meaning      String
+  rule         String
+  steps        Json
+  imagePath    String
+  translations Json?
+  orderIndex   Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category])
+  @@index([orderIndex])
+}
+
+model Flashcard {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  signKey      String?
+  category     String
+  frontTitle   String
+  backMeaning  String
+  backRule     String
+  imagePath    String?
+  translations Json?
+  orderIndex   Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category])
+  @@index([orderIndex])
+}
+
+model Simulation {
+  id             String       @id @default(cuid())
+  slug           String       @unique
+  title          String
+  category       String
+  phase          RoadmapPhase
+  componentKey   String
+  description    String
+  xpReward       Int          @default(25)
+  steps          Json
+  commonMistakes Json
+  instructorTips Json
+  safetyWarnings Json
+  quizQuestion   String
+  quizOptions    Json
+  quizAnswer     String
+  translations   Json?
+  orderIndex     Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([phase])
+  @@index([category])
+  @@index([orderIndex])
+}
+
 enum Role {
   STUDENT
   ADMIN

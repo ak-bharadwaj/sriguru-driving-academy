@@ -15,7 +15,8 @@ import Image from 'next/image'
 
 export default function CentralLoginHub() {
   const router = useRouter()
-  const { t } = useTranslation()
+  const { t, currentLanguage } = useTranslation()
+  const lang = (currentLanguage?.toUpperCase() || 'EN') as 'EN' | 'HI' | 'TE'
 
   const [isAuthenticating, setIsAuthenticating] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
@@ -38,7 +39,13 @@ export default function CentralLoginHub() {
       })
 
       if (res?.error) {
-        setErrorMsg('Invalid email or password. Please check and try again.')
+        setErrorMsg(
+          lang === 'HI'
+            ? 'अमान्य ईमेल या पासवर्ड। कृपया जांच कर पुनः प्रयास करें।'
+            : lang === 'TE'
+            ? 'తప్పు ఇమెయిల్ లేదా పాస్‌వర్డ్. దయచేసి మళ్లీ ప్రయత్నించండి.'
+            : 'Invalid email or password. Please check and try again.'
+        )
         setIsAuthenticating(false)
       } else {
         const session = await getSession()
@@ -105,7 +112,7 @@ export default function CentralLoginHub() {
       <header className="fixed top-0 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-6 h-16 bg-surface/85 backdrop-blur-xl border-b border-border">
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-2 hover:text-text-1 transition-colors">
           <ArrowLeft className="w-4 h-4" />
-          <span>Home</span>
+          <span>{lang === 'HI' ? 'होम' : lang === 'TE' ? 'హోమ్' : 'Home'}</span>
         </Link>
         <div className="flex items-center gap-2">
           <LanguageToggle dropdownDirection="down" />
@@ -143,11 +150,21 @@ export default function CentralLoginHub() {
                 Nandyal • RTO Certified
               </span>
               <h2 className="font-display text-3xl font-bold leading-tight">
-                Track lessons, practice RTO mock tests, and master road signs.
+                {lang === 'HI'
+                  ? 'क्लास शेड्यूल देखें, RTO टेस्ट अभ्यास करें और सड़क संकेत सीखें।'
+                  : lang === 'TE'
+                  ? 'మీ క్లాస్ షెడ్యూల్ చూడండి, RTO మాక్ టెస్టులు మరియు రోడ్ సైన్లు నేర్చుకోండి.'
+                  : 'Track lessons, practice RTO mock tests, and master road signs.'}
               </h2>
               <div className="flex items-center gap-2 text-xs text-slate-300">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Sign in with your Google account or registered student email.</span>
+                <span>
+                  {lang === 'HI'
+                    ? 'अपने Google खाते या पंजीकृत छात्र ईमेल से साइन इन करें।'
+                    : lang === 'TE'
+                    ? 'మీ Google ఖాతా లేదా నమోదిత విద్యార్థి ఇమెయిల్‌తో సైన్ ఇన్ అవ్వండి.'
+                    : 'Sign in with your Google account or registered student email.'}
+                </span>
               </div>
             </div>
           </div>
@@ -266,7 +283,10 @@ export default function CentralLoginHub() {
                   )}
                 </button>
 
-                <div className="mt-2 pt-4 border-t border-border text-center flex flex-col items-center justify-center gap-1">
+                <div className="mt-2 pt-4 border-t border-border text-center flex flex-col items-center justify-center gap-2">
+                  <Link href="/forgot-password" className="text-xs text-text-2 hover:text-primary font-medium transition-colors">
+                    {lang === 'HI' ? 'पासवर्ड भूल गए?' : lang === 'TE' ? 'పాస్‌వర్డ్ మర్చిపోయారా?' : 'Forgot password?'}
+                  </Link>
                   <span className="text-xs text-text-2">{t('auth.signupPrompt')}</span>
                   <button
                     type="button"
@@ -279,10 +299,14 @@ export default function CentralLoginHub() {
               </form>
             </div>
 
-            <div className="mt-4 flex items-center justify-center text-center">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-center">
               <a href="tel:+919642589121" className="text-xs text-text-2 hover:text-primary font-semibold transition-colors">
                 {t('auth.support')}
               </a>
+              <span className="text-text-3 text-xs">•</span>
+              <Link href="/privacy" className="text-xs text-text-2 hover:text-primary font-semibold transition-colors">
+                {lang === 'HI' ? 'गोपनीयता नीति' : lang === 'TE' ? 'గోప్యతా విధానం' : 'Privacy Policy'}
+              </Link>
             </div>
           </div>
         </div>

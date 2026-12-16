@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import {
@@ -96,6 +97,10 @@ const APP_DICT = {
       'If Android shows Play Protect notice, tap "More details".',
       'Tap "Install anyway" to complete installation safely.',
     ],
+    footerLocation: 'Sri Guru Driving School • Nandyal, AP',
+    footerPrivacy: 'Privacy Policy',
+    footerLogin: 'Student Sign In',
+    footerBook: 'Book Driving Class',
     questions: [
       {
         q: "What does a circular sign with a red border and the number '50' inside mean?",
@@ -186,6 +191,10 @@ const APP_DICT = {
       'Play Protect चेतावनी दिखे तो "More details" दबाएं।',
       'सुरक्षित सेटअप के लिए "Install anyway" पर टैप करें।',
     ],
+    footerLocation: 'श्री गुरु ड्राइविंग स्कूल • नंद्याल, आंध्र प्रदेश',
+    footerPrivacy: 'गोपनीयता नीति',
+    footerLogin: 'छात्र लॉगिन',
+    footerBook: 'क्लास बुक करें',
     questions: [
       {
         q: "लाल गोले में '50' लिखा होने का क्या अर्थ है?",
@@ -276,6 +285,10 @@ const APP_DICT = {
       'Play Protect సూచన కనిపిస్తే "More details" నొక్కండి.',
       'ఇన్‌స్టాల్ పూర్తి చేయడానికి "Install anyway" నొక్కండి.',
     ],
+    footerLocation: 'శ్రీ గురు డ్రైవింగ్ స్కూల్ • నంద్యాల, AP',
+    footerPrivacy: 'గోప్యతా విధానం',
+    footerLogin: 'విద్యార్థి లాగిన్',
+    footerBook: 'క్లాస్ బుక్ చేయండి',
     questions: [
       {
         q: "ఎరుపు వృత్తంలో '50' అని రాసి ఉన్న గుర్తుకు అర్థం ఏమిటి?",
@@ -725,6 +738,15 @@ export default function RTOExamLanding() {
             </div>
           </div>
         </div>
+
+        <footer className="border-t border-border pt-6 pb-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-2">
+          <span className="font-medium">{t.footerLocation}</span>
+          <div className="flex flex-wrap items-center justify-center gap-5 font-semibold">
+            <Link href="/privacy" className="hover:text-primary transition-colors">{t.footerPrivacy}</Link>
+            <Link href="/login" className="hover:text-primary transition-colors">{t.footerLogin}</Link>
+            <a href="https://srigurudrivingschool.in/booking" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">{t.footerBook}</a>
+          </div>
+        </footer>
       </div>
     </div>
   )

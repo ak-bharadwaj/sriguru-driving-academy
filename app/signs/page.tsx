@@ -1,6 +1,7 @@
 import fs from 'fs/promises'
 import path from 'path'
 import React from 'react'
+import { db } from '@/lib/db'
 import SignsClient, { SignEntry } from './SignsClient'
 
 export const metadata = {
@@ -14,7 +15,31 @@ const FOLDER_TO_CATEGORY: Record<string, SignEntry['category']> = {
   information: 'INFORMATORY',
 }
 
+function normalizeCategory(cat: string): SignEntry['category'] {
+  const upper = cat.toUpperCase()
+  if (upper === 'WARNING' || upper === 'EMERGENCIES') return 'WARNING'
+  if (upper === 'INFORMATORY' || upper === 'PARKING') return 'INFORMATORY'
+  return 'MANDATORY'
+}
+
 export default async function SignsPage() {
+  try {
+    const dbSigns = await db.roadSign.findMany({
+      orderBy: { orderIndex: 'asc' },
+    })
+    if (dbSigns.length > 0) {
+      const mapped: SignEntry[] = dbSigns.map((s) => ({
+        id: s.signKey,
+        src: s.imagePath,
+        name: s.name,
+        category: normalizeCategory(s.category),
+      }))
+      return <SignsClient signs={mapped} />
+    }
+  } catch {
+    // Database offline or unseeded — fall back cleanly to local SVG signs directory
+  }
+
   const baseDir = path.join(process.cwd(), 'public', 'images', 'signs')
   const entries: SignEntry[] = []
 
