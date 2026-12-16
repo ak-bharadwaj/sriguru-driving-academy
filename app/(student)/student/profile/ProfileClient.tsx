@@ -121,27 +121,33 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
         {isEditing ? (
           <div className="flex gap-2">
             <button 
+              type="button"
+              aria-label="Cancel profile editing"
               onClick={() => {
                 setIsEditing(false)
                 setFormData({ name: initialUser.name, phone: initialUser.phone || '' })
               }}
               disabled={isSaving}
-              className="p-2 border-2 border-[rgb(var(--color-text-3))] rounded-full text-[rgb(var(--color-text-3))] hover:bg-[rgb(var(--color-text-3))]/10 transition disabled:opacity-50"
+              className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center border-2 border-[rgb(var(--color-text-3))] rounded-full text-[rgb(var(--color-text-3))] hover:bg-[rgb(var(--color-text-3))]/10 transition disabled:opacity-50"
             >
               <X className="w-5 h-5" />
             </button>
             <button 
+              type="button"
+              aria-label="Save profile changes"
               onClick={handleSave}
               disabled={isSaving}
-              className="p-2 border-2 border-[rgb(var(--color-primary))] bg-[rgb(var(--color-primary))] rounded-full text-white hover:bg-[rgb(var(--color-primary))]/90 transition disabled:opacity-50"
+              className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center border-2 border-[rgb(var(--color-primary))] bg-[rgb(var(--color-primary))] rounded-full text-white hover:bg-[rgb(var(--color-primary))]/90 transition disabled:opacity-50"
             >
               {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
             </button>
           </div>
         ) : (
           <button 
+            type="button"
+            aria-label="Edit profile information"
             onClick={() => setIsEditing(true)}
-            className="p-2 border-2 border-[rgb(var(--color-primary))] rounded-full text-[rgb(var(--color-primary))] hover:bg-[rgb(var(--color-primary))]/10 transition"
+            className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center border-2 border-[rgb(var(--color-primary))] rounded-full text-[rgb(var(--color-primary))] hover:bg-[rgb(var(--color-primary))]/10 transition"
           >
             <Edit2 className="w-5 h-5 fill-current" />
           </button>
@@ -263,19 +269,23 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
           {isChangingPassword ? (
             <div className="flex gap-2">
               <button 
+                type="button"
+                aria-label="Cancel password change"
                 onClick={() => {
                   setIsChangingPassword(false)
                   setPasswordForm({ newPassword: '', confirmPassword: '' })
                 }}
                 disabled={isPasswordSaving}
-                className="p-2 border-2 border-[rgb(var(--color-text-3))] rounded-full text-[rgb(var(--color-text-3))] hover:bg-[rgb(var(--color-text-3))]/10 transition disabled:opacity-50"
+                className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center border-2 border-[rgb(var(--color-text-3))] rounded-full text-[rgb(var(--color-text-3))] hover:bg-[rgb(var(--color-text-3))]/10 transition disabled:opacity-50"
               >
                 <X className="w-5 h-5" />
               </button>
               <button 
+                type="button"
+                aria-label="Save new password"
                 onClick={handlePasswordSave}
                 disabled={isPasswordSaving}
-                className="p-2 border-2 border-[rgb(var(--color-primary))] bg-[rgb(var(--color-primary))] rounded-full text-white hover:bg-[rgb(var(--color-primary))]/90 transition disabled:opacity-50"
+                className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center border-2 border-[rgb(var(--color-primary))] bg-[rgb(var(--color-primary))] rounded-full text-white hover:bg-[rgb(var(--color-primary))]/90 transition disabled:opacity-50"
               >
                 {isPasswordSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
               </button>
@@ -293,8 +303,9 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
         {isChangingPassword && (
           <div className="flex flex-col gap-4 bg-[rgb(var(--color-void))] border border-[rgb(var(--color-border))] rounded-2xl p-5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-semibold text-[rgb(var(--color-text-2))]">New Password:</label>
+              <label htmlFor="profile-new-password" className="text-sm font-semibold text-[rgb(var(--color-text-2))]">New Password:</label>
               <input 
+                id="profile-new-password"
                 type="password" 
                 value={passwordForm.newPassword}
                 onChange={(e) => setPasswordForm({...passwordForm, newPassword: e.target.value})}
@@ -303,8 +314,9 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-semibold text-[rgb(var(--color-text-2))]">Confirm Password:</label>
+              <label htmlFor="profile-confirm-password" className="text-sm font-semibold text-[rgb(var(--color-text-2))]">Confirm Password:</label>
               <input 
+                id="profile-confirm-password"
                 type="password" 
                 value={passwordForm.confirmPassword}
                 onChange={(e) => setPasswordForm({...passwordForm, confirmPassword: e.target.value})}

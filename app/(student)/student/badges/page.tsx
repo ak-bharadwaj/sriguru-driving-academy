@@ -10,7 +10,7 @@ import { BadgeVisual } from '@/components/shared/BadgeVisual'
 
 const PAGE_DICT = {
   EN: {
-    dashboard: 'Gamification Dashboard',
+    dashboard: 'Progress & Rewards',
     title: 'Achievement Badges',
     desc: 'Collect prestigious digital credentials by mastering driving skills, passing theory exams, and maintaining perfect attendance.',
     progress: 'Student Progress',
@@ -60,7 +60,7 @@ export default function BadgesPage() {
   const [selectedBadge, setSelectedBadge] = useState<any>(null)
   const [earnedBadges, setEarnedBadges] = useState<any[]>([])
   const [lockedBadges, setLockedBadges] = useState<any[]>([])
-  const [studentName, setStudentName] = useState('Active Cadet')
+  const [studentName, setStudentName] = useState('Learner')
   const [progress, setProgress] = useState({ xp: 0, nextBadgeXp: 1000 })
   const [loading, setLoading] = useState(true)
   const [mounted, setMounted] = useState(false)
@@ -99,12 +99,8 @@ export default function BadgesPage() {
   const activeLogoUrl = mounted ? logoUrl : null
 
   return (
-    <div className="min-h-screen bg-void text-text-1 relative pb-20 overflow-x-hidden font-body selection:bg-primary/30">
-      {/* Background ambient glow */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-6xl mx-auto px-6 pt-16 md:pt-20">
+    <div className="min-h-screen bg-void text-text-1 relative pb-28 overflow-x-hidden font-body selection:bg-primary/30">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 md:pt-12">
         {/* Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border pb-8">
           <div>

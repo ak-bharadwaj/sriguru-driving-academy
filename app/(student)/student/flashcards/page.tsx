@@ -6,6 +6,7 @@ import { RotateCcw, Search, ChevronLeft, ChevronRight } from 'lucide-react'
 
 import * as RoadSigns from '@/lib/icons/road-signs'
 import { ROAD_SIGNS_DATA } from '@/lib/data/rto-data'
+import { getSignExplanation } from '@/lib/data/sign-explanations'
 import { useLanguageStore } from '@/store/languageStore'
 
 const PAGE_DICT = {
@@ -171,6 +172,8 @@ export default function VerifyFlashcardsPage() {
           {paginated.map((activeSign, idx) => {
             const cardKey = `${activeSign.name}-${safePage}-${idx}`
             const isFlipped = !!flippedCards[cardKey]
+            const exp = getSignExplanation(activeSign.name, activeSign.category, activeSign.meaning, activeSign.rule)
+            const stepsToShow = activeSign.steps && activeSign.steps.length > 0 ? activeSign.steps : exp.steps
 
             return (
               <div key={cardKey} className="relative h-[340px] w-full select-none" style={{ perspective: '1000px' }}>
@@ -234,21 +237,17 @@ export default function VerifyFlashcardsPage() {
                     <div className="flex-1 flex flex-col gap-3 justify-center mt-2 overflow-y-auto scrollbar-none pr-1">
                       <div>
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-text-3">{t.concept}</span>
-                        <p className="text-sm text-text-1 mt-1 leading-relaxed">{translateName(activeSign.meaning, language)}</p>
+                        <p className="text-sm text-text-1 mt-1 leading-relaxed">{exp.meaning}</p>
                       </div>
                       <div className="border-t border-border pt-3">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{t.safety}</span>
                         <div className="mt-1.5 flex flex-col gap-1.5">
-                          {activeSign.steps && activeSign.steps.length > 0 ? (
-                            activeSign.steps.slice(0, 2).map((step, sIdx) => (
-                              <div key={sIdx} className="flex gap-2 items-start text-xs text-text-2 leading-snug">
-                                <span className="shrink-0 text-accent font-bold">{sIdx + 1}.</span>
-                                <span>{step}</span>
-                              </div>
-                            ))
-                          ) : (
-                            <p className="text-xs text-text-2 leading-snug">{activeSign.rule}</p>
-                          )}
+                          {stepsToShow.slice(0, 2).map((step, sIdx) => (
+                            <div key={sIdx} className="flex gap-2 items-start text-xs text-text-2 leading-snug">
+                              <span className="shrink-0 text-accent font-bold">{sIdx + 1}.</span>
+                              <span>{step}</span>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </div>

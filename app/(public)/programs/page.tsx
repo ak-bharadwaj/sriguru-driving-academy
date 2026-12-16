@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { ChevronRight, ShieldCheck, Zap, ArrowRight, Tag, Clock, CheckCircle2, MapPin, Compass, Flag } from 'lucide-react'
+import { ChevronRight, ShieldCheck, Zap, ArrowRight, Tag, Clock, CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
 import { Course, Offer } from '@/lib/data/academyStore'
 import { useLanguageStore } from '@/store/languageStore'
@@ -106,7 +106,7 @@ export default function ProgramsPage() {
     return (
       <div className="min-h-screen bg-transparent flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 rounded-full border-4 border-slate-200 dark:border-white/10 border-t-primary animate-spin" />
+          <div className="w-16 h-16 rounded-full border-4 border-border border-t-primary animate-spin" />
           <span className="text-xs font-mono uppercase tracking-widest text-primary">Loading...</span>
         </div>
       </div>
@@ -165,9 +165,8 @@ export default function ProgramsPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.4 + (idx * 0.1) }}
-                  className="bg-void/60 backdrop-blur-2xl border border-accent/40 rounded-3xl p-8 relative overflow-hidden group hover:border-accent hover:shadow-[0_20px_50px_rgba(245,158,11,0.15)] transition-all duration-500"
+                  className="bg-surface border border-accent/40 rounded-3xl p-8 relative overflow-hidden group hover:border-accent shadow-flagship hover:shadow-flagship-hover transition-all duration-300"
                 >
-                  <div className="absolute -right-10 -top-10 w-32 h-32 bg-accent/10 rounded-full blur-2xl group-hover:bg-accent/20 transition-all duration-500" />
                   
                   <div className="flex justify-between items-start mb-6">
                     <div className="w-12 h-12 rounded-2xl bg-accent/20 flex items-center justify-center text-accent">
@@ -200,7 +199,7 @@ export default function ProgramsPage() {
         <section>
           <div className="flex items-center gap-3 mb-12 border-b border-white/5 pb-6">
             <h2 className="text-3xl font-bold font-display text-text-1">{t.coursesTitle}</h2>
-            <span className="px-3 py-1 bg-surface border border-white/10 text-text-2 text-xs font-mono rounded-full">{courses.length} {language === 'EN' ? 'Programs' : language === 'HI' ? 'प्रोग्राम' : 'ప్రోగ్రామ్‌లు'}</span>
+            <span className="px-3 py-1 bg-surface border border-border text-text-2 text-xs font-mono rounded-full">{courses.length} {language === 'EN' ? 'Programs' : language === 'HI' ? 'प्रोग्राम' : 'ప్రోగ్రామ్‌లు'}</span>
           </div>
 
           <div className={`grid grid-cols-1 gap-8 ${
@@ -223,18 +222,15 @@ export default function ProgramsPage() {
                   transition={{ delay: 0.2 + (idx * 0.1) }}
                   onMouseEnter={() => setHoveredCourseMap(course.id)}
                   onMouseLeave={() => setHoveredCourseMap(null)}
-                  className="bg-surface/20 backdrop-blur-2xl border border-white/10 hover:border-primary/50 rounded-3xl p-1 relative group transition-all duration-500 overflow-hidden"
+                  className="bg-surface border border-border hover:border-primary/50 rounded-3xl p-1 relative group transition-all duration-300 shadow-flagship hover:shadow-flagship-hover overflow-hidden"
                 >
-                  {/* Glowing border effect */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  
-                  <div className="bg-void/50 h-full rounded-[23px] p-8 relative z-10 flex flex-col justify-between">
+                  <div className="bg-surface h-full rounded-[22px] p-8 relative z-10 flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between items-start mb-6">
                         <span className="text-xs font-mono font-bold tracking-widest uppercase text-primary border-b border-primary/30 pb-1">
                           {course.category} Program
                         </span>
-                        <span className="flex items-center gap-1.5 text-xs font-mono font-bold text-text-2 bg-surface px-3 py-1.5 rounded-full border border-white/5">
+                        <span className="flex items-center gap-1.5 text-xs font-mono font-bold text-text-2 bg-surface-2 px-3 py-1.5 rounded-full border border-border">
                           <Clock className="w-3.5 h-3.5" /> {course.tag[lang] || course.tag.EN}
                         </span>
                       </div>
@@ -248,15 +244,15 @@ export default function ProgramsPage() {
                     </div>
 
                     {/* Integrated Map telemetric system visualization */}
-                    <div className="relative w-full h-[100px] bg-void border border-white/5 rounded-2xl p-4 flex flex-col gap-1 mb-8 overflow-hidden">
-                      <span className="text-[8px] font-mono text-text-3 uppercase tracking-widest">Syllabus Track Coordinates</span>
+                    <div className="relative w-full h-[100px] bg-surface-2 border border-border rounded-2xl p-4 flex flex-col gap-1 mb-8 overflow-hidden">
+                      <span className="text-[8px] font-mono text-text-3 uppercase tracking-widest">Training Route Preview</span>
                       
                       <div className="w-full h-[60px] relative flex items-center justify-center">
-                        <svg viewBox="0 0 300 80" className="w-full h-full text-white/5">
+                        <svg viewBox="0 0 300 80" className="w-full h-full text-border">
                           <path 
                             d={pathString} 
                             fill="none" 
-                            stroke="rgba(255, 255, 255, 0.05)" 
+                            stroke="currentColor" 
                             strokeWidth="2.5" 
                             strokeDasharray="4 4" 
                           />
@@ -308,14 +304,14 @@ export default function ProgramsPage() {
                         ))}
                       </ul>
 
-                      <div className="flex justify-between items-center border-t border-white/5 pt-6">
+                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-t border-border pt-6">
                         <div>
                           <span className="text-[10px] text-text-3 font-mono uppercase tracking-widest block mb-1">{t.price}</span>
                           <span className="text-3xl font-extrabold text-text-1 font-mono">₹{course.price.toLocaleString('en-IN')}</span>
                         </div>
                         <Link 
                           href="/booking"
-                          className="px-8 py-4 bg-primary text-void font-bold rounded-xl flex items-center gap-2 hover:bg-primary-hover hover:scale-105 active:scale-95 transition-all shadow-[0_4px_20px_rgba(6,182,212,0.3)] group-hover:shadow-[0_4px_30px_rgba(6,182,212,0.5)] text-sm uppercase tracking-wider font-display"
+                          className="w-full sm:w-auto justify-center px-6 py-3.5 bg-primary text-white font-bold rounded-xl flex items-center gap-2 hover:bg-primary/90 active:scale-95 transition-all shadow-flagship text-sm uppercase tracking-wider font-display min-h-[44px]"
                         >
                           {t.enroll} <ChevronRight className="w-5 h-5" />
                         </Link>

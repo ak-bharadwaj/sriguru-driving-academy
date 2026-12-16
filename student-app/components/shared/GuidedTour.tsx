@@ -35,17 +35,17 @@ export const GuidedTour = () => {
             {
               element: '#nav-learn',
               popover: {
-                title: 'Study Materials',
-                description: 'Tap here to access interactive flashcards and study modules to prepare for your LLR theory exams.',
+                title: 'Driving Practice & Simulators',
+                description: 'Tap here to open step-by-step driving lessons, interactive parking simulators, and road sign guides.',
                 side: 'top',
                 align: 'center'
               }
             },
             {
-              element: '#nav-practice',
+              element: '#nav-rto',
               popover: {
-                title: '3D Simulators',
-                description: 'Get behind the virtual wheel! Practice your spatial awareness and parking skills in our interactive simulations.',
+                title: 'RTO Mock Test',
+                description: 'Take realistic timed mock exams matching Indian RTO rules and spot topics you need to practice.',
                 side: 'top',
                 align: 'center'
               }
@@ -53,8 +53,8 @@ export const GuidedTour = () => {
             {
               element: '#nav-analysis',
               popover: {
-                title: 'Leaderboards',
-                description: 'See how you stack up against other students. Earn XP and badges to climb the ranks!',
+                title: 'Rankings & Progress',
+                description: 'See how your learning progress and practice XP compare with other learners.',
                 side: 'top',
                 align: 'center'
               }
@@ -63,22 +63,20 @@ export const GuidedTour = () => {
               element: '#nav-profile',
               popover: {
                 title: 'Your Profile',
-                description: 'Customize your settings, view your earned badges, and track your overall driving school journey.',
+                description: 'Manage your account settings, earned badges, and language or theme preferences.',
                 side: 'top',
                 align: 'center'
               }
             }
           ],
           onDestroyStarted: () => {
-            if (!driverObj.hasNextStep() || confirm("Are you sure you want to skip the tour?")) {
-              localStorage.setItem('sgda_has_seen_tour', 'true')
-              driverObj.destroy()
-            }
+            localStorage.setItem('sgda_has_seen_tour', 'true')
+            driverObj.destroy()
           },
         })
 
         driverObj.drive()
-      }, 1500)
+      }, 1000)
 
       return () => {
         clearTimeout(timer)
@@ -86,23 +84,22 @@ export const GuidedTour = () => {
     }
   }, [isDashboard])
 
-  // We inject custom CSS to override driver.js defaults so it matches our premium dark theme
   return (
     <style dangerouslySetInnerHTML={{ __html: `
       .driver-popover {
         background-color: rgb(var(--color-surface)) !important;
-        border: 1px solid rgba(var(--color-border), 0.5) !important;
+        border: 1px solid rgb(var(--color-border)) !important;
         color: rgb(var(--color-text-1)) !important;
-        border-radius: 24px !important;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
-        padding: 24px !important;
+        border-radius: 16px !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16) !important;
+        padding: 20px !important;
         font-family: var(--font-body) !important;
       }
       .driver-popover-title {
         font-family: var(--font-display) !important;
-        font-size: 20px !important;
+        font-size: 18px !important;
         font-weight: 700 !important;
-        margin-bottom: 8px !important;
+        margin-bottom: 6px !important;
         color: rgb(var(--color-text-1)) !important;
       }
       .driver-popover-description {
@@ -111,49 +108,32 @@ export const GuidedTour = () => {
         line-height: 1.5 !important;
       }
       .driver-popover-footer {
-        margin-top: 20px !important;
+        margin-top: 16px !important;
       }
       .driver-popover-progress-text {
         color: rgb(var(--color-primary)) !important;
         font-weight: 700 !important;
         font-size: 12px !important;
-        letter-spacing: 0.05em !important;
-        text-transform: uppercase !important;
       }
-      .driver-popover-next-btn, 
-      .driver-popover-prev-btn {
+      .driver-popover-next-btn, .driver-popover-done-btn {
         background-color: rgb(var(--color-primary)) !important;
-        color: white !important;
-        border-radius: 12px !important;
-        padding: 8px 16px !important;
-        font-weight: 600 !important;
-        text-shadow: none !important;
+        color: #ffffff !important;
         border: none !important;
-        transition: all 0.2s !important;
+        border-radius: 10px !important;
+        padding: 8px 14px !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        text-shadow: none !important;
       }
-      .driver-popover-next-btn:hover, 
-      .driver-popover-prev-btn:hover {
-        background-color: rgb(var(--color-primary-hover)) !important;
-        transform: scale(1.05) !important;
-      }
-      .driver-popover-close-btn {
-        color: rgb(var(--color-text-3)) !important;
-      }
-      .driver-popover-close-btn:hover {
+      .driver-popover-prev-btn {
+        background-color: rgb(var(--color-surface-2)) !important;
         color: rgb(var(--color-text-1)) !important;
-      }
-      /* Fix arrow colors */
-      .driver-popover-arrow-side-top {
-        border-top-color: rgb(var(--color-surface)) !important;
-      }
-      .driver-popover-arrow-side-bottom {
-        border-bottom-color: rgb(var(--color-surface)) !important;
-      }
-      .driver-popover-arrow-side-left {
-        border-left-color: rgb(var(--color-surface)) !important;
-      }
-      .driver-popover-arrow-side-right {
-        border-right-color: rgb(var(--color-surface)) !important;
+        border: 1px solid rgb(var(--color-border)) !important;
+        border-radius: 10px !important;
+        padding: 8px 14px !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        text-shadow: none !important;
       }
     `}} />
   )

@@ -3,13 +3,12 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
-import { 
-  ArrowRight, 
-  HelpCircle, 
-  CheckCircle2, 
-  XCircle, 
-  BookOpen, 
-  Award, 
+import {
+  ArrowRight,
+  CheckCircle2,
+  XCircle,
+  BookOpen,
+  Award,
   Sparkles,
   Flame,
   FileCheck,
@@ -19,10 +18,13 @@ import {
   ShieldCheck,
   ExternalLink,
   ChevronRight,
-  Info
+  Info,
+  Car
 } from 'lucide-react'
 import { signIn } from 'next-auth/react'
 import { Capacitor } from '@capacitor/core'
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
+import { LanguageToggle } from '@/components/shared/LanguageToggle'
 
 interface Question {
   q: string
@@ -108,36 +110,40 @@ export default function RTOExamLanding() {
   const activeQuestion = SAMPLE_QUESTIONS[qIndex]
 
   return (
-    <div className="min-h-screen bg-void text-text-1 relative overflow-x-hidden font-body pb-32">
-      {/* Ambient background glows */}
-      <div className="absolute top-[-10%] left-[-15%] w-[60vw] h-[60vw] rounded-full bg-primary/10 blur-[130px] pointer-events-none" />
-      <div className="absolute top-[40%] right-[-15%] w-[55vw] h-[55vw] rounded-full bg-blue-500/5 blur-[130px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] left-[20%] w-[50vw] h-[50vw] rounded-full bg-emerald-500/5 blur-[130px] pointer-events-none" />
-
-      {/* Premium RTO Header */}
-      <header className="w-full bg-slate-900/60 backdrop-blur-md border-b border-white/10 py-4.5 px-6 relative z-50">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-white font-black text-sm shadow-md shadow-orange-500/20">
-              R
+    <div className="min-h-screen bg-void text-text-1 relative overflow-x-hidden font-body pb-24 transition-colors duration-200">
+      {/* Clean Flagship Header */}
+      <header className="w-full bg-surface/90 backdrop-blur-xl border-b border-border py-3.5 px-4 sm:px-6 sticky top-0 z-50 shadow-flagship">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm shrink-0">
+              <Car className="w-5 h-5" />
             </div>
-            <span className="font-display font-extrabold text-sm sm:text-base tracking-wider uppercase text-white">
-              RTO Exam Prep
-            </span>
+            <div className="flex flex-col min-w-0">
+              <span className="font-display font-bold text-sm sm:text-base tracking-tight text-text-1 truncate">
+                Sri Guru RTO Prep
+              </span>
+              <span className="text-[11px] text-text-3 hidden sm:block leading-none">
+                Free Learner License Study Portal
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <a 
-              href="https://srigurudrivingschool.in" 
-              target="_blank" 
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <a
+              href="https://srigurudrivingschool.in"
+              target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-bold text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg border border-white/10"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-2 border border-border text-xs font-semibold text-text-2 hover:text-text-1 hover:border-primary/40 transition-colors"
             >
-              Practical Academy <ExternalLink className="w-3 h-3" />
+              <span>Driving School</span>
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
+            <LanguageToggle dropdownDirection="down" />
+            <ThemeToggle />
             <button
+              type="button"
               onClick={() => router.push('/login')}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/15 text-white rounded-xl font-bold text-xs transition-all duration-200"
+              className="px-3.5 sm:px-4 h-10 bg-primary hover:bg-primary/90 text-white rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm whitespace-nowrap"
             >
               Sign In
             </button>
@@ -145,90 +151,93 @@ export default function RTOExamLanding() {
         </div>
       </header>
 
-      {/* Practical Driving Notice Banner (Funnel traffic to Practical Driving website) */}
-      <div className="max-w-4xl mx-auto px-4 pt-8">
+      {/* Practical Driving Notice Banner */}
+      <div className="max-w-4xl mx-auto px-4 pt-6">
         <a
           href="https://srigurudrivingschool.in"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center justify-between gap-4 text-xs font-bold text-amber-300 hover:border-amber-500/40 transition-colors group"
+          className="w-full p-3.5 sm:p-4 bg-accent/10 border border-accent/30 rounded-2xl flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold text-accent hover:border-accent/60 transition-colors group"
         >
-          <span className="flex items-center gap-2">
-            🚗 Want to learn physical driving locally? Visit Sri Guru Driving School!
-          </span>
-          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+          <span>Want hands-on car driving classes in Nandyal? Visit Sri Guru Driving Academy</span>
+          <ChevronRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform" />
         </a>
       </div>
 
       {/* Hero Title Area */}
-      <div className="max-w-6xl mx-auto px-4 pt-12 sm:pt-20 text-center relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] sm:text-xs font-mono text-emerald-400 uppercase tracking-wider font-bold mb-6 shadow-sm shadow-emerald-500/5"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-          <span>100% Free RTO Learning License Preparation Portal</span>
-        </motion.div>
+      <div className="max-w-5xl mx-auto px-4 pt-8 sm:pt-12 text-center relative z-10">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-success/10 border border-success/30 text-xs font-mono text-success uppercase tracking-wider font-bold mb-5">
+          <Sparkles className="w-3.5 h-3.5 shrink-0" />
+          <span>100% Free RTO Learning License Practice</span>
+        </div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-4xl sm:text-6xl font-display font-black tracking-tight text-white max-w-4xl mx-auto leading-tight"
-        >
-          Pass Your RTO Learning License Test on the <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-300 bg-clip-text text-transparent font-extrabold">First Attempt</span>
-        </motion.h1>
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-extrabold tracking-tight text-text-1 max-w-4xl mx-auto leading-tight">
+          Pass Your RTO Learner Test on the{' '}
+          <span className="text-primary">First Attempt</span>
+        </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto mt-6 leading-relaxed"
-        >
-          Stop memorizing boring question PDFs. Boost your road confidence with real interactive mock exams, official road signs, and simulator-based practice.
-        </motion.p>
+        <p className="text-text-2 text-sm sm:text-lg max-w-2xl mx-auto mt-4 leading-relaxed">
+          Clear traffic sign lessons, interactive driving practice guides, and timed mock exams designed in simple language for every learner.
+        </p>
+
+        {/* Direct Quick Access Bar */}
+        <div className="flex flex-wrap justify-center gap-3 mt-6">
+          <button
+            type="button"
+            onClick={() => router.push('/rto')}
+            className="px-5 py-3 min-h-[44px] rounded-xl bg-surface border border-border hover:border-primary/50 text-text-1 text-sm font-semibold shadow-flagship transition-colors inline-flex items-center gap-2"
+          >
+            <Award className="w-4 h-4 text-primary" />
+            <span>Open Full RTO Mock Exam</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push('/learn')}
+            className="px-5 py-3 min-h-[44px] rounded-xl bg-surface border border-border hover:border-primary/50 text-text-1 text-sm font-semibold shadow-flagship transition-colors inline-flex items-center gap-2"
+          >
+            <BookOpen className="w-4 h-4 text-accent" />
+            <span>Driving Simulators &amp; Guides</span>
+          </button>
+        </div>
       </div>
 
-      {/* Interactive Main Area */}
-      <div className="max-w-3xl mx-auto px-4 mt-12 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="bg-slate-950/60 backdrop-blur-2xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.5)] rounded-[32px] overflow-hidden"
-        >
+      {/* Interactive Demo Exam Card */}
+      <div className="max-w-3xl mx-auto px-4 mt-10 relative z-10">
+        <div className="bg-surface border border-border shadow-flagship rounded-3xl overflow-hidden">
           <AnimatePresence mode="wait">
-            {/* Step 0: Intro to Mock Test */}
+            {/* Step 0: Intro */}
             {currentStep === 0 && (
               <motion.div
                 key="intro"
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                className="p-8 sm:p-12 text-center"
+                exit={{ opacity: 0, y: -12 }}
+                className="p-6 sm:p-10 text-center"
               >
-                <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto mb-6">
-                  <FileCheck className="w-8 h-8" />
+                <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto mb-5">
+                  <FileCheck className="w-7 h-7" />
                 </div>
-                <h3 className="text-xl sm:text-2xl font-display font-bold text-white mb-3">
-                  Take a Quick 3-Question Demo Exam
-                </h3>
-                <p className="text-text-3 text-xs sm:text-sm max-w-md mx-auto mb-8">
-                  Experience our premium interactive interface. No signup required to try the demo test!
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-text-1 mb-2.5">
+                  Try a Quick 3-Question Practice Check
+                </h2>
+                <p className="text-text-2 text-sm max-w-md mx-auto mb-7">
+                  See how real RTO questions work right now. No account or signup needed.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
                   <button
+                    type="button"
                     onClick={handleStartQuiz}
-                    className="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-primary-hover text-white rounded-2xl font-bold text-sm transition-all duration-300 shadow-lg shadow-primary/25 flex items-center justify-center gap-2 hover:-translate-y-0.5"
+                    className="w-full sm:w-auto px-7 py-3.5 min-h-[44px] bg-primary hover:bg-primary/90 text-white rounded-xl font-semibold text-sm transition-colors shadow-flagship flex items-center justify-center gap-2"
                   >
-                    Start Free Demo Test <ArrowRight className="w-4 h-4" />
+                    <span>Start 3-Question Demo</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => router.push('/login')}
-                    className="w-full sm:w-auto px-8 py-4 bg-white/5 hover:bg-white/10 text-white border border-border rounded-2xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-7 py-3.5 min-h-[44px] bg-surface-2 hover:bg-border/40 text-text-1 border border-border rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2"
                   >
-                    Skip & Log In / Sign Up
+                    <span>Student Sign In / Portal</span>
                   </button>
                 </div>
               </motion.div>
@@ -238,56 +247,54 @@ export default function RTOExamLanding() {
             {currentStep === 1 && (
               <motion.div
                 key="quiz"
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                className="p-6 sm:p-10"
+                exit={{ opacity: 0, y: -12 }}
+                className="p-6 sm:p-9"
               >
-                {/* Progress bar */}
-                <div className="flex justify-between items-center mb-6 text-[10px] font-mono text-slate-400">
-                  <span>SAMPLE TEST: QUESTION {qIndex + 1} OF {SAMPLE_QUESTIONS.length}</span>
+                <div className="flex justify-between items-center mb-4 text-xs font-mono text-text-3">
+                  <span>QUESTION {qIndex + 1} OF {SAMPLE_QUESTIONS.length}</span>
                   <span>{Math.round(((qIndex + 1) / SAMPLE_QUESTIONS.length) * 100)}% COMPLETE</span>
                 </div>
-                <div className="w-full h-1.5 bg-white/10 rounded-full mb-8 overflow-hidden">
-                  <div 
+                <div className="w-full h-2 bg-surface-2 rounded-full mb-7 overflow-hidden border border-border">
+                  <div
                     className="h-full bg-primary transition-all duration-300"
                     style={{ width: `${((qIndex + 1) / SAMPLE_QUESTIONS.length) * 100}%` }}
                   />
                 </div>
 
-                {/* Question */}
-                <h4 className="text-base sm:text-lg font-bold text-white mb-6 leading-snug">
+                <h3 className="text-base sm:text-lg font-bold text-text-1 mb-5 leading-snug">
                   {activeQuestion.q}
-                </h4>
+                </h3>
 
-                {/* Options */}
                 <div className="flex flex-col gap-3">
                   {activeQuestion.options.map((opt, idx) => {
-                    let btnStyle = "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/30 text-slate-200"
+                    let btnStyle = 'bg-surface-2 border-border hover:border-primary/50 text-text-1'
                     let badge = null
 
                     if (selectedOpt === idx) {
-                      btnStyle = "bg-primary/20 border-primary text-white font-semibold"
+                      btnStyle = 'bg-primary/10 border-primary text-primary font-semibold'
                     }
 
                     if (isAnswered) {
                       if (idx === activeQuestion.ans) {
-                        btnStyle = "bg-emerald-500/10 border-emerald-500 text-emerald-400 font-semibold"
-                        badge = <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
+                        btnStyle = 'bg-success/10 border-success text-success font-semibold'
+                        badge = <CheckCircle2 className="w-5 h-5 shrink-0 text-success" />
                       } else if (selectedOpt === idx) {
-                        btnStyle = "bg-red-500/10 border-red-500 text-red-400 font-semibold"
-                        badge = <XCircle className="w-5 h-5 shrink-0 text-red-400" />
+                        btnStyle = 'bg-danger/10 border-danger text-danger font-semibold'
+                        badge = <XCircle className="w-5 h-5 shrink-0 text-danger" />
                       } else {
-                        btnStyle = "bg-white/2 opacity-30 border-white/5 cursor-default text-slate-400"
+                        btnStyle = 'bg-surface-2/60 opacity-50 border-border cursor-default text-text-3'
                       }
                     }
 
                     return (
                       <button
+                        type="button"
                         key={idx}
                         onClick={() => handleOptionSelect(idx)}
                         disabled={isAnswered}
-                        className={`w-full p-4 rounded-2xl border text-left text-sm font-medium transition-all duration-200 flex items-center justify-between gap-4 ${btnStyle}`}
+                        className={`w-full p-4 min-h-[48px] rounded-2xl border text-left text-sm font-medium transition-all duration-200 flex items-center justify-between gap-4 ${btnStyle}`}
                       >
                         <span>{opt}</span>
                         {badge}
@@ -296,90 +303,86 @@ export default function RTOExamLanding() {
                   })}
                 </div>
 
-                {/* Action panel & Explanation */}
-                <div className="mt-8 pt-6 border-t border-white/10">
-                  <AnimatePresence mode="wait">
-                    {!isAnswered ? (
+                <div className="mt-7 pt-5 border-t border-border">
+                  {!isAnswered ? (
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={handleSubmitAnswer}
+                        disabled={selectedOpt === null}
+                        className="px-6 py-3 min-h-[44px] bg-primary hover:bg-primary/90 disabled:opacity-50 text-white rounded-xl font-semibold text-sm transition-colors shadow-sm"
+                      >
+                        Check Answer
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-4">
+                      <div className="p-4 bg-surface-2 rounded-2xl border border-border text-sm leading-relaxed">
+                        <p className="text-xs font-mono font-bold text-primary mb-1 uppercase tracking-wider">Explanation</p>
+                        <p className="text-text-1">{activeQuestion.exp}</p>
+                      </div>
                       <div className="flex justify-end">
                         <button
-                          onClick={handleSubmitAnswer}
-                          disabled={selectedOpt === null}
-                          className="px-6 py-3.5 bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:hover:translate-y-0 text-white rounded-2xl font-bold text-sm transition-all duration-300 shadow-md hover:-translate-y-0.5"
+                          type="button"
+                          onClick={handleNextQuestion}
+                          className="px-6 py-3 min-h-[44px] bg-primary hover:bg-primary/90 text-white rounded-xl font-semibold text-sm transition-colors shadow-sm flex items-center gap-2"
                         >
-                          Check Answer
+                          <span>{qIndex === SAMPLE_QUESTIONS.length - 1 ? 'Finish & See Results' : 'Next Question'}</span>
+                          <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
-                    ) : (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        className="flex flex-col gap-5"
-                      >
-                        <div className="p-4 bg-white/5 rounded-2xl border border-white/10 text-sm leading-relaxed">
-                          <p className="text-xs font-mono text-slate-400 mb-1 uppercase tracking-widest">EXPLANATION</p>
-                          <p className="text-slate-200">{activeQuestion.exp}</p>
-                        </div>
-                        <div className="flex justify-end">
-                          <button
-                            onClick={handleNextQuestion}
-                            className="px-6 py-3.5 bg-primary hover:bg-primary-hover text-white rounded-2xl font-bold text-sm transition-all duration-300 shadow-md flex items-center gap-2 hover:-translate-y-0.5"
-                          >
-                            {qIndex === SAMPLE_QUESTIONS.length - 1 ? 'Finish & See Results' : 'Next Question'}
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}
 
-            {/* Step 2: Final Results & CTA */}
+            {/* Step 2: Results & CTA */}
             {currentStep === 2 && (
               <motion.div
                 key="results"
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                className="p-8 sm:p-12 text-center"
+                exit={{ opacity: 0, y: -12 }}
+                className="p-7 sm:p-10 text-center"
               >
-                <div className="w-20 h-20 rounded-full bg-success/10 border border-success/20 text-success flex items-center justify-center mx-auto mb-6">
-                  <Award className="w-10 h-10" />
+                <div className="w-16 h-16 rounded-full bg-success/10 border border-success/20 text-success flex items-center justify-center mx-auto mb-5">
+                  <Award className="w-8 h-8" />
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-display font-extrabold text-white mb-2">
+                <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-text-1 mb-2">
                   Demo Score: {score} / {SAMPLE_QUESTIONS.length}
-                </h3>
-                <p className="text-text-3 text-xs sm:text-sm max-w-md mx-auto mb-8">
-                  {score === SAMPLE_QUESTIONS.length 
-                    ? "Perfect! You've got great instincts. Unlock the full question database to complete your training."
-                    : "Not bad! Practice makes perfect. Review all rules and questions in the full app to secure a 100% pass mark."}
+                </h2>
+                <p className="text-text-2 text-sm max-w-md mx-auto mb-7">
+                  {score === SAMPLE_QUESTIONS.length
+                    ? "Great score! Sign in or open the full RTO practice test to unlock all questions."
+                    : "Good effort! Review traffic signs and take unlimited mock exams to prepare for your test."}
                 </p>
 
-                <div className="p-6 bg-white/5 border border-border/40 rounded-3xl mb-8 text-left">
-                  <h5 className="font-bold text-white mb-4 text-xs font-mono uppercase tracking-widest">Unlock Premium Features Free:</h5>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-text-2">
+                <div className="p-5 bg-surface-2 border border-border rounded-2xl mb-7 text-left">
+                  <h3 className="font-bold text-text-1 mb-3 text-xs font-mono uppercase tracking-widest">Included Free Inside the Portal:</h3>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-text-2">
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-success" />
-                      <span>300+ Complete RTO Questions</span>
+                      <Check className="w-4 h-4 text-success shrink-0" />
+                      <span>Complete RTO Question Bank</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-success" />
-                      <span>15+ Complete Mock Exams</span>
+                      <Check className="w-4 h-4 text-success shrink-0" />
+                      <span>Timed Mock RTO Exams</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-success" />
-                      <span>3D Parking & Highway Simulators</span>
+                      <Check className="w-4 h-4 text-success shrink-0" />
+                      <span>Interactive Driving Practice</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-success" />
-                      <span>Personalized Weakness Analysis</span>
+                      <Check className="w-4 h-4 text-success shrink-0" />
+                      <span>English, Hindi &amp; Telugu Support</span>
                     </li>
                   </ul>
                 </div>
 
                 <div className="flex flex-col gap-3 max-w-md mx-auto">
                   <button
+                    type="button"
                     onClick={() => {
                       if (Capacitor.isNativePlatform()) {
                         router.push('/login')
@@ -387,65 +390,73 @@ export default function RTOExamLanding() {
                         signIn('google', { callbackUrl: '/dashboard' })
                       }
                     }}
-                    className="w-full py-4 bg-primary hover:bg-primary-hover text-white rounded-2xl font-bold text-sm transition-all duration-300 shadow-lg shadow-primary/25 flex items-center justify-center gap-2 hover:-translate-y-0.5"
+                    className="w-full py-3.5 min-h-[48px] bg-primary hover:bg-primary/90 text-white rounded-xl font-semibold text-sm transition-colors shadow-flagship flex items-center justify-center gap-2"
                   >
-                    Start Full Practice (Login with Google) <ArrowRight className="w-4 h-4" />
+                    <span>Continue with Google</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => router.push('/login')}
-                    className="w-full py-4 bg-white/5 hover:bg-white/10 text-white border border-border rounded-2xl font-bold text-sm transition-all duration-300"
+                    className="w-full py-3.5 min-h-[48px] bg-surface-2 hover:bg-border/40 text-text-1 border border-border rounded-xl font-semibold text-sm transition-colors"
                   >
-                    Login / Create Account with Email
+                    Sign In with Student Email
                   </button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Grid Features section */}
-      <div className="max-w-5xl mx-auto px-4 mt-24">
-        <h4 className="text-center text-xs font-mono uppercase tracking-widest text-primary mb-12">FEATURES BUILT FOR SUCCESS</h4>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 bg-slate-900/40 border border-white/10 rounded-3xl hover:border-white/20 transition-all duration-300">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mb-4">
+      {/* Key App Capabilities */}
+      <div className="max-w-5xl mx-auto px-4 mt-16">
+        <p className="text-center text-xs font-mono uppercase tracking-widest text-primary font-bold mb-6">
+          Built For Easy Exam Preparation
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="p-6 bg-surface border border-border rounded-2xl shadow-flagship">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mb-4">
               <BookOpen className="w-5 h-5" />
             </div>
-            <h5 className="text-base font-bold text-white mb-2">Interactive Syllabus</h5>
-            <p className="text-slate-300 text-xs leading-relaxed">Step-by-step modular cards detailing clutch control, gear changes, intersection rules, and hazard identification.</p>
+            <h3 className="text-base font-bold font-display text-text-1 mb-1.5">Step-by-Step Driving Lessons</h3>
+            <p className="text-text-2 text-sm leading-relaxed">
+              Clear illustrated cards covering clutch control, gear shifting, traffic rules, and road safety checks.
+            </p>
           </div>
-          <div className="p-6 bg-slate-900/40 border border-white/10 rounded-3xl hover:border-white/20 transition-all duration-300">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mb-4">
+          <div className="p-6 bg-surface border border-border rounded-2xl shadow-flagship">
+            <div className="w-10 h-10 rounded-xl bg-success/10 border border-success/20 text-success flex items-center justify-center mb-4">
               <FileCheck className="w-5 h-5" />
             </div>
-            <h5 className="text-base font-bold text-white mb-2">Official RTO Mock Exam</h5>
-            <p className="text-slate-300 text-xs leading-relaxed">Timed mock tests mimicking real state RTO criteria. Instantly tracks weak categories for targeted review.</p>
+            <h3 className="text-base font-bold font-display text-text-1 mb-1.5">Timed RTO Mock Exams</h3>
+            <p className="text-text-2 text-sm leading-relaxed">
+              Practice tests patterned after real Indian RTO exam rules so you walk in confident and prepared.
+            </p>
           </div>
-          <div className="p-6 bg-slate-900/40 border border-white/10 rounded-3xl hover:border-white/20 transition-all duration-300">
-            <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center justify-center mb-4">
+          <div className="p-6 bg-surface border border-border rounded-2xl shadow-flagship">
+            <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 text-accent flex items-center justify-center mb-4">
               <Flame className="w-5 h-5" />
             </div>
-            <h5 className="text-base font-bold text-white mb-2">3D & HTML Simulations</h5>
-            <p className="text-slate-300 text-xs leading-relaxed">Interactive parking, rain driving, and blind-spot visualizers designed to build muscle memory and instincts.</p>
+            <h3 className="text-base font-bold font-display text-text-1 mb-1.5">Interactive Parking Practice</h3>
+            <p className="text-text-2 text-sm leading-relaxed">
+              Visual parking, hill hold, mirror checking, and rain braking guides you can try right on your screen.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* APK Android App Trust Banner & Direct Download Section */}
-      <div className="max-w-4xl mx-auto px-4 mt-28">
-        <div className="bg-slate-900/40 border border-white/10 rounded-[32px] p-8 sm:p-10 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
-            <div className="flex-1 flex flex-col gap-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-400 uppercase tracking-widest rounded-full self-start">
+      {/* Android App Download Section */}
+      <div className="max-w-4xl mx-auto px-4 mt-16">
+        <div className="bg-surface border border-border rounded-3xl p-6 sm:p-9 shadow-flagship">
+          <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+            <div className="flex-1 flex flex-col gap-2.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-success/10 border border-success/30 text-xs font-mono text-success uppercase tracking-wider font-bold rounded-full self-start">
                 <Smartphone className="w-3.5 h-3.5" />
-                <span>OFFICIAL ANDROID APP</span>
+                <span>Official Android App</span>
               </div>
-              <h4 className="text-2xl font-display font-bold text-white">Practice Offline Anywhere</h4>
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xl">
-                Get our official Android app for instant offline mock tests and quick revisions. Works directly without an internet connection.
+              <h2 className="text-2xl font-display font-bold text-text-1">Practice Anywhere on Android</h2>
+              <p className="text-text-2 text-sm leading-relaxed max-w-xl">
+                Download the official Sri Guru RTO Study Android app for quick mock tests and traffic sign revision from your phone.
               </p>
             </div>
 
@@ -453,37 +464,34 @@ export default function RTOExamLanding() {
               <a
                 href="/downloads/app-release.apk"
                 download
-                className="w-full md:w-auto px-8 py-4 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white rounded-2xl text-center font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 cursor-pointer"
+                className="w-full md:w-auto px-7 py-4 min-h-[48px] bg-success hover:bg-success/90 text-white rounded-xl text-center font-semibold text-sm shadow-flagship transition-colors flex items-center justify-center gap-2"
               >
-                <Download className="w-4.5 h-4.5" /> Download App APK (7.7 MB)
+                <Download className="w-4 h-4" />
+                <span>Download Android APK</span>
               </a>
-              <span className="text-[10px] text-center font-mono text-slate-400">v1.0.0 Stable Build | Signed Release</span>
+              <span className="text-xs text-center font-mono text-text-3">v1.0.0 Signed Release</span>
             </div>
           </div>
 
-          {/* Sideload APK Security Guidance block to prevent virus concerns */}
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col gap-4">
-            <div className="flex gap-3 items-start p-4 bg-emerald-500/5 border border-emerald-500/15 rounded-2xl">
-              <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="mt-7 pt-6 border-t border-border flex flex-col gap-3">
+            <div className="flex gap-3 items-start p-4 bg-success/5 border border-success/20 rounded-2xl">
+              <ShieldCheck className="w-5 h-5 text-success shrink-0 mt-0.5" />
               <div className="flex flex-col gap-1">
-                <h5 className="text-xs font-bold text-emerald-300 uppercase tracking-wider font-mono">100% Safe & Ad-Free Certification</h5>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Our application is certified clean. It requires zero dangerous permissions (no contact reading, no camera access, no location tracking) and is completely free of tracking scripts or third-party ads.
+                <h3 className="text-xs font-bold text-success uppercase tracking-wider font-mono">Safe &amp; Ad-Free</h3>
+                <p className="text-xs text-text-2 leading-relaxed">
+                  Zero third-party ads and no unnecessary phone permissions (no contacts, camera, or location access required).
                 </p>
               </div>
             </div>
 
-            <div className="flex gap-3 items-start p-4 bg-amber-500/5 border border-amber-500/15 rounded-2xl">
-              <Info className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="flex gap-3 items-start p-4 bg-surface-2 border border-border rounded-2xl">
+              <Info className="w-5 h-5 text-accent shrink-0 mt-0.5" />
               <div className="flex flex-col gap-1">
-                <h5 className="text-xs font-bold text-amber-300 uppercase tracking-wider font-mono">Why does my phone say "Play Protect / Unknown Source Warning"?</h5>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Because this app is installed directly from our website (sideloaded) rather than the Google Play Store, Android shows a generic caution warning. This is standard security for all developer apps. To install:
-                </p>
-                <ol className="text-[11px] text-slate-300 list-decimal list-inside pl-1 mt-1.5 flex flex-col gap-1 font-medium">
-                  <li>Tap the downloaded file to start installation.</li>
-                  <li>When the warning popup appears, tap <span className="text-white font-bold">"More details"</span> (or the small arrow).</li>
-                  <li>Tap <span className="text-emerald-400 font-bold">"Install anyway"</span> to complete setup securely.</li>
+                <h3 className="text-xs font-bold text-text-1 uppercase tracking-wider font-mono">How to Install the APK on Android</h3>
+                <ol className="text-xs text-text-2 list-decimal list-inside pl-1 mt-1 flex flex-col gap-1">
+                  <li>Tap the downloaded APK file in your notifications or Downloads folder.</li>
+                  <li>If prompted by Android Play Protect, tap <strong className="text-text-1">&ldquo;More details&rdquo;</strong>.</li>
+                  <li>Tap <strong className="text-success">&ldquo;Install anyway&rdquo;</strong> to finish setup.</li>
                 </ol>
               </div>
             </div>

@@ -66,11 +66,11 @@ export default function StudentTimelinePage() {
   }
 
   return (
-    <div className="min-h-screen bg-void text-text-1 font-body p-4 sm:p-6 md:p-12">
+    <div className="min-h-screen bg-void text-text-1 font-body px-4 sm:px-6 pt-8 pb-28 md:pt-12">
       <div className="max-w-4xl mx-auto">
-        <header className="mb-12">
+        <header className="mb-10">
           <span className="text-xs font-mono tracking-widest uppercase text-accent">Exam Tracking</span>
-          <h1 className="text-4xl font-display font-bold mt-2 mb-4 text-white">Your Test Timeline</h1>
+          <h1 className="text-3xl md:text-4xl font-display font-bold mt-2 mb-3 text-text-1">Your Test Timeline</h1>
           <p className="text-text-2 text-sm max-w-lg">Track your upcoming driving tests, theoretical exams, and previous attempts. You can reschedule upcoming tests if needed.</p>
         </header>
 
@@ -122,7 +122,7 @@ export default function StudentTimelinePage() {
                           </span>
                           <span className="text-xs text-text-3 font-mono">Attempt #{test.attemptNo}</span>
                         </div>
-                        <h3 className="text-xl font-bold font-display text-white">Driving Test Exam</h3>
+                        <h3 className="text-xl font-bold font-display text-text-1">Driving Test Exam</h3>
                       </div>
                       <div className="text-right flex-shrink-0">
                         <div className="text-xl font-bold text-accent">{dateObj.toLocaleDateString()}</div>
@@ -186,8 +186,7 @@ export default function StudentTimelinePage() {
                     type="datetime-local" 
                     value={newDate}
                     onChange={(e) => setNewDate(e.target.value)}
-                    className="bg-void border border-border rounded-xl p-3 text-white focus:outline-none focus:border-primary"
-                    style={{ colorScheme: 'dark' }}
+                    className="bg-surface-2 border border-border rounded-xl p-3 text-text-1 focus:outline-none focus:border-primary"
                     required
                   />
                 </div>

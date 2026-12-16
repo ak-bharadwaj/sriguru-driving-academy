@@ -188,15 +188,15 @@ export default function FleetPage() {
               
               {/* Studio Diagnostics HUD Screen */}
               <div className="w-full lg:w-1/2 relative">
-                <div className={`aspect-[4/3] w-full rounded-[2.5rem] border ${vehicle.borderColor} bg-white/80 dark:bg-void/50 backdrop-blur-3xl relative overflow-hidden group p-6 flex flex-col justify-between select-none`}>
+                <div className={`aspect-[4/3] w-full rounded-3xl border ${vehicle.borderColor} bg-surface shadow-flagship relative overflow-hidden group p-6 flex flex-col justify-between select-none`}>
                   <div className={`absolute inset-0 bg-gradient-to-br ${vehicle.color} opacity-40 mix-blend-overlay`} />
                   
 
 
                   {/* Header Metrics */}
                   <div className="flex justify-between items-center relative z-10">
-                    <div className="flex items-center gap-2 text-[10px] font-mono text-[rgb(var(--color-text-3))] dark:text-text-3">
-                      <Activity className="w-3.5 h-3.5 text-primary animate-pulse" /> DIAGNOSTICS: SECURE
+                    <div className="flex items-center gap-2 text-[10px] font-mono text-text-3">
+                      <Activity className="w-3.5 h-3.5 text-primary" /> VEHICLE STATUS: READY
                     </div>
                     <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-slate-200 dark:border-white/5 bg-[rgb(var(--color-border))] text-slate-700 dark:text-text-2 uppercase">
                       Chassis: Sport Alpha

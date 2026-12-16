@@ -4,13 +4,14 @@ import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  X, Award, Ban, Info, Phone, Plus, SquareParking as ParkingSquare,
+  X, Ban, Info, Phone, Plus, SquareParking as ParkingSquare,
   ArrowRight, ArrowLeft, ArrowUp, HelpCircle as Question, TriangleAlert,
   CircleSlash, Hand, AlertCircle, Check
 } from 'lucide-react'
 
 import * as RoadSigns from '@/lib/icons/road-signs'
 import { useXPStore } from '@/lib/stores/xp-store'
+import { getSignExplanation } from '@/lib/data/sign-explanations'
 
 interface SignCardProps {
   signKey?: string
@@ -206,32 +207,48 @@ export const SignCard: React.FC<SignCardProps> = ({
     )
   }
 
+  const resolvedExp = getSignExplanation(name, category, meaning, rule)
+  const displayMeaning = resolvedExp.meaning
+  const displaySteps = steps && steps.length > 0 ? steps : resolvedExp.steps
+
   return (
     <>
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="w-full max-w-[176px] h-[176px] bg-surface border border-border hover:border-primary/50 rounded-2xl p-3.5 flex flex-col items-center justify-between relative cursor-pointer select-none group shadow-flagship hover:shadow-flagship-hover transition-all duration-200 ease-spring hover:-translate-y-0.5 active:scale-[0.98]"
+        className="w-full max-w-[188px] min-h-[204px] bg-surface border border-border hover:border-primary/50 rounded-2xl p-3 flex flex-col items-center justify-between gap-2 relative cursor-pointer select-none group shadow-flagship hover:shadow-flagship-hover transition-all duration-200 ease-spring hover:-translate-y-0.5 active:scale-[0.98]"
       >
-        {isCompleted ? (
-          <div className="absolute top-2.5 right-2.5 bg-success/15 border border-success/30 px-2 py-0.5 rounded-full flex items-center gap-1 text-success">
-            <Check className="w-2.5 h-2.5 stroke-[3]" />
-            <span className="text-[10px] font-bold font-mono">Done</span>
-          </div>
-        ) : (
-          <div className="absolute top-2.5 right-2.5 bg-accent/15 border border-accent/25 px-2 py-0.5 rounded-full flex items-center gap-1">
-            <Award className="w-2.5 h-2.5 text-accent" />
-            <span className="text-[10px] font-bold text-accent font-mono">+5 XP</span>
-          </div>
-        )}
-
-        <div className="w-[82px] h-[82px] rounded-2xl bg-white border border-slate-200 flex items-center justify-center mt-4 p-1.5 relative">
-          {renderShape(68)}
+        {/* Clean non-overlapping header row above sign image */}
+        <div className="w-full flex items-center justify-between gap-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-text-3 truncate">
+            {category}
+          </span>
+          {isCompleted ? (
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold font-mono text-success bg-success/10 border border-success/25 px-1.5 py-0.5 rounded-md shrink-0">
+              <Check className="w-2.5 h-2.5 stroke-[3]" />
+              Done
+            </span>
+          ) : (
+            <span className="inline-flex items-center text-[10px] font-semibold font-mono text-text-3 bg-surface-2 border border-border px-1.5 py-0.5 rounded-md shrink-0">
+              +5 XP
+            </span>
+          )}
         </div>
 
-        <span className="text-xs font-semibold text-text-2 group-hover:text-text-1 text-center w-full truncate transition-colors mt-1.5">
-          {name}
-        </span>
+        {/* Unobstructed crisp road sign artwork */}
+        <div className="w-[82px] h-[82px] rounded-2xl bg-white border border-slate-200 flex items-center justify-center p-1.5 relative shrink-0 group-hover:scale-105 transition-transform duration-200">
+          {renderShape(66)}
+        </div>
+
+        {/* Sign name + clear 1-line meaning preview */}
+        <div className="w-full text-center flex flex-col gap-0.5">
+          <span className="text-xs font-bold text-text-1 group-hover:text-primary text-center w-full line-clamp-1 transition-colors">
+            {name}
+          </span>
+          <span className="text-[11px] text-text-2 leading-snug line-clamp-2">
+            {displayMeaning}
+          </span>
+        </div>
       </button>
 
       <AnimatePresence>
@@ -280,26 +297,20 @@ export const SignCard: React.FC<SignCardProps> = ({
 
                 <div className="w-full flex flex-col gap-4 text-left border-t border-border pt-5">
                   <div>
-                    <h5 className="text-xs font-semibold uppercase tracking-wider text-text-3">Official Meaning</h5>
-                    <p className="text-sm text-text-1 mt-1 font-body leading-relaxed">{meaning}</p>
+                    <h5 className="text-xs font-semibold uppercase tracking-wider text-primary">What This Sign Means</h5>
+                    <p className="text-sm text-text-1 mt-1 font-body leading-relaxed">{displayMeaning}</p>
                   </div>
                   <div>
-                    <h5 className="text-xs font-semibold uppercase tracking-wider text-text-3">Safety Steps</h5>
+                    <h5 className="text-xs font-semibold uppercase tracking-wider text-accent">What You Must Do</h5>
                     <div className="mt-2 flex flex-col gap-2">
-                      {steps && steps.length > 0 ? (
-                        steps.map((step, idx) => (
-                          <div key={idx} className="flex gap-2.5 items-start bg-void border border-border py-2.5 px-3.5 rounded-xl">
-                            <span className="shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
-                              {idx + 1}
-                            </span>
-                            <span className="text-sm text-text-2 leading-snug">{step}</span>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-sm text-text-2 leading-relaxed border-l-2 border-l-accent pl-3 bg-accent/5 py-2 rounded-r-xl">
-                          {rule}
-                        </p>
-                      )}
+                      {displaySteps.map((step, idx) => (
+                        <div key={idx} className="flex gap-2.5 items-start bg-void border border-border py-2.5 px-3.5 rounded-xl">
+                          <span className="shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
+                            {idx + 1}
+                          </span>
+                          <span className="text-sm text-text-2 leading-snug">{step}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>

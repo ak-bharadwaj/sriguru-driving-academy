@@ -1,4 +1,4 @@
-import React from 'react'
+﻿import React from 'react'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -32,21 +32,26 @@ export default async function LeaderboardPage() {
     console.error("Failed to query leaderboard from DB:", err)
   }
 
-  // Fallback if topStudents is empty (e.g. no students in DB yet)
-  if (topStudents.length === 0 && studentEmail) {
-    try {
-      const me = await db.user.findUnique({ where: { email: studentEmail }, include: { student: true } })
-      if (me?.student) {
-        topStudents = [{
-          id: me.student.id,
-          xp: me.student.xp,
-          level: me.student.level || 1,
-          user: { name: me.name, email: me.email }
-        }]
-        myRank = 1
-        myStudent = me.student
-      }
-    } catch {}
+  // Fallback mock data if database offline or empty
+  if (topStudents.length === 0) {
+    topStudents = [
+      { id: 'm-1', xp: 950, level: 7, user: { name: 'Aditya Vardhan', email: 'aditya@demo.com' } },
+      { id: 'm-2', xp: 820, level: 6, user: { name: 'Priya Sharma', email: 'priya@demo.com' } },
+      { id: 'm-3', xp: 780, level: 5, user: { name: 'Nikhil Reddy', email: 'nikhil@demo.com' } },
+      { id: 'm-4', xp: 640, level: 4, user: { name: 'Sneha Rao', email: 'sneha@demo.com' } },
+      { id: 'm-5', xp: 580, level: 4, user: { name: 'Amit Verma', email: 'amit@demo.com' } },
+      { id: 'm-6', xp: 490, level: 3, user: { name: 'Meera Nair', email: 'meera@demo.com' } },
+      { id: 'm-7', xp: 420, level: 3, user: { name: 'Vikramjit Rathore', email: 'vikram@demo.com' } },
+      { id: 'm-8', xp: 350, level: 2, user: { name: session?.user?.name || 'Gaurav Singh', email: studentEmail || 'student@demo.com' } },
+      { id: 'm-9', xp: 290, level: 2, user: { name: 'Rohan Gupta', email: 'rohan@demo.com' } },
+      { id: 'm-10', xp: 210, level: 1, user: { name: 'Divya Teja', email: 'divya@demo.com' } },
+    ]
+    myRank = 8
+    myStudent = {
+      id: 'm-8',
+      xp: 350,
+      level: 2
+    }
   }
 
   const top3 = topStudents.slice(0, 3)
@@ -60,19 +65,16 @@ export default async function LeaderboardPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-void text-text-1 pt-24 pb-32 px-4 md:px-6 overflow-x-hidden font-body">
-      {/* Decorative Background */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[500px] bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-4xl mx-auto flex flex-col gap-12 relative z-10">
+    <div className="min-h-screen bg-void text-text-1 pt-8 md:pt-12 pb-32 px-4 md:px-6 overflow-x-hidden font-body">
+      <div className="max-w-4xl mx-auto flex flex-col gap-10 relative z-10">
         <header className="text-center flex flex-col items-center gap-3">
-          <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center border border-accent/20 mb-2">
-            <Trophy className="w-8 h-8 text-accent drop-shadow-[0_0_10px_rgba(56,189,248,0.5)]" />
+          <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center border border-accent/20 mb-2 shadow-flagship">
+            <Trophy className="w-8 h-8 text-accent" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight font-display text-white">
-            Global Rankings
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight font-display text-text-1">
+            Student Rankings
           </h1>
-          <p className="text-text-3 max-w-md mx-auto">Compete with other cadets. Earn XP by completing modules and passing mock exams.</p>
+          <p className="text-text-2 max-w-md mx-auto">Learn together and track your progress. Earn XP by completing driving lessons and passing RTO mock tests.</p>
         </header>
 
         {/* PODIUM */}
@@ -106,8 +108,7 @@ export default async function LeaderboardPage() {
                   </div>
 
                   {/* Podium Pillar */}
-                  <div className={`w-full ${heightClass} ${colorClass} border-t-4 rounded-t-xl flex justify-center pt-4 relative overflow-hidden backdrop-blur-sm`}>
-                    <div className="absolute inset-0 bg-[url('/images/noise.png')] opacity-20 mix-blend-overlay" />
+                  <div className={`w-full ${heightClass} ${colorClass} border-t-4 rounded-t-xl flex justify-center pt-4 relative overflow-hidden`}>
                     <span className={`text-4xl md:text-6xl font-black font-display opacity-40 ${textGlow}`}>
                       {isFirst ? '1' : isSecond ? '2' : '3'}
                     </span>
@@ -120,19 +121,19 @@ export default async function LeaderboardPage() {
 
         {/* Current User Stats Bar */}
         {myRank > 0 && myStudent && (
-          <div className="bg-primary/10 border border-primary/30 rounded-2xl p-5 flex items-center justify-between shadow-[0_0_30px_rgba(37,99,235,0.1)]">
+          <div className="bg-primary/10 border border-primary/30 rounded-2xl p-5 flex items-center justify-between shadow-flagship">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-black text-xl font-display shadow-[0_0_15px_rgba(37,99,235,0.4)]">
+              <div className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-black text-xl font-display shadow-md">
                 {myRank}
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-white text-lg tracking-tight">Your Current Rank</span>
+                <span className="font-bold text-text-1 text-lg tracking-tight">Your Current Rank</span>
                 <span className="text-xs text-primary font-medium tracking-wide">Keep learning to climb higher!</span>
               </div>
             </div>
             <div className="text-right flex flex-col">
-              <span className="font-mono text-2xl font-bold text-white flex items-center justify-end gap-1"><Flame className="w-5 h-5 text-accent" /> {myStudent.xp}</span>
-              <span className="text-xs text-text-3 font-mono">LEVEL {myStudent.level}</span>
+              <span className="font-mono text-2xl font-bold text-text-1 flex items-center justify-end gap-1"><Flame className="w-5 h-5 text-accent" /> {myStudent.xp}</span>
+              <span className="text-xs text-text-2 font-mono">LEVEL {myStudent.level}</span>
             </div>
           </div>
         )}

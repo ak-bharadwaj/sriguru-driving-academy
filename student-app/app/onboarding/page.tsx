@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -106,11 +106,6 @@ export default function OnboardingFlow() {
 
   return (
     <div className="min-h-screen bg-void text-text-1 flex flex-col items-center justify-center p-6 relative overflow-hidden font-body">
-      
-      {/* Cinematic Background Elements */}
-      <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-accent/5 rounded-full blur-3xl pointer-events-none" />
-
       {/* Progress HUD */}
       <div className="absolute top-12 w-full max-w-2xl px-6 flex items-center justify-between z-10">
         <div className="flex gap-2">
@@ -171,10 +166,10 @@ export default function OnboardingFlow() {
                     </div>
                     
                     <div>
-                      <h3 className={`text-xl font-display font-semibold mb-1 ${isSelected ? 'text-white' : 'text-text-1'}`}>
+                      <h3 className={`text-xl font-display font-semibold mb-1 ${isSelected ? 'text-primary' : 'text-text-1'}`}>
                         {opt.label}
                       </h3>
-                      <p className={`text-sm ${isSelected ? 'text-primary/80' : 'text-text-3'}`}>
+                      <p className="text-sm text-text-2">
                         {opt.desc}
                       </p>
                     </div>
@@ -197,7 +192,7 @@ export default function OnboardingFlow() {
               <button
                 onClick={handleBack}
                 disabled={currentStep === 0}
-                className="px-6 py-3 rounded-full text-text-2 hover:text-white transition-colors disabled:opacity-0 flex items-center gap-2"
+                className="px-6 py-3 min-h-[44px] rounded-full text-text-2 hover:text-text-1 transition-colors disabled:opacity-0 flex items-center gap-2"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back
@@ -206,13 +201,13 @@ export default function OnboardingFlow() {
               <button
                 onClick={handleNext}
                 disabled={!canProceed}
-                className={`px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all ${
+                className={`px-8 py-3 min-h-[44px] rounded-full font-semibold flex items-center gap-2 transition-all ${
                   canProceed 
-                    ? 'bg-primary text-white shadow-[0_4px_20px_rgba(37,99,235,0.4)] hover:bg-primary-hover hover:scale-105 active:scale-95' 
+                    ? 'bg-primary text-white shadow-flagship hover:bg-primary/90 active:scale-95' 
                     : 'bg-surface border border-border text-text-3 cursor-not-allowed'
                 }`}
               >
-                {currentStep === ONBOARDING_STEPS.length - 1 ? 'Initialize Profile' : 'Continue'}
+                {currentStep === ONBOARDING_STEPS.length - 1 ? 'Save & Start Learning' : 'Continue'}
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -229,8 +224,8 @@ export default function OnboardingFlow() {
               transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
               className="w-16 h-16 border-4 border-surface border-t-primary rounded-full mb-8"
             />
-            <h2 className="text-3xl font-display font-bold text-white mb-2">Generating Neural Roadmap</h2>
-            <p className="text-text-2 font-data-mono">Syncing Analytics data...</p>
+            <h2 className="text-3xl font-display font-bold text-text-1 mb-2">Creating Your Study Plan</h2>
+            <p className="text-text-2 font-mono text-sm">Saving your learning preferences...</p>
           </motion.div>
         )}
       </AnimatePresence>

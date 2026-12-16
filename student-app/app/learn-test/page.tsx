@@ -305,7 +305,7 @@ function StagingLearnTestContent() {
   return (
     <div className="min-h-screen bg-void text-text-1 relative pb-24 overflow-x-hidden font-body">
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-2 text-white">{t.academyTitle}</h1>
+        <h1 className="text-2xl font-bold mb-2 text-text-1">{t.academyTitle}</h1>
         <p className="text-sm text-text-3 mb-6">{t.academyDesc}</p>
 
         {loading ? (
@@ -336,7 +336,7 @@ function StagingLearnTestContent() {
                   }`}
                 >
                   <span className="text-[10px] font-mono text-primary uppercase font-bold">{card.phase}</span>
-                  <h3 className="text-base font-bold mt-1 text-white">{card.title}</h3>
+                  <h3 className="text-base font-bold mt-1 text-text-1">{card.title}</h3>
                   <p className="text-xs text-text-3 mt-1 uppercase tracking-wider">{card.category}</p>
                 </button>
               )
@@ -400,7 +400,7 @@ function StagingLearnTestContent() {
                 {/* Instructions scroll view */}
                 <div className="w-full flex-1 overflow-y-auto p-6">
                   <span className="text-[10px] font-mono text-primary font-bold uppercase">{selectedCard.phase}</span>
-                  <h2 className="text-xl font-bold mt-1 text-white">{selectedCard.title}</h2>
+                  <h2 className="text-xl font-bold mt-1 text-text-1">{selectedCard.title}</h2>
                   
                   <div className="mt-4 flex flex-col gap-4">
                     <div>

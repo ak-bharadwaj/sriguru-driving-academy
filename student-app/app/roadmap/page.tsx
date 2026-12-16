@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -248,10 +248,8 @@ export default function StudentLearningRoadmap() {
   const showWeakAreas = practiceProgress < 70 || Object.keys(weakTopics).length > 0
 
   return (
-    <div className="min-h-screen bg-void text-text-1 font-body relative pb-24 pt-24">
-      <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
-
-      <div className="max-w-3xl mx-auto px-6 flex flex-col gap-6 relative">
+    <div className="min-h-screen bg-void text-text-1 font-body relative pb-28 pt-8 md:pt-12">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 flex flex-col gap-6 relative">
 
         {/* Header */}
         <header className="border-b border-border pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -263,7 +261,7 @@ export default function StudentLearningRoadmap() {
             <p className="text-xs text-text-2 mt-1">{t.visualCoordinates}</p>
           </div>
           <div className="flex gap-2">
-            <span className="text-[10px] font-mono bg-white/[0.03] border border-border px-3.5 py-1.5 rounded-full text-accent font-bold uppercase">
+            <span className="text-[10px] font-mono bg-surface-2 border border-border px-3.5 py-1.5 rounded-full text-accent font-bold uppercase">
               {t.currentZone} {currentPhaseZone}
             </span>
           </div>
@@ -304,7 +302,7 @@ export default function StudentLearningRoadmap() {
             {t.noNodesYet}
           </div>
         ) : (
-          <div className="bg-surface/50 border border-border rounded-3xl py-12 px-6 flex justify-center relative shadow-xl overflow-hidden">
+          <div className="bg-surface border border-border rounded-3xl py-12 px-6 flex justify-center relative shadow-flagship overflow-hidden">
             <div className="relative w-full max-w-[400px]" style={{ height: `${canvasHeight}px` }}>
 
               {/* SVG winding road */}

@@ -10,6 +10,10 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { Capacitor } from '@capacitor/core'
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in'
 
+import { ThemeToggle } from '@/components/shared/ThemeToggle'
+import { LanguageToggle } from '@/components/shared/LanguageToggle'
+import Link from 'next/link'
+
 // ELEGANT SPRING VARIANTS
 const fadeUpSpring = {
   hidden: { opacity: 0, y: 30 },
@@ -78,14 +82,14 @@ export default function CentralLoginHub() {
           clientId: '1064521036931-ako2v5m58nbc0hbra9p5a5h7an1tm4be.apps.googleusercontent.com'
         })
         const result = await GoogleSignIn.signIn()
-        if (result && result.email) {
+        if (result && result.email && (result as { idToken?: string }).idToken) {
           const res = await signIn('credentials', {
             redirect: false,
             email: result.email,
             name: result.displayName || result.givenName || 'Google User',
             avatarUrl: result.imageUrl || '',
             isGoogleNative: 'true',
-            password: 'google-auth-bypass-secure'
+            idToken: (result as { idToken?: string }).idToken || ''
           })
           if (res?.error) {
             setErrorMsg('Native Google verification failed.')
@@ -129,32 +133,29 @@ export default function CentralLoginHub() {
   }
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-void relative overflow-hidden font-body px-4 py-8">
-      {/* ----------------------------------------------------
-          CINEMATIC BACKGROUND
-          ---------------------------------------------------- */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/20 via-void to-void" />
-        <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] bg-primary/20 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-[20%] -left-[10%] w-[60%] h-[60%] bg-accent/10 rounded-full blur-[140px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full opacity-5" />
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-void relative overflow-x-hidden font-body px-4 py-8">
+      <div className="w-full max-w-[460px] flex items-center justify-between mb-6 relative z-10">
+        <Link href="/" className="text-sm font-semibold text-text-2 hover:text-text-1 transition-colors px-3 py-2 rounded-xl bg-surface border border-border">
+          &larr; Back Home
+        </Link>
+        <div className="flex items-center gap-2">
+          <LanguageToggle dropdownDirection="down" />
+          <ThemeToggle />
+        </div>
       </div>
 
-      {/* ----------------------------------------------------
-          GLASSMORPHISM LOGIN CARD
-          ---------------------------------------------------- */}
       <motion.div 
         variants={fadeUpSpring}
         initial="hidden"
         animate="show"
-        className="relative z-10 w-full max-w-[480px] flex flex-col"
+        className="relative z-10 w-full max-w-[460px] flex flex-col"
       >
         {/* Brand Header */}
-        <div className="flex flex-col items-center justify-center mb-10 text-center">
+        <div className="flex flex-col items-center justify-center mb-8 text-center">
           <h1 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-text-1 mb-2">
             {t('auth.title1')} <span className="text-primary">{t('auth.title2')}</span>
           </h1>
-          <p className="text-sm text-text-3 font-medium px-4">
+          <p className="text-sm text-text-2 font-medium px-4">
             {t('auth.subtitle')}
           </p>
         </div>
@@ -163,10 +164,10 @@ export default function CentralLoginHub() {
         <motion.div 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="bg-surface/80 backdrop-blur-xl border border-border/50 shadow-app-hover rounded-[32px] p-8 sm:p-10 relative overflow-hidden"
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="bg-surface border border-border shadow-flagship rounded-3xl p-7 sm:p-9 relative overflow-hidden"
         >
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary via-blue-400 to-accent" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
 
           <div className="mb-8">
             <h2 className="text-2xl font-display font-bold text-text-1 mb-1 tracking-tight">
@@ -217,33 +218,35 @@ export default function CentralLoginHub() {
 
           <form onSubmit={handleLogin} className="flex flex-col gap-5 mt-4">
             <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-text-3 ml-1 font-mono uppercase tracking-widest">{t('auth.email')}</label>
+              <label htmlFor="student-login-email" className="text-[11px] font-bold text-text-2 ml-1 font-mono uppercase tracking-widest">{t('auth.email')}</label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-3 group-focus-within:text-primary transition-colors">
                   <Mail className="w-5 h-5" />
                 </div>
                 <input 
+                  id="student-login-email"
                   name="email"
                   type="email" 
                   required
                   placeholder="hello@example.com"
-                  className="w-full bg-void/30 hover:bg-void/50 border border-border/50 rounded-2xl pl-12 pr-4 py-4 text-text-1 placeholder:text-text-3/50 focus:outline-none focus:bg-surface focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all shadow-sm font-body text-sm font-medium"
+                  className="w-full bg-surface-2 border border-border rounded-2xl pl-12 pr-4 py-3.5 text-text-1 placeholder:text-text-3 focus:outline-none focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body text-sm font-medium"
                 />
               </div>
             </div>
             
             <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-text-3 ml-1 font-mono uppercase tracking-widest">{t('auth.pass')}</label>
+              <label htmlFor="student-login-password" className="text-[11px] font-bold text-text-2 ml-1 font-mono uppercase tracking-widest">{t('auth.pass')}</label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-3 group-focus-within:text-primary transition-colors">
                   <Lock className="w-5 h-5" />
                 </div>
                 <input 
+                  id="student-login-password"
                   name="password"
                   type="password" 
                   required
                   placeholder="••••••••"
-                  className="w-full bg-void/30 hover:bg-void/50 border border-border/50 rounded-2xl pl-12 pr-4 py-4 text-text-1 placeholder:text-text-3/50 focus:outline-none focus:bg-surface focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all shadow-sm font-body text-sm font-medium"
+                  className="w-full bg-surface-2 border border-border rounded-2xl pl-12 pr-4 py-3.5 text-text-1 placeholder:text-text-3 focus:outline-none focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body text-sm font-medium"
                 />
               </div>
             </div>

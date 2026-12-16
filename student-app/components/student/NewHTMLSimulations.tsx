@@ -192,6 +192,23 @@ const STARTUP_SIM_T = {
         { t: "4. इग्निशन क्रैंक", d: "चाबी घुमाएं। टैकोमीटर स्वीप देखें।" }
       ]
     }
+  },
+  TE: {
+    telemetry: "టెలిమెట్రీ స్థితి",
+    begin: "ప్రారంభించండి",
+    next: "తదుపరి",
+    rpm: "RPM",
+    startup: {
+      initialTitle: "వాహనం ప్రీ-ఫ్లైట్",
+      initialDesc: "ఇగ్నిషన్‌కు ముందు భద్రతా తనిఖీలు. 'ప్రారంభించండి' క్లిక్ చేయండి.",
+      engineOn: "ఇంజిన్ ప్రారంభమైంది",
+      steps: [
+        { t: "1. సీట్‌బెల్ట్", d: "మీ సీట్‌బెల్ట్‌ను సురక్షితంగా కట్టుకోండి." },
+        { t: "2. గేర్ న్యూట్రల్", d: "ట్రాన్స్‌మిషన్ న్యూట్రల్‌లో ఉందని నిర్ధారించుకోండి." },
+        { t: "3. క్లచ్ నొక్కండి", d: "క్లచ్ పెడల్‌ను పూర్తిగా ఫ్లోర్‌కు నొక్కండి." },
+        { t: "4. ఇగ్నిషన్", d: "కీని తిప్పండి. టాకోమీటర్ స్వీప్‌ను గమనించండి." }
+      ]
+    }
   }
 }
 
@@ -548,59 +565,9 @@ export const SteeringControlSimulation: React.FC<SimulationProps> = ({ onComplet
 }
 
 // ============================================================================
-// 3. CLUTCH CONTROL SIMULATION
+// 3. CLUTCH CONTROL SIMULATION (Re-exported from DynamicHTMLSimulations)
 // ============================================================================
-export const ClutchControlSimulation: React.FC<SimulationProps> = ({ onComplete }) => {
-  const [step, setStep] = useState(0)
-  const [speed, setSpeed] = useState(0)
-  const [carX, setCarX] = useState(30)
-  const [isAnimating, setIsAnimating] = useState(false)
-
-  const steps = [
-    { t: "1. Raise RPM to 1500", d: "Apply acceleration gas to build enough power." },
-    { t: "2. Locate Clutch Bite Point", d: "Slowly release clutch until engine sound changes." },
-    { t: "3. Release Handbrake", d: "Disengage parking brake to allow forward travel." },
-    { t: "4. Roll Forward & Accelerate", d: "Increase throttle input and steer up the slope." }
-  ]
-
-  const handleNext = () => {
-    if (step < 4) {
-      setIsAnimating(true)
-      const nextStep = step + 1
-      setStep(nextStep)
-      if (nextStep === 4) {
-        setSpeed(20)
-        setCarX(220)
-        if (onComplete) onComplete()
-      }
-      setTimeout(() => setIsAnimating(false), 1200)
-    }
-  }
-
-  return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
-      <div className="flex-1 relative w-full bg-[#1b2230] border-b border-white/5 overflow-hidden">
-        <div className="absolute inset-0 bg-sky-900/20" />
-        <div className="absolute left-[-20px] right-[-20px] h-[300px] bg-[#334155] border-t-8 border-slate-600 origin-top-left" style={{ transform: 'rotate(-10deg)', top: '150px' }} />
-        <div className="absolute transition-all duration-[1200ms] ease-in-out" style={{ left: `${carX}px`, top: `${150 - carX * Math.tan(10 * Math.PI / 180) - 30}px`, transform: 'rotate(-10deg)' }}>
-          <SideProfileInclineSVG speed={speed} />
-        </div>
-      </div>
-      <TelemetryBar 
-        speed={speed} 
-        activeGear={step > 0 ? "1" : "N"} 
-        activeWheelAngle={0} 
-        step={step} 
-        title={step === 0 ? "Hill Hold Approach" : steps[step - 1].t} 
-        desc={step === 0 ? "Prepare to climb the slope without rolling back." : steps[step - 1].d} 
-        isAnimating={isAnimating} 
-        onNext={handleNext} 
-        onReset={() => { setStep(0); setCarX(30); setSpeed(0); }} 
-        successText="Passed"
-      />
-    </div>
-  )
-}
+export { ClutchControlSimulation } from './DynamicHTMLSimulations'
 
 // ============================================================================
 // 4. BRAKING TECHNIQUES SIMULATION (Correct RTO Travel Direction)
@@ -1077,74 +1044,9 @@ export const OvertakingSimulation: React.FC<SimulationProps> = ({ onComplete }) 
 }
 
 // ============================================================================
-// 13. EMERGENCY BRAKING SIMULATION (Correct RTO Travel Direction and Heights)
+// 13. EMERGENCY BRAKING SIMULATION (Re-exported from DynamicHTMLSimulations)
 // ============================================================================
-export const EmergencyBrakingSimulation: React.FC<SimulationProps> = ({ onComplete }) => {
-  const [step, setStep] = useState(0)
-  const [carX, setCarX] = useState(40)
-  const [speed, setSpeed] = useState(0)
-  const [isAnimating, setIsAnimating] = useState(false)
-
-  const handleNext = () => {
-    if (step < 4) {
-      setIsAnimating(true)
-      const nextStep = step + 1
-      setStep(nextStep)
-      if (nextStep === 1) {
-        setSpeed(50)
-        setCarX(200)
-      } else if (nextStep === 2) {
-        setCarX(340)
-      } else if (nextStep === 3) {
-        setSpeed(0)
-        setCarX(410)
-        if (onComplete) onComplete()
-      }
-      setTimeout(() => setIsAnimating(false), 1000)
-    }
-  }
-
-  return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
-      <div className="flex-1 relative w-full bg-[#353839] border-b border-white/5 overflow-hidden">
-        <ScaledCanvas canvasWidth={600}>
-          <div className="w-[600px] h-full relative" style={{ minHeight: '220px' }}>
-            <div className="absolute inset-0 opacity-15 bg-[url('https://www.transparenttextures.com/patterns/asphalt-pattern.png')]" />
-            
-            {/* Horizontal Road - Driving on the Left (Bottom Lane is Left-to-Right) */}
-            <div className="absolute top-[50px] bottom-[20px] left-[-1000px] right-[-1000px] bg-[#2a2d3a] border-y-4 border-slate-500 flex flex-col justify-center" />
-            
-            {/* Obstacle/STOP Sign on Left (Bottom right side of road, positioned at Y=90px to prevent clipping) */}
-            {step >= 2 && (
-              <div className="absolute left-[470px] top-[90px] z-10 flex flex-col items-center gap-1">
-                <div className="w-10 h-10 rounded bg-red-600 border-2 border-white flex items-center justify-center animate-pulse shadow-lg">
-                  <span className="text-white font-bold text-[10px]">STOP</span>
-                </div>
-              </div>
-            )}
-
-            {/* Player Car in Bottom Lane (driving left to right, shifted up to Y=98px to prevent clipping) */}
-            <div className="absolute top-[98px] transition-all duration-[1000ms] ease-in-out" style={{ left: `${carX}px` }}>
-              <RealisticCarSVG colorClass="slate" step={step} showLights={step >= 3} activeGear="D" />
-            </div>
-          </div>
-        </ScaledCanvas>
-      </div>
-      <TelemetryBar 
-        speed={speed} 
-        activeGear={step > 0 && step < 3 ? "D" : "P"} 
-        activeWheelAngle={0} 
-        step={step} 
-        title={step === 0 ? "Emergency Stop Approach" : `Halt Phase ${step}`} 
-        desc={step === 0 ? "Halt immediately when obstacle stop banner appears. Press Begin." : "Decelerate rapidly to standstill."} 
-        isAnimating={isAnimating} 
-        onNext={handleNext} 
-        onReset={() => { setStep(0); setCarX(40); setSpeed(0); }} 
-        successText="Safe Stop"
-      />
-    </div>
-  )
-}
+export { EmergencyBrakingSimulation } from './DynamicHTMLSimulations'
 
 // ============================================================================
 // 14. DRIVING IN RAIN SIMULATION
@@ -1311,250 +1213,9 @@ export const RainDrivingSimulation: React.FC<SimulationProps> = ({ onComplete })
 }
 
 // ============================================================================
-// 15. NIGHT DRIVING SIMULATION
+// 15. NIGHT DRIVING & 16. ROUNDABOUT NAVIGATION (Re-exported from DynamicHTMLSimulations)
 // ============================================================================
-export const NightDrivingSimulation: React.FC<SimulationProps> = ({ onComplete }) => {
-  const [step, setStep] = useState(0)
-  const [speed, setSpeed] = useState(0)
-  const [lowBeamOn, setLowBeamOn] = useState(false)
-  const [highBeamGlare, setHighBeamGlare] = useState(false)
-  const [dipped, setDipped] = useState(false)
-  const [isAnimating, setIsAnimating] = useState(false)
-
-  const steps = [
-    { t: "1. Switch On Low Beams", d: "Always switch low-beam headlights on immediately in low light." },
-    { t: "2. Safe Cruising Speed", d: "Set speed to a safe night limit of 40 km/h." },
-    { t: "3. Oncoming High Beam Glare!", d: "An oncoming car has high-beams active. Do NOT stare into the glare!" },
-    { t: "4. Dip Lights & Look Left Edge", d: "Flash beams, then focus on left edge line markers to avoid blindness." }
-  ]
-
-  const handleNext = () => {
-    if (step < 4) {
-      setIsAnimating(true)
-      const nextStep = step + 1
-      setStep(nextStep)
-      if (nextStep === 1) { setLowBeamOn(true); setSpeed(40) }
-      else if (nextStep === 2) { setSpeed(40) }
-      else if (nextStep === 3) { setHighBeamGlare(true) }
-      else if (nextStep === 4) { setDipped(true); setHighBeamGlare(false); if (onComplete) onComplete() }
-      setTimeout(() => setIsAnimating(false), 800)
-    }
-  }
-
-  return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
-      <div className="flex-1 relative w-full bg-[#020512] overflow-hidden flex flex-col border-b border-white/5">
-        <ScaledCanvas canvasWidth={500}>
-          <div className="w-[500px] h-[220px] relative">
-            {/* 1. Windshield View (Outside Dark Road) */}
-            <div className="absolute top-0 left-[20px] right-[20px] h-[130px] overflow-hidden bg-[#02040a] border-b-2 border-slate-800" style={{ clipPath: 'polygon(0 0, 100% 0, 92% 100%, 8% 100%)' }}>
-              {/* Star fields */}
-              {[{x:50,y:10},{x:150,y:6},{x:240,y:18},{x:330,y:12},{x:410,y:8}].map((s,i) => (
-                <div key={i} className="absolute w-0.5 h-0.5 bg-white/70 rounded-full" style={{ left: s.x, top: s.y }} />
-              ))}
-
-              {/* Pitch black road surface */}
-              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 460 130" fill="none">
-                <polygon points="180,0 280,0 420,130 40,130" fill="#0f172a" />
-                
-                {/* Cats eye reflectors on lane boundaries */}
-                {[20, 50, 80, 110].map((y, idx) => {
-                  const xLeft = 180 - (y / 130) * 140
-                  const xRight = 280 + (y / 130) * 140
-                  return (
-                    <g key={idx}>
-                      <circle cx={xLeft} cy={y} r="1.5" fill="#f59e0b" opacity="0.6" />
-                      <circle cx={xRight} cy={y} r="1.5" fill="#ef4444" opacity="0.6" />
-                    </g>
-                  )
-                })}
-
-                {/* Headlight beam illuminated path */}
-                {lowBeamOn && (
-                  <polygon points="180,0 280,0 420,130 40,130" fill="rgba(254,249,195,0.08)" />
-                )}
-
-                {/* Left lane markers guide line (useful in step 4) */}
-                {dipped && (
-                  <path d="M 120 130 L 195 0" stroke="#10b981" strokeWidth="1" strokeDasharray="3 3" opacity="0.8" />
-                )}
-              </svg>
-
-              {/* Oncoming car with glaring high beams */}
-              {step >= 3 && (
-                <g className="absolute" style={{ right: '40px', top: '15px' }}>
-                  <svg width="60" height="40" viewBox="0 0 60 40" fill="none">
-                    <circle cx="15" cy="20" r="5" fill="#fff" filter="drop-shadow(0 0 10px #fef08a)" />
-                    <circle cx="45" cy="20" r="5" fill="#fff" filter="drop-shadow(0 0 10px #fef08a)" />
-                  </svg>
-                </g>
-              )}
-
-              {/* Glare overlay on windshield */}
-              {highBeamGlare && (
-                <div className="absolute inset-0 bg-radial-gradient pointer-events-none" style={{ background: 'radial-gradient(circle at 75% 30%, rgba(254,240,138,0.3) 0%, transparent 60%)' }} />
-              )}
-            </div>
-
-            {/* 2. Dashboard Arch & Controls */}
-            <div className="absolute top-[110px] left-0 right-0 h-[30px] bg-slate-800 rounded-t-[50%] z-10 border-t border-slate-700 shadow-md" />
-            <div className="absolute top-[125px] left-0 right-0 bottom-0 bg-slate-900 z-10 p-2 flex justify-between items-center px-6">
-              <div className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <span className="text-[7px] text-slate-500 font-mono">SPEED</span>
-                  <span className="text-xs font-bold font-mono text-white">{speed} <span className="text-[8px] text-slate-400">km/h</span></span>
-                </div>
-                <div className="flex flex-col items-center">
-                  <span className="text-[7px] text-slate-500 font-mono">BEAM</span>
-                  <span className={`text-[10px] font-bold font-mono ${dipped ? 'text-green-400' : lowBeamOn ? 'text-blue-400' : 'text-slate-500'}`}>
-                    {dipped ? 'DIPPED' : lowBeamOn ? 'LOW' : 'OFF'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                {step >= 3 && !dipped && (
-                  <div className="px-2 py-1 rounded text-[8px] bg-red-500/20 text-red-400 border border-red-500/30 animate-pulse font-mono font-bold">
-                    GLARE BLINDING!
-                  </div>
-                )}
-                {dipped && (
-                  <div className="px-2 py-1 rounded text-[8px] bg-green-500/20 text-green-400 border border-green-500/30 font-mono font-bold">
-                    LOOK LEFT GUIDE LINE
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </ScaledCanvas>
-      </div>
-      <TelemetryBar
-        speed={speed}
-        activeGear="D"
-        activeWheelAngle={0}
-        step={step}
-        title={step === 0 ? "Night Cabin Approach" : steps[step - 1].t}
-        desc={step === 0 ? "Prepare cabin lights and prepare to drive under dark conditions. Press Begin." : steps[step - 1].d}
-        isAnimating={isAnimating}
-        onNext={handleNext}
-        onReset={() => { setStep(0); setSpeed(0); setLowBeamOn(false); setHighBeamGlare(false); setDipped(false); }}
-        successText="Cleared"
-      />
-    </div>
-  )
-}
-
-// ============================================================================
-// 16. ROUNDABOUT NAVIGATION SIMULATION
-// ============================================================================
-export const RoundaboutSimulation: React.FC<SimulationProps> = ({ onComplete }) => {
-  const [step, setStep] = useState(0)
-  const [isAnimating, setIsAnimating] = useState(false)
-
-  // Clockwise roundabout navigation for driving on left (India): Bottom Entry -> Bottom-Left -> Left -> Top-Left -> Exit Right
-  const positions = [
-    { x: 220, y: 245, r: 0,   label: 'Entry — Waiting to Enter' },
-    { x: 185, y: 195, r: -45,  label: 'Entering Clockwise' },
-    { x: 105, y: 140, r: 0,   label: 'Navigating Left Arc' },
-    { x: 175, y: 65,  r: 45,  label: 'Passing Top Section' },
-    { x: 350, y: 120, r: 90,  label: 'Exiting Roundabout' },
-  ]
-
-  const steps = [
-    { t: "1. Enter & Yield", d: "Give way to traffic already in roundabout. Enter LEFT lane." },
-    { t: "2. Navigate Left Arc", d: "Keep left, steer through the left bend of the roundabout." },
-    { t: "3. Pass the Top", d: "Continue through the top section, maintain speed." },
-    { t: "4. Signal & Exit Right", d: "Signal LEFT when at your exit, steer right to leave the roundabout." }
-  ]
-
-  const handleNext = () => {
-    if (step < 4) {
-      setIsAnimating(true)
-      const nextStep = step + 1
-      setStep(nextStep)
-      if (nextStep === 4 && onComplete) onComplete()
-      setTimeout(() => setIsAnimating(false), 1200)
-    }
-  }
-
-  const pos = positions[step]
-
-  return (
-    <div className="w-full h-full flex flex-col justify-between bg-void/90 relative overflow-hidden select-none">
-      <div className="flex-1 relative w-full bg-[#1b2230] border-b border-white/5 overflow-hidden">
-        <ScaledCanvas canvasWidth={500}>
-          <div className="w-[500px] h-full relative" style={{ minHeight: '280px' }}>
-            <svg className="absolute inset-0" width="500" height="280" viewBox="0 0 500 280" fill="none">
-              <rect width="500" height="280" fill="#1b2230" />
-              {/* Entry road from bottom */}
-              <rect x="205" y="210" width="90" height="70" fill="#374151" />
-              <line x1="250" y1="210" x2="250" y2="280" stroke="white" strokeWidth="1.5" strokeDasharray="8 6" opacity="0.4" />
-              {/* Exit road to right */}
-              <rect x="310" y="95" width="190" height="90" fill="#374151" />
-              <line x1="310" y1="140" x2="500" y2="140" stroke="white" strokeWidth="1.5" strokeDasharray="8 6" opacity="0.4" />
-              
-              {/* Circular road: outer ring */}
-              <circle cx="250" cy="140" r="190" fill="#374151" stroke="#64748b" strokeWidth="4" />
-              {/* Center island (green) */}
-              <circle cx="250" cy="140" r="100" fill="#1e3a2a" stroke="#64748b" strokeWidth="3" />
-              <circle cx="250" cy="140" r="30" fill="#2d5a3d" />
-              
-              {/* Dashed lane divider inside ring */}
-              <circle cx="250" cy="140" r="145" fill="none" stroke="white" strokeWidth="1.5" strokeDasharray="12 10" opacity="0.35" />
-              
-              {/* Entry / Exit border lines */}
-              <line x1="205" y1="210" x2="205" y2="280" stroke="#64748b" strokeWidth="3" />
-              <line x1="295" y1="210" x2="295" y2="280" stroke="#64748b" strokeWidth="3" />
-              <line x1="310" y1="95" x2="500" y2="95" stroke="#64748b" strokeWidth="3" />
-              <line x1="310" y1="185" x2="500" y2="185" stroke="#64748b" strokeWidth="3" />
-              
-              {/* Yield triangle at entry */}
-              <polygon points="230,215 250,202 270,215" fill="#ef4444" opacity="0.8" />
-              <text x="250" y="225" fill="#fca5a5" fontSize="8" fontFamily="monospace" textAnchor="middle">YIELD</text>
-            </svg>
-            
-            {/* Car navigating roundabout - scaled 0.75 */}
-            <div
-              className="absolute transition-all duration-[1200ms] ease-in-out"
-              style={{
-                left: `${pos.x}px`,
-                top: `${pos.y}px`,
-                transform: `rotate(${pos.r}deg)`,
-                transformOrigin: 'center center'
-              }}
-            >
-              <div className="scale-75 origin-center">
-                <RealisticCarSVG
-                  colorClass="slate"
-                  step={Math.max(step, 1)}
-                  showLights={true}
-                  activeGear="D"
-                  rightBlinker={step === 4}
-                />
-              </div>
-            </div>
-            
-            <div className="absolute left-2 top-2 px-2 py-0.5 rounded text-[9px] font-bold font-mono bg-slate-800 text-slate-300 border border-slate-700">
-              {pos.label}
-            </div>
-          </div>
-        </ScaledCanvas>
-      </div>
-      <TelemetryBar
-        speed={step === 0 ? 0 : 25}
-        activeGear={step === 0 ? "P" : "D"}
-        activeWheelAngle={step === 1 ? -15 : step === 2 ? -15 : step === 3 ? -15 : 0}
-        step={step}
-        title={step === 0 ? "Roundabout Entry" : steps[step - 1].t}
-        desc={step === 0 ? "Approach the roundabout. YIELD to traffic inside. Press Begin." : steps[step - 1].d}
-        isAnimating={isAnimating}
-        onNext={handleNext}
-        onReset={() => { setStep(0); }}
-        successText="Exited"
-      />
-    </div>
-  )
-}
+export { NightDrivingSimulation, RoundaboutSimulation } from './DynamicHTMLSimulations'
 
 // ============================================================================
 // 17. PARKING ALIGNMENT SIMULATION

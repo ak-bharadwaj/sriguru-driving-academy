@@ -51,9 +51,7 @@ export default function PublicGalleryPage() {
     <div className="min-h-screen bg-transparent text-text-1 font-body selection:bg-primary/30">
       
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-grid-slate-200/50 dark:bg-grid-slate-800/50 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(0,0,0,1),rgba(0,0,0,0.4))] pointer-events-none" />
-        <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-[800px] h-[800px] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none" />
+      <section className="relative pt-24 md:pt-28 pb-16 px-4 sm:px-6 overflow-hidden">
         
         <div className="max-w-5xl mx-auto relative z-10 text-center flex flex-col items-center">
           <motion.div initial={{opacity:0, scale:0.9}} animate={{opacity:1, scale:1}} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-bold mb-6 border border-blue-200/50 dark:border-blue-800/50">
@@ -67,10 +65,10 @@ export default function PublicGalleryPage() {
           </motion.p>
 
           <motion.div initial={{opacity:0, y:20}} animate={{opacity:1, y:0}} transition={{delay:0.3}} className="flex p-1.5 bg-[rgb(var(--color-surface))]/50 backdrop-blur-md rounded-2xl border border-[rgb(var(--color-border))]">
-            <button onClick={() => setTab('gallery')} className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${tab === 'gallery' ? 'bg-[rgb(var(--color-surface))] text-blue-600 shadow-sm' : 'text-[rgb(var(--color-text-2))] hover:text-[rgb(var(--color-text-1))] dark:hover:text-white'}`}>
+            <button onClick={() => setTab('gallery')} className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${tab === 'gallery' ? 'bg-surface text-primary shadow-flagship' : 'text-text-2 hover:text-text-1'}`}>
               Gallery
             </button>
-            <button onClick={() => setTab('fleet')} className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${tab === 'fleet' ? 'bg-[rgb(var(--color-surface))] text-blue-600 shadow-sm' : 'text-[rgb(var(--color-text-2))] hover:text-[rgb(var(--color-text-1))] dark:hover:text-white'}`}>
+            <button onClick={() => setTab('fleet')} className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${tab === 'fleet' ? 'bg-surface text-primary shadow-flagship' : 'text-text-2 hover:text-text-1'}`}>
               Our Fleet
             </button>
           </motion.div>
@@ -165,7 +163,7 @@ export default function PublicGalleryPage() {
         <div className="max-w-3xl mx-auto relative z-10">
           <h2 className="text-3xl md:text-5xl font-black mb-6">Ready to hit the road?</h2>
           <p className="text-blue-100 text-lg mb-10 max-w-xl mx-auto">Join thousands of confident drivers who started their journey with Sri Guru Driving School.</p>
-          <Link href="/book" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-600 rounded-2xl font-bold text-lg hover:bg-blue-50 hover:scale-105 transition-all shadow-xl">
+          <Link href="/booking" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-primary rounded-2xl font-bold text-lg hover:bg-slate-50 transition-all shadow-flagship">
             Book Your Demo <ArrowRight className="w-5 h-5" />
           </Link>
         </div>

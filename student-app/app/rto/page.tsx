@@ -1,15 +1,14 @@
-"use client"
+﻿"use client"
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { 
-  Check, 
-  X as XIcon, 
-  Clock, 
-  BookOpen, 
+import {
+  Check,
+  X as XIcon,
+  Clock,
+  BookOpen,
   RotateCcw,
-  ChevronRight,
   ArrowRight,
   Play
 } from 'lucide-react'
@@ -22,9 +21,9 @@ import { SignCard } from '@/components/student/SignCard'
 
 // Import Zustand stores
 import { useXPStore } from '@/lib/stores/xp-store'
-import { useRTOStore } from '@/lib/stores/rto-store'
 
-import { RoadSignItem, QuizQuestionItem, ROAD_SIGNS_DATA, QUIZ_QUESTIONS } from '@/lib/data/rto-data'
+import { QuizQuestionItem, ROAD_SIGNS_DATA, QUIZ_QUESTIONS } from '@/lib/data/rto-data'
+import { getSignExplanation } from '@/lib/data/sign-explanations'
 import { useLanguageStore } from '@/store/languageStore'
 
 const PAGE_DICT = {
@@ -64,6 +63,28 @@ const PAGE_DICT = {
     insightDesc: 'Your response matrices suggest high mastery on standard Signs and Rules, with minor road sign gaps flagged under "Laws" topics. Reviewing concept flashcards is suggested.',
     retakeExam: 'Retake Exam',
     studyMaterials: 'Study Materials',
+    notTested: 'Not Tested',
+    howWorks: 'How This Test Works',
+    examIntro: 'Practice 15 real-style questions (8 Road Signs + 7 Traffic Rules). You need 9 correct answers to pass.',
+    timedTitle: 'Exam Mode (30s timer)',
+    timedDesc: 'Simulates the real RTO computer test.',
+    relaxedTitle: 'Relaxed Mode (No timer)',
+    relaxedDesc: 'Take your time reading each question.',
+    startTimed: 'Start Timed Exam',
+    startRelaxed: 'Start Practice Test',
+    noTimer: 'No Timer',
+    quitBtn: 'Quit',
+    signIdLabel: 'Road Sign Identification',
+    resultSummary: 'Result Summary',
+    passedTitle: 'PASSED — Great Job!',
+    failedTitle: 'Keep Practicing — Almost There',
+    passedDesc: 'You met the RTO pass mark (9/15 or more).',
+    failedDesc: 'You need at least 9 correct answers out of 15 to pass.',
+    topicBreakdown: 'Topic Breakdown',
+    reviewAnswers: 'Review Your Answers',
+    yourAnswer: 'Your answer:',
+    correctAnswer: 'Correct answer:',
+    timedOut: 'Timed out',
     categories: {
       'Signs': 'Signs',
       'Signals': 'Signals',
@@ -109,6 +130,28 @@ const PAGE_DICT = {
     insightDesc: 'आपकी प्रतिक्रिया मैट्रिक मानक संकेतों और नियमों पर उच्च महारत का सुझाव देती है, जिसमें "कानून" विषयों के तहत मामूली सड़क संकेत अंतराल चिह्नित हैं। अवधारणा फ्लैशकार्ड की समीक्षा करने का सुझाव दिया गया है।',
     retakeExam: 'फिर से परीक्षा दें',
     studyMaterials: 'अध्ययन सामग्री',
+    notTested: 'परीक्षित नहीं',
+    howWorks: 'परीक्षा नियम',
+    examIntro: '15 असली जैसे प्रश्नों का अभ्यास करें (8 सड़क संकेत + 7 नियम)। पास होने के लिए 9 सही उत्तर चाहिए।',
+    timedTitle: 'परीक्षा मोड (30 सेकंड टाइमर)',
+    timedDesc: 'असली RTO कंप्यूटर परीक्षा जैसा अनुभव।',
+    relaxedTitle: 'बिना टाइमर अभ्यास',
+    relaxedDesc: 'आराम से प्रश्न पढ़कर उत्तर दें।',
+    startTimed: 'टाइम्ड परीक्षा शुरू करें',
+    startRelaxed: 'अभ्यास टेस्ट शुरू करें',
+    noTimer: 'कोई टाइमर नहीं',
+    quitBtn: 'बाहर निकलें',
+    signIdLabel: 'सड़क संकेत पहचान',
+    resultSummary: 'परिणाम सारांश',
+    passedTitle: 'उत्तीर्ण — बहुत बढ़िया!',
+    failedTitle: 'अभ्यास जारी रखें',
+    passedDesc: 'आपने RTO पास मार्क (9/15 या अधिक) हासिल कर लिए।',
+    failedDesc: 'पास होने के लिए 15 में से कम से कम 9 सही उत्तर चाहिए।',
+    topicBreakdown: 'विषयवार विश्लेषण',
+    reviewAnswers: 'अपने उत्तरों की समीक्षा करें',
+    yourAnswer: 'आपका उत्तर:',
+    correctAnswer: 'सही उत्तर:',
+    timedOut: 'समय समाप्त',
     categories: {
       'Signs': 'संकेत',
       'Signals': 'सिग्नल',
@@ -154,6 +197,28 @@ const PAGE_DICT = {
     insightDesc: 'మీ ప్రతిస్పందన మ్యాట్రిక్‌లు ప్రామాణిక సంకేతాలు మరియు నిబంధనలపై అధిక పట్టును సూచిస్తున్నాయి, "చట్టాలు" అంశాల క్రింద చిన్న రోడ్ సైన్ అంతరాలు గుర్తించబడ్డాయి. కాన్సెప్ట్ ఫ్లాష్‌కార్డ్‌లను సమీక్షించడం సూచించబడింది.',
     retakeExam: 'మళ్లీ పరీక్ష రాయండి',
     studyMaterials: 'స్టడీ మెటీరియల్స్',
+    notTested: 'పరీక్షించలేదు',
+    howWorks: 'పరీక్ష నియమాలు',
+    examIntro: '15 అసలు పరీక్షలాంటి ప్రశ్నలు ప్రాక్టీస్ చేయండి (8 రోడ్ సైన్లు + 7 నియమాలు). పాస్ కావడానికి 9 సరైన సమాధానాలు కావాలి.',
+    timedTitle: 'పరీక్ష మోడ్ (30 సెకన్ల టైమర్)',
+    timedDesc: 'నిజమైన RTO కంప్యూటర్ పరీక్షలా ఉంటుంది.',
+    relaxedTitle: 'రిలాక్స్డ్ మోడ్ (టైమర్ లేదు)',
+    relaxedDesc: 'సమయం తీసుకుని నెమ్మదిగా చదివి సమాధానం ఇవ్వండి.',
+    startTimed: 'టైమ్డ్ పరీక్ష ప్రారంభించండి',
+    startRelaxed: 'ప్రాక్టీస్ టెస్ట్ ప్రారంభించండి',
+    noTimer: 'టైమర్ లేదు',
+    quitBtn: 'బయటకు వెళ్ళు',
+    signIdLabel: 'రోడ్ సైన్ గుర్తింపు',
+    resultSummary: 'ఫలితాల సారాంశం',
+    passedTitle: 'పాస్ అయ్యారు — అభినందనలు!',
+    failedTitle: 'ప్రాక్టీస్ కొనసాగించండి',
+    passedDesc: 'మీరు RTO పాస్ మార్కు (9/15 లేదా అంతకంటే ఎక్కువ) సాధించారు.',
+    failedDesc: 'పాస్ కావడానికి 15 లో కనీసం 9 సరైన సమాధానాలు అవసరం.',
+    topicBreakdown: 'అంశాల వారీగా ఫలితం',
+    reviewAnswers: 'మీ సమాధానాలను సమీక్షించండి',
+    yourAnswer: 'మీ సమాధానం:',
+    correctAnswer: 'సరైన సమాధానం:',
+    timedOut: 'సమయం ముగిసింది',
     categories: {
       'Signs': 'సంకేతాలు',
       'Signals': 'సిగ్నల్స్',
@@ -176,20 +241,6 @@ export default function RTOLearningCenter() {
   const [activeMode, setActiveMode] = useState<'learn' | 'quiz' | 'flashcard'>('learn')
 
   const { addToast, addXP } = useXPStore()
-  const { recordWeakTopic } = useRTOStore()
-
-  // Track if user has paid course
-  const [hasPaidCourse, setHasPaidCourse] = useState(true)
-  useEffect(() => {
-    fetch('/api/student/dashboard')
-      .then(res => res.json())
-      .then(data => {
-        if (!data.courseFee || data.feeStatus === 'PENDING') {
-          setHasPaidCourse(false)
-        }
-      })
-      .catch(() => {}) // Ignore errors gracefully
-  }, [])
 
   // ----------------------------------------------------
   // FLASHCARD MODE STATES & GESTURES
@@ -231,6 +282,7 @@ export default function RTOLearningCenter() {
   const [quizScore, setQuizScore] = useState(0)
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({})
   const [quizStarted, setQuizStarted] = useState(false)
+  const [isTimedExam, setIsTimedExam] = useState(true)
   
   // Topic accuracy tracker for raw SVG radar chart
   const [topicScores, setTopicScores] = useState<Record<string, { correct: number; total: number }>>({
@@ -291,12 +343,12 @@ export default function RTOLearningCenter() {
   }, [handleQuizAnswer])
 
   useEffect(() => {
-    if (activeMode === 'quiz' && !quizFinished && !isAnswered && activeQuestions.length > 0) {
+    if (activeMode === 'quiz' && quizStarted && isTimedExam && !quizFinished && !isAnswered && activeQuestions.length > 0) {
       setTimeLeft(30)
       startQuestionTimer()
     }
     return () => stopQuestionTimer()
-  }, [activeMode, quizIdx, isAnswered, quizFinished, startQuestionTimer, stopQuestionTimer, activeQuestions.length])
+  }, [activeMode, quizStarted, isTimedExam, quizIdx, isAnswered, quizFinished, startQuestionTimer, stopQuestionTimer, activeQuestions.length])
 
   const handleNextQuestion = useCallback(() => {
     setIsAnswered(false)
@@ -374,8 +426,9 @@ export default function RTOLearningCenter() {
       } as QuizQuestionItem & { signImage?: string; signName?: string }
     })
     
-    // Interleave theory and sign questions perfectly 1 to 1
-    const mixed: any[] = []
+  // Interleave theory and sign questions perfectly 1 to 1
+  type ActiveQuizQuestion = QuizQuestionItem & { signImage?: string; signName?: string }
+    const mixed: ActiveQuizQuestion[] = []
     for(let i = 0; i < 8; i++) {
       if (shuffledTheory[i]) mixed.push({ ...shuffledTheory[i], signImage: undefined, signName: undefined })
       if (signQuestions[i]) mixed.push(signQuestions[i])
@@ -414,20 +467,20 @@ export default function RTOLearningCenter() {
           else colorClass = "bg-text-3 opacity-30"
 
           return (
-            <div key={key} className="flex flex-col gap-2 w-full">
-              <div className="flex justify-between items-center text-sm font-bold font-mono uppercase tracking-wider">
-                <span className="text-text-2">{key}</span>
-                <span className={stats.total > 0 ? "text-text-1" : "text-text-3"}>
-                  {stats.total > 0 ? `${accuracy}%` : 'Not Tested'}
-                </span>
+              <div key={key} className="flex flex-col gap-2 w-full">
+                <div className="flex justify-between items-center text-xs sm:text-sm font-semibold">
+                  <span className="text-text-2">{t.categories[key as keyof typeof t.categories] || key}</span>
+                  <span className={`font-mono tabular-nums ${stats.total > 0 ? "text-text-1" : "text-text-3"}`}>
+                    {stats.total > 0 ? `${accuracy}%` : t.notTested}
+                  </span>
+                </div>
+                <div className="w-full h-2.5 bg-surface-2 border border-border rounded-full overflow-hidden">
+                  <div
+                    className={`h-full ${colorClass} rounded-full transition-all duration-700`}
+                    style={{ width: `${stats.total > 0 ? accuracy : 0}%` }}
+                  />
+                </div>
               </div>
-              <div className="w-full h-2.5 bg-void/50 border border-border/50 rounded-full overflow-hidden shadow-inner">
-                <div 
-                  className={`h-full ${colorClass} transition-all duration-1000 shadow-[0_0_10px_currentColor]`}
-                  style={{ width: `${stats.total > 0 ? accuracy : 0}%` }}
-                />
-              </div>
-            </div>
           )
         })}
       </div>
@@ -439,54 +492,52 @@ export default function RTOLearningCenter() {
 
   return (
     <div className="min-h-screen bg-void text-text-1 relative pb-20 overflow-x-hidden font-body">
-      
-      {/* Background ambient branding glows */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-20 left-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-3xl pointer-events-none" />
-
       {/* Main Container */}
-      <div className="max-w-6xl mx-auto px-6 pt-24 md:pt-32">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 md:pt-10">
         
         {/* Header Title Section */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border pb-8">
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border pb-6">
           <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-accent">{t.dashboardTitle}</span>
-            <h1 className="text-4xl font-extrabold text-text-1 font-display tracking-tight mt-1">
-              RTO Learning Center
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">{t.dashboardTitle}</span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-text-1 font-display tracking-tight mt-1">
+              {t.learningCenter}
             </h1>
-            <p className="text-sm text-text-2 mt-2 max-w-xl font-body">
+            <p className="text-sm text-text-2 mt-1.5 max-w-xl font-body">
               {t.learningDesc}
             </p>
           </div>
 
           {/* Interactive Portal Switcher */}
-          <div className="bg-surface border border-border p-1 rounded-2xl flex gap-1 self-start">
+          <div className="bg-surface border border-border p-1.5 rounded-2xl flex flex-wrap gap-1 self-start shadow-flagship">
             <button
+              type="button"
               onClick={() => setActiveMode('learn')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all duration-300 ${
-                activeMode === 'learn' ? 'bg-primary text-white shadow-lg shadow-primary/25' : 'text-text-3 hover:text-text-2'
+              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-[0.98] ${
+                activeMode === 'learn' ? 'bg-primary text-white shadow-sm' : 'text-text-2 hover:text-text-1'
               }`}
             >
-              Signboards Grid
+              {t.signboardsGrid}
             </button>
             <button
+              type="button"
               onClick={() => setActiveMode('flashcard')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all duration-300 ${
-                activeMode === 'flashcard' ? 'bg-primary text-white shadow-lg shadow-primary/25' : 'text-text-3 hover:text-text-2'
+              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-[0.98] ${
+                activeMode === 'flashcard' ? 'bg-primary text-white shadow-sm' : 'text-text-2 hover:text-text-1'
               }`}
             >
-              3D Flashcards
+              {t.flashcards}
             </button>
-             <button
+            <button
+              type="button"
               onClick={() => {
                 setQuizStarted(false)
                 setActiveMode('quiz')
               }}
-              className={`px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all duration-300 ${
-                activeMode === 'quiz' ? 'bg-primary text-white shadow-lg shadow-primary/25' : 'text-text-3 hover:text-text-2'
+              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-[0.98] ${
+                activeMode === 'quiz' ? 'bg-primary text-white shadow-sm' : 'text-text-2 hover:text-text-1'
               }`}
             >
-              RTO Mock Exam
+              {t.mockExam}
             </button>
           </div>
         </header>
@@ -512,7 +563,7 @@ export default function RTOLearningCenter() {
                           : 'bg-surface border-border text-text-3 hover:text-text-2 hover:border-text-3'
                       }`}
                     >
-                      {cat}
+                      {t.categories[cat as keyof typeof t.categories] || cat}
                     </button>
                   )
                 })}
@@ -571,18 +622,18 @@ export default function RTOLearningCenter() {
             </div>
 
             {/* 3D perspective flip container */}
-            <div className="relative w-[340px] h-[400px] flex items-center justify-center select-none touch-none">
+            <div className="relative w-full max-w-[340px] h-[400px] flex items-center justify-center select-none touch-none">
               
               {/* Swipe Left (No) Indicator overlay */}
               {swipeOffset < -40 && (
                 <div className="absolute left-6 top-6 z-20 bg-danger/90 border border-danger text-white px-3 py-1.5 rounded-full text-xs font-bold font-mono rotate-[-12deg] tracking-widest uppercase pointer-events-none">
-                  FORGET
+                  {t.forget}
                 </div>
               )}
               {/* Swipe Right (Yes) Indicator overlay */}
               {swipeOffset > 40 && (
                 <div className="absolute right-6 top-6 z-20 bg-success/90 border border-success text-white px-3 py-1.5 rounded-full text-xs font-bold font-mono rotate-[12deg] tracking-widest uppercase pointer-events-none">
-                  MASTERED
+                  {t.mastered}
                 </div>
               )}
 
@@ -616,8 +667,8 @@ export default function RTOLearningCenter() {
                   }}
                 >
                   {/* CARD FRONT CONTAINER */}
-                  <div 
-                    className="absolute inset-0 bg-surface border border-border rounded-3xl p-8 flex flex-col items-center justify-between shadow-[0_16px_40px_rgba(0,0,0,0.6)]"
+                  <div
+                    className="absolute inset-0 bg-surface border border-border rounded-3xl p-7 flex flex-col items-center justify-between shadow-flagship"
                     style={{ backfaceVisibility: 'hidden' }}
                   >
                     <div className="flex justify-between w-full text-xs font-mono text-text-3">
@@ -625,18 +676,17 @@ export default function RTOLearningCenter() {
                       <span className="uppercase text-primary font-bold">{t.zebraLoop}</span>
                     </div>
 
-                    <div className="w-[140px] h-[140px] flex items-center justify-center drop-shadow-[0_4px_12px_rgba(0,0,0,0.3)] relative">
+                    <div className="w-[140px] h-[140px] rounded-2xl bg-white border border-slate-200 p-3 flex items-center justify-center relative">
                       {(() => {
                         const activeSign = ROAD_SIGNS_DATA[currentFlashIdx]
                         const SVGComponent = activeSign.signKey ? RoadSigns[activeSign.signKey as keyof typeof RoadSigns] : null
                         if (activeSign.imagePath) {
-                          return <Image src={activeSign.imagePath} alt="Sign" width={140} height={140} className="object-contain" />
+                          return <Image src={activeSign.imagePath} alt={activeSign.name} width={116} height={116} className="object-contain" />
                         } else if (SVGComponent) {
-                          return React.createElement(SVGComponent as React.ComponentType<{ size: number; glow?: boolean }>, { size: 140, glow: true })
+                          return React.createElement(SVGComponent as React.ComponentType<{ size: number }>, { size: 112 })
                         }
-                        
-                        // Fallback shape
-                        const shapeClass = activeSign.fallbackShape === 'circle' ? 'rounded-full' 
+
+                        const shapeClass = activeSign.fallbackShape === 'circle' ? 'rounded-full'
                                          : activeSign.fallbackShape === 'octagon' ? 'clip-octagon'
                                          : activeSign.fallbackShape === 'triangle' ? 'clip-triangle'
                                          : 'rounded-xl'
@@ -644,9 +694,9 @@ export default function RTOLearningCenter() {
                                          : activeSign.fallbackColor === 'blue' ? 'bg-[#007aff]'
                                          : activeSign.fallbackColor === 'yellow' ? 'bg-[#ffcc00]'
                                          : 'bg-[#34c759]'
-                                         
+
                         return (
-                          <div className={`w-32 h-32 ${shapeClass} ${colorClass} flex items-center justify-center border-4 border-white shadow-lg`}>
+                          <div className={`w-28 h-28 ${shapeClass} ${colorClass} flex items-center justify-center border-4 border-white shadow-sm`}>
                             <span className="text-white font-bold text-xs uppercase text-center px-2">{activeSign.name}</span>
                           </div>
                         )
@@ -654,7 +704,7 @@ export default function RTOLearningCenter() {
                     </div>
 
                     <div className="text-center">
-                      <span className="text-[10px] text-text-3 font-mono uppercase tracking-widest">{t.clickToFlip}</span>
+                      <span className="text-xs text-text-3 font-medium">{t.clickToFlip}</span>
                       <h4 className="text-lg font-bold text-text-1 font-display tracking-tight mt-1">
                         {ROAD_SIGNS_DATA[currentFlashIdx].name}
                       </h4>
@@ -662,9 +712,9 @@ export default function RTOLearningCenter() {
                   </div>
 
                   {/* CARD BACK CONTAINER */}
-                  <div 
-                    className="absolute inset-0 bg-surface border border-border rounded-3xl p-8 flex flex-col justify-between shadow-[0_16px_40px_rgba(0,0,0,0.6)]"
-                    style={{ 
+                  <div
+                    className="absolute inset-0 bg-surface border-2 border-primary/40 rounded-3xl p-7 flex flex-col justify-between shadow-flagship"
+                    style={{
                       backfaceVisibility: 'hidden',
                       transform: 'rotateY(180deg)'
                     }}
@@ -675,30 +725,33 @@ export default function RTOLearningCenter() {
                     </div>
 
                     <div className="flex-1 flex flex-col gap-4 justify-center mt-2">
-                      <div>
-                        <h6 className="text-[10px] font-mono text-text-3 uppercase tracking-wider">{t.conceptMeaning}</h6>
-                        <p className="text-sm text-text-1 font-body mt-1 leading-relaxed">{ROAD_SIGNS_DATA[currentFlashIdx].meaning}</p>
-                      </div>
-                      <div className="border-t border-border pt-4">
-                        <h6 className="text-[10px] font-mono text-accent uppercase tracking-wider">{t.safetySteps}</h6>
-                        <div className="mt-2 flex flex-col gap-2">
-                          {ROAD_SIGNS_DATA[currentFlashIdx].steps && ROAD_SIGNS_DATA[currentFlashIdx].steps.length > 0 ? (
-                            ROAD_SIGNS_DATA[currentFlashIdx].steps.map((step: string, sIdx: number) => (
-                              <div key={sIdx} className="flex gap-2 items-start text-xs text-text-2 font-body italic border-l border-l-accent pl-2.5 leading-relaxed">
-                                <span className="flex-shrink-0 text-accent font-bold">{sIdx + 1}.</span>
-                                <span>{step}</span>
+                      {(() => {
+                        const activeSign = ROAD_SIGNS_DATA[currentFlashIdx]
+                        const exp = getSignExplanation(activeSign.name, activeSign.category, activeSign.meaning, activeSign.rule)
+                        const stepsList = activeSign.steps && activeSign.steps.length > 0 ? activeSign.steps : exp.steps
+                        return (
+                          <>
+                            <div>
+                              <h6 className="text-xs font-semibold text-text-3 uppercase tracking-wider">{t.conceptMeaning}</h6>
+                              <p className="text-sm text-text-1 font-body mt-1 leading-relaxed">{exp.meaning}</p>
+                            </div>
+                            <div className="border-t border-border pt-4">
+                              <h6 className="text-xs font-semibold text-accent uppercase tracking-wider">{t.safetySteps}</h6>
+                              <div className="mt-2 flex flex-col gap-2">
+                                {stepsList.slice(0, 2).map((step: string, sIdx: number) => (
+                                  <div key={sIdx} className="flex gap-2 items-start text-xs text-text-2 font-body border-l-2 border-l-accent pl-2.5 leading-relaxed">
+                                    <span className="shrink-0 text-accent font-bold">{sIdx + 1}.</span>
+                                    <span>{step}</span>
+                                  </div>
+                                ))}
                               </div>
-                            ))
-                          ) : (
-                            <p className="text-xs text-text-2 font-body italic border-l border-l-accent pl-2.5 leading-relaxed">
-                              {ROAD_SIGNS_DATA[currentFlashIdx].rule}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                            </div>
+                          </>
+                        )
+                      })()}
                     </div>
 
-                    <div className="text-center text-[10px] text-text-3 font-mono border-t border-border pt-4">
+                    <div className="text-center text-xs text-text-3 border-t border-border pt-3">
                       {t.swipeHint}
                     </div>
                   </div>
@@ -721,7 +774,7 @@ export default function RTOLearningCenter() {
                 className="px-6 bg-surface border border-border text-text-2 hover:text-text-1 text-sm font-semibold rounded-full flex items-center gap-2 transition-all duration-300"
               >
                 <RotateCcw className="w-4 h-4" />
-                Flip
+                {t.flip}
               </button>
               <button 
                 onClick={() => handleFlashcardSwipe('right')}
@@ -740,68 +793,103 @@ export default function RTOLearningCenter() {
           <div className="mt-8 flex flex-col items-center pb-12">
             
             {!quizStarted ? (
-              <div className="w-full max-w-xl bg-surface border border-border rounded-3xl p-6 md:p-8 flex flex-col gap-6 text-center shadow-[0_16px_40px_rgba(0,0,0,0.6)]">
+              <div className="w-full max-w-xl bg-surface border border-border rounded-2xl p-6 md:p-8 flex flex-col gap-6 text-center shadow-app">
                 <div>
-                  <span className="text-xs font-mono uppercase tracking-widest text-primary">RTO Exam Simulator</span>
-                  <h3 className="text-2xl font-extrabold text-text-1 font-display tracking-tight mt-1 uppercase">
-                    RTO Mock Test
+                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">{t.howWorks}</span>
+                  <h3 className="text-2xl font-bold text-text-1 font-display tracking-tight mt-1">
+                    {t.mockExam}
                   </h3>
-                  <p className="text-xs text-text-2 mt-2 leading-relaxed">
-                    Test your knowledge of traffic signs, safety regulations, and driving rules. Get ready for your official RTO computer test.
+                  <p className="text-sm text-text-2 mt-2 leading-relaxed">
+                    {t.examIntro}
                   </p>
                 </div>
 
-                <div className="bg-void/50 border border-border/60 rounded-2xl p-5 text-left flex flex-col gap-3.5">
-                  <h4 className="text-xs font-mono font-bold text-accent uppercase tracking-wider font-mono">Exam Parameters</h4>
-                  <ul className="text-xs text-text-2 flex flex-col gap-2.5 font-body">
+                {/* Timed vs Practice Mode Toggle */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                  <button
+                    type="button"
+                    onClick={() => setIsTimedExam(true)}
+                    className={`p-4 rounded-xl border transition-colors ${
+                      isTimedExam ? 'bg-primary/10 border-primary text-text-1' : 'bg-void border-border text-text-2'
+                    }`}
+                  >
+                    <div className="text-sm font-bold">{t.timedTitle}</div>
+                    <div className="text-xs text-text-3 mt-1">{t.timedDesc}</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsTimedExam(false)}
+                    className={`p-4 rounded-xl border transition-colors ${
+                      !isTimedExam ? 'bg-primary/10 border-primary text-text-1' : 'bg-void border-border text-text-2'
+                    }`}
+                  >
+                    <div className="text-sm font-bold">{t.relaxedTitle}</div>
+                    <div className="text-xs text-text-3 mt-1">{t.relaxedDesc}</div>
+                  </button>
+                </div>
+
+                <div className="bg-void border border-border rounded-xl p-4 text-left flex flex-col gap-2">
+                  <ul className="text-xs sm:text-sm text-text-2 flex flex-col gap-2 font-body">
                     <li className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                      <span><strong>Total Questions:</strong> 15 (8 Signs, 7 Theory)</span>
+                      <span><strong>Questions:</strong> 15 (8 Road Signs + 7 Rules)</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                      <span><strong>Time Limit:</strong> 30 seconds per question</span>
+                      <span><strong>Pass Mark:</strong> 9 out of 15 correct (60%)</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                      <span><strong>Passing Score:</strong> 9 / 15 correct answers (60%)</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                      <span><strong>XP Reward:</strong> Earn +10 XP for every correct answer</span>
+                      <span><strong>Review:</strong> See all answers and explanations at the end</span>
                     </li>
                   </ul>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => {
                     resetQuizSession()
                     setQuizStarted(true)
                   }}
-                  className="w-full py-4 bg-primary hover:bg-primary/95 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300"
+                  className="w-full py-3.5 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition-colors"
                 >
                   <Play className="w-4 h-4" />
-                  Begin Exam
+                  <span>{isTimedExam ? t.startTimed : t.startRelaxed}</span>
                 </button>
               </div>
             ) : !quizFinished && activeQuestions.length > 0 ? (
-              <div className="w-full max-w-2xl bg-surface border border-border rounded-3xl p-6 md:p-8 flex flex-col gap-6 relative shadow-[0_16px_40px_rgba(0,0,0,0.6)]">
+              <div className="w-full max-w-2xl bg-surface border border-border rounded-2xl p-6 md:p-8 flex flex-col gap-6 relative shadow-app">
                 
                 {/* Selection frame */}
                 {isAnswered && (
-                  <div className="absolute inset-0 z-0 pointer-events-none transition-opacity duration-300 border-2 border-primary bg-primary/5 rounded-3xl" />
+                  <div className="absolute inset-0 z-0 pointer-events-none transition-opacity duration-300 border-2 border-primary bg-primary/5 rounded-2xl" />
                 )}
 
                 {/* Header question and clock */}
-                <div className="relative z-10 flex justify-between items-center text-xs font-mono text-text-3 border-b border-border pb-4">
+                <div className="relative z-10 flex justify-between items-center text-xs sm:text-sm font-mono text-text-2 border-b border-border pb-4 gap-2">
                   <span>{t.question} {quizIdx + 1} {t.of} {activeQuestions.length}</span>
                   
-                  {/* requestAnimationFrame Clock HUD */}
-                  <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${
-                    timeLeft < 5 ? 'border-danger/30 text-danger bg-danger/5 animate-pulse' : 'border-border text-text-2'
-                  }`}>
-                    <Clock className="w-3.5 h-3.5" />
-                    <span className="font-bold">{timeLeft} {t.remaining}</span>
+                  <div className="flex items-center gap-2">
+                    {isTimedExam ? (
+                      <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${
+                        timeLeft < 5 ? 'border-danger/40 text-danger bg-danger/10' : 'border-border text-text-2'
+                      }`}>
+                        <Clock className="w-3.5 h-3.5" />
+                        <span className="font-bold">{timeLeft} {t.remaining}</span>
+                      </div>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-full border border-border text-xs text-text-3">{t.noTimer}</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopQuestionTimer()
+                        setQuizStarted(false)
+                      }}
+                      className="px-2.5 py-1 rounded-lg border border-border text-xs font-sans font-semibold text-text-2 hover:text-text-1"
+                    >
+                      {t.quitBtn}
+                    </button>
                   </div>
                 </div>
 
@@ -809,13 +897,13 @@ export default function RTOLearningCenter() {
                 <div className="relative z-10 flex flex-col items-center gap-5 mt-2">
                   
                   {/* Sign image — shown only for sign-identify questions */}
-                  {(activeQuestions[quizIdx] as any).signImage && (
-                    <div className="w-[120px] h-[120px] flex items-center justify-center bg-void/50 border border-border/60 rounded-2xl p-3 drop-shadow-[0_4px_20px_rgba(0,0,0,0.4)] relative">
+                  {activeQuestions[quizIdx].signImage && (
+                    <div className="w-[128px] h-[128px] flex items-center justify-center bg-white border border-slate-200 rounded-2xl p-3 relative shadow-sm">
                       <Image
-                        src={(activeQuestions[quizIdx] as any).signImage}
+                        src={activeQuestions[quizIdx].signImage as string}
                         alt="Road sign"
                         fill
-                        className="object-contain p-2"
+                        className="object-contain p-2.5"
                       />
                     </div>
                   )}
@@ -823,7 +911,7 @@ export default function RTOLearningCenter() {
                   {/* Question wording */}
                   <div className="w-full text-center md:text-left">
                     <span className="text-xs font-mono uppercase tracking-widest text-primary">
-                      {(activeQuestions[quizIdx] as any).signImage ? 'Road Sign Identification' : t.regulationCode}
+                      {activeQuestions[quizIdx].signImage ? t.signIdLabel : t.regulationCode}
                     </span>
                     <h3 className="text-lg md:text-xl font-bold text-text-1 font-display mt-1 leading-snug">
                       {activeQuestions[quizIdx].question}
@@ -868,87 +956,114 @@ export default function RTOLearningCenter() {
                 </div>
               </div>
             ) : quizFinished ? (
-              // Quiz Finished End Screen with RAW SVG Radar spider chart
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="w-full max-w-4xl bg-surface border border-border rounded-3xl p-6 md:p-10 flex flex-col md:flex-row gap-10 items-center shadow-[0_24px_50px_rgba(0,0,0,0.8)]"
-              >
-                {/* Left Area: Score log metrics (Moved to top on mobile) */}
-                <div className="w-full md:w-1/2 flex flex-col gap-6">
-                  <div>
-                    <span className="text-xs font-mono uppercase tracking-widest text-primary">Simulation Completed</span>
-                    <h3 className="text-3xl md:text-4xl font-extrabold text-text-1 font-display tracking-tight mt-1 leading-snug">
-                      Mock RTO Assessment
-                    </h3>
-                  </div>
-
-                  {/* PASS / FAIL BANNER */}
-                  <div className={`w-full p-4 rounded-2xl flex items-center gap-4 ${quizScore >= 9 ? 'bg-emerald-500/10 border border-emerald-500/30' : 'bg-rose-500/10 border border-rose-500/30'}`}>
-                    <div className={`w-12 h-12 rounded-full flex flex-shrink-0 items-center justify-center ${quizScore >= 9 ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'}`}>
-                      {quizScore >= 9 ? <Check className="w-6 h-6" /> : <XIcon className="w-6 h-6" />}
-                    </div>
+              <div className="w-full max-w-4xl bg-surface border border-border rounded-2xl p-6 md:p-8 flex flex-col gap-8 shadow-app">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                  <div className="flex flex-col gap-5">
                     <div>
-                      <h4 className={`text-xl font-bold font-display uppercase tracking-widest ${quizScore >= 9 ? 'text-emerald-500' : 'text-rose-500'}`}>
-                        {quizScore >= 9 ? 'EXAM PASSED' : 'EXAM FAILED'}
-                      </h4>
-                      <p className="text-sm font-medium text-text-2">
-                        {quizScore >= 9 ? 'Congratulations! You meet the RTO standard.' : 'You need at least 9 correct to pass.'}
-                      </p>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-primary">{t.resultSummary}</span>
+                      <h3 className="text-2xl sm:text-3xl font-bold text-text-1 font-display tracking-tight mt-1">
+                        {t.mockExam}
+                      </h3>
+                    </div>
+
+                    <div className={`w-full p-4 rounded-xl flex items-center gap-3.5 border ${quizScore >= 9 ? 'bg-success/10 border-success/30' : 'bg-danger/10 border-danger/30'}`}>
+                      <div className={`w-11 h-11 rounded-full flex shrink-0 items-center justify-center ${quizScore >= 9 ? 'bg-success/20 text-success' : 'bg-danger/20 text-danger'}`}>
+                        {quizScore >= 9 ? <Check className="w-5 h-5" /> : <XIcon className="w-5 h-5" />}
+                      </div>
+                      <div>
+                        <h4 className={`text-lg font-bold font-display ${quizScore >= 9 ? 'text-success' : 'text-danger'}`}>
+                          {quizScore >= 9 ? t.passedTitle : t.failedTitle}
+                        </h4>
+                        <p className="text-xs sm:text-sm text-text-2">
+                          {quizScore >= 9 ? t.passedDesc : t.failedDesc}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-void border border-border p-4 rounded-xl">
+                        <span className="text-xs text-text-3 font-medium">{t.totalAccuracy}</span>
+                        <div className="text-2xl font-bold text-success mt-1 font-mono">
+                          {Math.round((quizScore / activeQuestions.length) * 100)}%
+                        </div>
+                      </div>
+                      <div className="bg-void border border-border p-4 rounded-xl">
+                        <span className="text-xs text-text-3 font-medium">{t.correctSigns}</span>
+                        <div className="text-2xl font-bold text-primary mt-1 font-mono">
+                          {quizScore} <span className="text-xs text-text-3">/ {activeQuestions.length}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          resetQuizSession()
+                          setQuizStarted(true)
+                        }}
+                        className="flex-1 py-3 bg-surface-2 hover:bg-border/50 border border-border text-text-1 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                        <span>{t.retakeExam}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveMode('learn')}
+                        className="flex-1 py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <span>{t.studyMaterials}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-void/50 border border-border p-4 rounded-2xl flex flex-col justify-between">
-                      <span className="text-[10px] font-mono text-text-3 uppercase">{t.totalAccuracy}</span>
-                      <span className="text-3xl font-extrabold text-success mt-2">
-                        {Math.round((quizScore / activeQuestions.length) * 100)}%
-                      </span>
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold text-text-2 uppercase tracking-wider mb-3">{t.topicBreakdown}</span>
+                    <div className="bg-void border border-border p-5 rounded-2xl">
+                      {renderTopicProgressbars()}
                     </div>
-                    <div className="bg-void/50 border border-border p-4 rounded-2xl flex flex-col justify-between">
-                      <span className="text-[10px] font-mono text-text-3 uppercase">{t.correctSigns}</span>
-                      <span className="text-3xl font-extrabold text-primary mt-2">
-                        {quizScore} <span className="text-xs text-text-3">/ {activeQuestions.length}</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="bg-void/30 border border-border p-5 rounded-2xl flex flex-col gap-1.5">
-                    <h5 className="text-sm font-bold text-text-2 uppercase font-display tracking-tight">{t.dashboardInsight}</h5>
-                    <p className="text-sm text-text-3 leading-relaxed font-body">
-                      Your response matrices suggest high mastery on standard Signs and Rules, with minor road sign gaps flagged under &quot;Laws&quot; topics. Reviewing concept flashcards is suggested.
-                    </p>
-                  </div>
-
-                  <div className="flex gap-4">
-                    <button
-                      onClick={() => {
-                        resetQuizSession()
-                        setQuizStarted(true)
-                      }}
-                      className="flex-1 py-3 bg-void/80 hover:bg-white/[0.03] border border-border text-text-2 hover:text-text-1 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-all duration-300"
-                    >
-                      <RotateCcw className="w-4 h-4" />
-                      Retake Exam
-                    </button>
-                    <button
-                      onClick={() => setActiveMode('learn')}
-                      className="flex-1 py-3 bg-primary hover:bg-primary/95 text-white font-bold text-sm rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 flex items-center justify-center gap-1.5 transition-all duration-300"
-                    >
-                      <span>{t.studyMaterials}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
 
-                {/* Right Area: Score log metrics (Moved to bottom on mobile) */}
-                <div className="w-full md:w-1/2 flex flex-col w-full">
-                  <span className="text-xs font-bold font-mono text-accent uppercase tracking-widest mb-3 text-center">Topic Progress Bars</span>
-                  <div className="bg-surface border border-border/80 p-6 rounded-3xl w-full shadow-inner flex flex-col justify-center">
-                    {renderTopicProgressbars()}
+                {/* Clear Answer Review for Missed Questions */}
+                <div className="border-t border-border pt-6">
+                  <h4 className="font-display text-lg font-bold text-text-1 mb-3">{t.reviewAnswers}</h4>
+                  <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+                    {activeQuestions.map((q, idx) => {
+                      const picked = userAnswers[idx]
+                      const isRight = picked === q.correctIndex
+                      return (
+                        <div
+                          key={q.id || idx}
+                          className={`p-4 rounded-xl border text-sm ${
+                            isRight ? 'bg-success/5 border-success/25' : 'bg-danger/5 border-danger/25'
+                          }`}
+                        >
+                          <div className="font-semibold text-text-1 mb-1">
+                            {idx + 1}. {q.question}
+                          </div>
+                          <div className="text-xs text-text-2">
+                            {t.yourAnswer}{' '}
+                            <span className={isRight ? 'text-success font-semibold' : 'text-danger font-semibold'}>
+                              {picked !== undefined && picked >= 0 ? q.options[picked] : t.timedOut}
+                            </span>
+                            {!isRight && (
+                              <>
+                                {' • '}{t.correctAnswer}{' '}
+                                <span className="text-success font-semibold">{q.options[q.correctIndex]}</span>
+                              </>
+                            )}
+                          </div>
+                          {q.explanation && (
+                            <p className="text-xs text-text-2 mt-1.5">{q.explanation}</p>
+                          )}
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ) : null}
           </div>
         )}

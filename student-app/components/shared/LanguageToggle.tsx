@@ -18,10 +18,11 @@ export function LanguageToggle({ dropdownDirection = 'up' }: { dropdownDirection
   const currentLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0]
 
   return (
-    <div className="relative">
+    <div className="relative shrink-0">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 md:px-3 md:py-2 rounded-full bg-surface border border-border shadow-sm hover:border-primary transition-colors duration-300 flex items-center justify-center text-text-2 hover:text-text-1 gap-1.5 md:gap-2 group"
+        className="h-10 w-10 md:w-auto md:px-3 rounded-full bg-surface border border-border shadow-sm hover:border-primary transition-colors duration-300 flex items-center justify-center text-text-2 hover:text-text-1 gap-1.5 md:gap-2 whitespace-nowrap shrink-0 group"
         aria-label="Select Language"
       >
         <Globe className="w-4 h-4 text-primary group-hover:drop-shadow-[0_0_8px_rgba(99,102,241,0.6)] transition-all" />

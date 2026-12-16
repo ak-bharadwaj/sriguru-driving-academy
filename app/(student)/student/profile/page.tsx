@@ -76,23 +76,19 @@ export default async function ProfilePage() {
       {/* -----------------------------
           BLUE CURVED HEADER
           ----------------------------- */}
-      <div className="bg-[rgb(var(--color-primary))] rounded-b-[40px] pt-12 pb-32 px-6 relative overflow-hidden text-white shadow-md">
-        {/* Decorative background curves */}
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-white/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/3" />
-        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-white/5 rounded-full blur-3xl transform -translate-x-1/3 translate-y-1/3" />
-        
+      <div className="bg-[rgb(var(--color-primary))] rounded-b-[40px] pt-10 pb-32 px-6 relative overflow-hidden text-white shadow-md">
         <div className="max-w-md mx-auto relative z-10">
           
           {/* Top Bar (Relative with high z-index so dropdowns render above Avatar) */}
           <div className="flex justify-between items-center mb-8 relative z-50">
-            <Link href="/student/dashboard" className="p-2 hover:bg-white/10 rounded-xl transition">
+            <Link href="/student/dashboard" aria-label="Back to dashboard" className="p-2 hover:bg-white/10 rounded-xl transition">
               <ArrowLeft className="w-6 h-6 text-white" />
             </Link>
             <h1 className="text-lg font-bold font-display">{t.settings}</h1>
-            <div className="flex items-center gap-1.5 p-1 bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl shadow-lg">
+            <div className="flex items-center gap-1.5 p-1 bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl shadow-lg">
               <ThemeToggle />
               <LanguageToggle dropdownDirection="down" />
-              <Link href="/student/notifications" className="p-2 hover:bg-white/20 rounded-xl transition cursor-pointer flex items-center justify-center">
+              <Link href="/student/notifications" aria-label="Notifications" className="p-2 hover:bg-white/20 rounded-xl transition cursor-pointer flex items-center justify-center">
                 <Bell className="w-5 h-5 text-white" />
               </Link>
             </div>

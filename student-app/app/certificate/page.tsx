@@ -68,28 +68,25 @@ export default function CertificatePage() {
   }
 
   return (
-    <div className="min-h-screen bg-void text-text-1 font-body p-6 lg:p-12 relative flex flex-col items-center justify-center overflow-x-hidden pt-24 pb-32">
-      {/* Background ambient glows */}
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-accent/10 rounded-full blur-[140px] pointer-events-none" />
-
+    <div className="min-h-screen bg-void text-text-1 font-body px-4 sm:px-6 pt-8 pb-28 lg:p-12 relative flex flex-col items-center justify-center overflow-x-hidden">
       {/* Header text */}
-      <div className="text-center mb-12 relative z-10 max-w-2xl mx-auto">
-        <span className="text-xs font-mono uppercase tracking-widest text-primary font-bold mb-3 block">Milestone Reached</span>
-        <h1 className="text-4xl md:text-5xl font-extrabold text-text-1 font-display tracking-tight uppercase">
+      <div className="text-center mb-10 relative z-10 max-w-2xl mx-auto">
+        <span className="text-xs font-mono uppercase tracking-widest text-primary font-bold mb-3 block">Course Completed</span>
+        <h1 className="text-3xl md:text-5xl font-extrabold text-text-1 font-display tracking-tight uppercase">
           Congratulations!
         </h1>
-        <p className="text-text-2 mt-4">
-          You have successfully completed the theoretical and practical driving curriculum. Your official Certificate of Completion is ready to be downloaded.
+        <p className="text-text-2 mt-3">
+          You have completed the driving theory and practical lessons. Your Certificate of Completion is ready to download.
         </p>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-4 mb-16 relative z-10">
+      <div className="flex flex-wrap justify-center gap-4 mb-14 relative z-10">
         <button 
+          type="button"
           onClick={handleDownload}
           disabled={isDownloading}
-          className="flex items-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-50 text-white px-8 py-4 rounded-xl font-bold transition-all shadow-[0_0_30px_rgba(56,189,248,0.4)] hover:shadow-[0_0_40px_rgba(56,189,248,0.6)]"
+          className="flex items-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-50 text-white px-7 py-3.5 min-h-[48px] rounded-xl font-bold transition-all shadow-flagship"
         >
           {isDownloading ? (
             <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -99,7 +96,7 @@ export default function CertificatePage() {
           {isDownloading ? 'Generating PDF...' : 'Download Certificate'}
         </button>
         
-        <button className="flex items-center gap-2 bg-surface border border-border hover:bg-white/5 text-text-1 px-6 py-4 rounded-xl font-bold transition-all">
+        <button type="button" className="flex items-center gap-2 bg-surface border border-border hover:bg-surface-2 text-text-1 px-6 py-3.5 min-h-[48px] rounded-xl font-bold transition-all shadow-flagship">
           <Share2 className="w-5 h-5" />
           Share Achievement
         </button>

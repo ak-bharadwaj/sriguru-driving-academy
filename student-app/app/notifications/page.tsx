@@ -1,4 +1,4 @@
-import React from 'react'
+﻿import React from 'react'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -75,13 +75,7 @@ export default async function NotificationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-void font-body text-text-1 pb-28 relative overflow-x-hidden pt-12">
-      
-      {/* -----------------------------
-          BACKGROUND EFFECTS
-          ----------------------------- */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen bg-void font-body text-text-1 pb-28 relative overflow-x-hidden pt-8 md:pt-12">
 
       {/* -----------------------------
           HEADER BAR
@@ -96,7 +90,7 @@ export default async function NotificationsPage() {
           </div>
         </div>
 
-        <h1 className="text-3xl font-extrabold font-display text-white tracking-tight">Notifications</h1>
+        <h1 className="text-3xl font-extrabold font-display text-text-1 tracking-tight">Notifications</h1>
         <p className="text-text-3 text-sm mt-1">Stay updated on your learning journey.</p>
       </div>
 
@@ -130,8 +124,8 @@ export default async function NotificationsPage() {
           return (
             <div 
               key={notif.id} 
-              className={`relative p-5 rounded-2xl border flex gap-4 transition-all hover:bg-surface/80 ${
-                notif.isRead ? 'bg-void border-border opacity-70' : 'bg-surface border-border shadow-lg shadow-black/20'
+              className={`relative p-5 rounded-2xl border flex gap-4 transition-all hover:bg-surface-2 ${
+                notif.isRead ? 'bg-void border-border opacity-75' : 'bg-surface border-border shadow-flagship'
               }`}
             >
               {/* Unread indicator */}
@@ -145,7 +139,7 @@ export default async function NotificationsPage() {
 
               <div className="flex-1 flex flex-col justify-center">
                 <div className="flex justify-between items-start gap-2">
-                  <h3 className={`font-bold text-sm md:text-base ${notif.isRead ? 'text-text-2' : 'text-white'}`}>
+                  <h3 className={`font-bold text-sm md:text-base ${notif.isRead ? 'text-text-2' : 'text-text-1'}`}>
                     {notif.title}
                   </h3>
                   <span className="text-[10px] text-text-3 font-mono shrink-0 pt-1">

@@ -47,31 +47,34 @@ export const StreakReminder: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 100 }}
           transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-          className="fixed bottom-6 left-6 right-6 md:left-auto md:right-1/2 md:translate-x-1/2 z-[9999] max-w-lg w-full bg-accent border border-accent/20 text-void p-3.5 rounded-2xl shadow-[0_20px_40px_rgba(245,158,11,0.25)] flex items-center justify-between gap-4 font-body"
+          className="fixed bottom-24 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-[450] max-w-md bg-surface/95 backdrop-blur-xl border border-accent/40 text-text-1 p-3.5 rounded-2xl shadow-glass flex items-center justify-between gap-3 font-body"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-void/10 flex items-center justify-center flex-shrink-0 animate-pulse">
-              <Flame className="w-5.5 h-5.5 text-void fill-current" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-accent/15 text-accent flex items-center justify-center shrink-0">
+              <Flame className="w-5 h-5 fill-current" />
             </div>
-            <div className="flex flex-col text-left">
-              <span className="text-[9px] font-mono uppercase tracking-widest opacity-60 leading-none font-bold">Streak At Risk</span>
-              <h4 className="text-xs font-bold mt-1 text-void leading-tight">
-                Your {streakDays}-day streak ends in {hoursLeft}h — complete a lesson to keep it!
+            <div className="flex flex-col text-left min-w-0">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-accent leading-none">Streak Reminder</span>
+              <h4 className="text-xs font-semibold mt-1 text-text-1 leading-snug">
+                {streakDays}-day streak ends in {hoursLeft}h — complete a lesson!
               </h4>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
+              type="button"
               onClick={() => window.location.href = '/learn'}
-              className="px-3 py-1.5 bg-void hover:bg-void/90 text-accent font-bold text-[10px] rounded-lg flex items-center gap-1 transition-all duration-200"
+              className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-white font-semibold text-xs rounded-xl flex items-center gap-1 transition-colors"
             >
-              Learn
+              <span>Learn</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
+              type="button"
+              aria-label="Dismiss streak reminder"
               onClick={handleDismiss}
-              className="p-1.5 hover:bg-void/10 rounded-lg text-void transition-all duration-200"
+              className="p-1.5 hover:bg-surface-2 rounded-lg text-text-3 hover:text-text-1 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>

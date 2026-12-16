@@ -90,7 +90,7 @@ export default function SchedulePage() {
     return (
       <div className="min-h-screen bg-void flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full border-4 border-slate-800 border-t-primary animate-spin" />
+          <div className="w-12 h-12 rounded-full border-4 border-border border-t-primary animate-spin" />
           <span className="text-xs font-mono uppercase tracking-widest text-primary">Loading Schedule...</span>
         </div>
       </div>

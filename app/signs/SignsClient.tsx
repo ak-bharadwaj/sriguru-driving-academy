@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react'
 import { Search, ShieldAlert, TriangleAlert, Info, ArrowLeft, X, CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
 import { useLanguageStore } from '@/store/languageStore'
+import { getSignExplanation } from '@/lib/data/sign-explanations'
 
 export interface SignEntry {
   id: string
@@ -222,46 +223,54 @@ export default function SignsClient({ signs }: SignsClientProps) {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {filtered.map((sign) => (
-              <button
-                key={sign.id}
-                type="button"
-                onClick={() => setSelectedSign(sign)}
-                className="group bg-surface border border-border hover:border-primary/50 rounded-2xl p-4 flex flex-col items-center text-center justify-between gap-3 shadow-flagship hover:shadow-flagship-hover transition-all duration-200 ease-spring hover:-translate-y-0.5 active:scale-[0.98]"
-              >
-                <div className="w-full flex justify-start">
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                      sign.category === 'MANDATORY'
-                        ? 'bg-danger/10 text-danger'
-                        : sign.category === 'WARNING'
-                        ? 'bg-accent/10 text-accent'
-                        : 'bg-primary/10 text-primary'
-                    }`}
-                  >
-                    {sign.category === 'MANDATORY' && <ShieldAlert className="w-3 h-3" />}
-                    {sign.category === 'WARNING' && <TriangleAlert className="w-3 h-3" />}
-                    {sign.category === 'INFORMATORY' && <Info className="w-3 h-3" />}
-                    {t.categories[sign.category].label.split(' ')[0]}
-                  </span>
-                </div>
+            {filtered.map((sign) => {
+              const cardExp = getSignExplanation(sign.name, sign.category)
+              return (
+                <button
+                  key={sign.id}
+                  type="button"
+                  onClick={() => setSelectedSign(sign)}
+                  className="group bg-surface border border-border hover:border-primary/50 rounded-2xl p-4 flex flex-col items-center text-center justify-between gap-2.5 shadow-flagship hover:shadow-flagship-hover transition-all duration-200 ease-spring hover:-translate-y-0.5 active:scale-[0.98]"
+                >
+                  <div className="w-full flex justify-start">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                        sign.category === 'MANDATORY'
+                          ? 'bg-danger/10 text-danger'
+                          : sign.category === 'WARNING'
+                          ? 'bg-accent/10 text-accent'
+                          : 'bg-primary/10 text-primary'
+                      }`}
+                    >
+                      {sign.category === 'MANDATORY' && <ShieldAlert className="w-3 h-3" />}
+                      {sign.category === 'WARNING' && <TriangleAlert className="w-3 h-3" />}
+                      {sign.category === 'INFORMATORY' && <Info className="w-3 h-3" />}
+                      {t.categories[sign.category].label.split(' ')[0]}
+                    </span>
+                  </div>
 
-                <div className="w-24 h-24 rounded-2xl bg-white p-2.5 flex items-center justify-center border border-slate-200 group-hover:scale-105 transition-transform duration-200">
-                  <img
-                    src={sign.src}
-                    alt={sign.name}
-                    width={80}
-                    height={80}
-                    loading="lazy"
-                    className="w-20 h-20 object-contain"
-                  />
-                </div>
+                  <div className="w-24 h-24 rounded-2xl bg-white p-2.5 flex items-center justify-center border border-slate-200 group-hover:scale-105 transition-transform duration-200">
+                    <img
+                      src={sign.src}
+                      alt={sign.name}
+                      width={80}
+                      height={80}
+                      loading="lazy"
+                      className="w-20 h-20 object-contain"
+                    />
+                  </div>
 
-                <p className="text-xs sm:text-sm font-semibold text-text-1 leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                  {sign.name}
-                </p>
-              </button>
-            ))}
+                  <div className="w-full flex flex-col gap-1">
+                    <p className="text-xs sm:text-sm font-bold text-text-1 leading-snug line-clamp-1 group-hover:text-primary transition-colors">
+                      {sign.name}
+                    </p>
+                    <p className="text-[11px] text-text-2 leading-snug line-clamp-2">
+                      {cardExp.meaning}
+                    </p>
+                  </div>
+                </button>
+              )
+            })}
           </div>
         )}
       </div>
@@ -304,12 +313,29 @@ export default function SignsClient({ signs }: SignsClientProps) {
               <img src={selectedSign.src} alt={selectedSign.name} className="w-full h-full object-contain" />
             </div>
 
-            <h2 id="sign-modal-title" className="font-display text-2xl font-bold text-text-1 mb-2">
+            <h2 id="sign-modal-title" className="font-display text-2xl font-bold text-text-1 mb-3">
               {selectedSign.name}
             </h2>
-            <p className="text-sm text-text-2 leading-relaxed mb-6">
-              {t.categories[selectedSign.category].ruleTip}
-            </p>
+
+            {(() => {
+              const detailExp = getSignExplanation(selectedSign.name, selectedSign.category)
+              return (
+                <div className="text-left flex flex-col gap-3 mb-6">
+                  <div className="p-3.5 rounded-2xl bg-void border border-border">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-primary block mb-1">
+                      What This Sign Means
+                    </span>
+                    <p className="text-sm text-text-1 leading-relaxed">{detailExp.meaning}</p>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-accent/10 border border-accent/25">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-accent block mb-1">
+                      What You Must Do
+                    </span>
+                    <p className="text-sm text-text-1 leading-relaxed">{detailExp.action}</p>
+                  </div>
+                </div>
+              )
+            })()}
 
             <div className="flex gap-3">
               <button

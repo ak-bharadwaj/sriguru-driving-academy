@@ -28,7 +28,7 @@ const PAGE_DICT = {
     acqHub: "Acquisition Hub",
     academyTitle: "Academy Learning Center",
     academyDesc: "Toggle between theory study and active practical driving simulations.",
-    studentCadet: "Student Cadet:",
+    studentCadet: "Learner:",
     level: "LEVEL",
     practicalTraining: "Practical Training",
     rtoMaterial: "RTO Material",
@@ -86,7 +86,7 @@ const PAGE_DICT = {
     acqHub: "अधिग्रहण केंद्र",
     academyTitle: "अकादमी शिक्षण केंद्र",
     academyDesc: "सिद्धांत अध्ययन और सक्रिय व्यावहारिक ड्राइविंग सिमुलेशन के बीच टॉगल करें।",
-    studentCadet: "छात्र कैडेट:",
+    studentCadet: "शिक्षार्थी:",
     level: "स्तर",
     practicalTraining: "व्यावहारिक प्रशिक्षण",
     rtoMaterial: "RTO परीक्षण सामग्री",
@@ -144,7 +144,7 @@ const PAGE_DICT = {
     acqHub: "అక్విజిషన్ హబ్",
     academyTitle: "అకాడమీ లెర్నింగ్ సెంటర్",
     academyDesc: "థియరీ అధ్యయనాలు మరియు యాక్టివ్ ప్రాక్టికల్ డ్రైవింగ్ సిమ్యులేషన్స్ మధ్య టోగుల్ చేయండి.",
-    studentCadet: "విద్యార్థి క్యాడెట్:",
+    studentCadet: "విద్యార్థి:",
     level: "స్థాయి",
     practicalTraining: "ప్రాక్టికల్ శిక్షణ",
     rtoMaterial: "RTO పరీక్ష మెటీరియల్",
@@ -265,9 +265,9 @@ interface LearningCardData {
   phase: string
   xpReward: number
   steps: string[] | string
-  commonMistakes: string
+  commonMistakes: string | string[]
   instructorTips: string
-  safetyWarnings: string
+  safetyWarnings: string | string[]
   quizQuestion?: string
   quizOptions?: string[] | string
   quizAnswer?: string
@@ -376,8 +376,9 @@ export default function StudentLearnPortal() {
   }, [])
 
   const handleMasterSkill = (card: LearningCardData) => {
-    if (!completedIds.includes(card.id)) {
-      const next = [...completedIds, card.id]
+    const cardKey = card.id || card.slug
+    if (!completedIds.includes(cardKey)) {
+      const next = [...completedIds, cardKey]
       setCompletedIds(next)
       localStorage.setItem('completed_skills', JSON.stringify(next))
       addXP(card.xpReward)
@@ -454,10 +455,17 @@ export default function StudentLearnPortal() {
       }
     }
 
+    const commonMistakesText = Array.isArray(card.commonMistakes)
+      ? card.commonMistakes.join(' • ')
+      : card.commonMistakes || 'None reported.'
+    const safetyWarningText = Array.isArray(card.safetyWarnings)
+      ? card.safetyWarnings.join(' • ')
+      : card.safetyWarnings || 'Proceed with standard caution.'
+
     return {
       steps: stepsArray,
-      commonMistakes: card.commonMistakes || 'None reported.',
-      safetyWarning: card.safetyWarnings || 'Proceed with standard caution.',
+      commonMistakes: commonMistakesText,
+      safetyWarning: safetyWarningText,
       instructorTip: card.instructorTips || 'Follow mirror checklist.',
       quizOptions: optionsArray
     }
@@ -620,7 +628,7 @@ export default function StudentLearnPortal() {
                 {/* Main Skills Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
                   {cards.map((card) => {
-                    const isCompleted = completedIds.includes(card.id)
+                    const isCompleted = completedIds.includes(card.id || card.slug)
                     const hasSim = ['parallel-parking', 'reverse-parking', 'vehicle-startup', 'steering-control', 'clutch-control', 'highway-merging', 'three-point-turn', 'emergency-braking', 'roundabout', 'night-driving'].includes(card.slug)
 
                     return (
@@ -923,7 +931,7 @@ export default function StudentLearnPortal() {
       <AnimatePresence>
         {selectedCard && (() => {
           const parsed = parseCardContent(selectedCard)
-          const isCompleted = completedIds.includes(selectedCard.id)
+          const isCompleted = completedIds.includes(selectedCard.id || selectedCard.slug)
           const hasSim = ['parallel-parking', 'reverse-parking', 'vehicle-startup', 'steering-control', 'clutch-control', 'highway-merging', 'three-point-turn', 'emergency-braking', 'roundabout', 'night-driving'].includes(selectedCard.slug)
           
           return (

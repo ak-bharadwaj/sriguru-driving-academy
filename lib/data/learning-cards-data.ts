@@ -3,6 +3,7 @@
 // This saves ~10 Neon queries per student visit.
 
 export interface LearningCardData {
+  id?: string
   slug: string
   title: string
   category: string
@@ -20,6 +21,7 @@ export interface LearningCardData {
 
 export const LEARNING_CARDS: LearningCardData[] = [
   {
+    id: 'vehicle-startup',
     slug: 'vehicle-startup',
     title: 'Vehicle Startup Process',
     category: 'basics',
@@ -35,6 +37,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: 'Neutral'
   },
   {
+    id: 'steering-control',
     slug: 'steering-control',
     title: 'Steering Control Mastery',
     category: 'control',
@@ -50,6 +53,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: '9 and 3'
   },
   {
+    id: 'clutch-control',
     slug: 'clutch-control',
     title: 'Clutch Friction Point Control',
     category: 'control',
@@ -65,6 +69,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: 'Pressing clutch halfway down constantly'
   },
   {
+    id: 'parallel-parking',
     slug: 'parallel-parking',
     title: 'Parallel Parking Alignment',
     category: 'parking',
@@ -80,6 +85,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: '45 degrees'
   },
   {
+    id: 'highway-merging',
     slug: 'highway-merging',
     title: 'Highway Lane Merging',
     category: 'highway',
@@ -95,6 +101,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: 'Match freeway speed flow'
   },
   {
+    id: 'reverse-parking',
     slug: 'reverse-parking',
     title: 'Reverse Bay Parking',
     category: 'parking',
@@ -120,6 +127,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: 'When side mirror aligns with bay line'
   },
   {
+    id: 'three-point-turn',
     slug: 'three-point-turn',
     title: 'Three-Point Turn',
     category: 'advanced',
@@ -135,6 +143,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: 'Checking traffic in all directions'
   },
   {
+    id: 'emergency-braking',
     slug: 'emergency-braking',
     title: 'Emergency Braking',
     category: 'emergencies',
@@ -150,6 +159,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: 'Apply firm and steady pressure'
   },
   {
+    id: 'roundabout',
     slug: 'roundabout',
     title: 'Roundabout Navigation',
     category: 'advanced',
@@ -165,6 +175,7 @@ export const LEARNING_CARDS: LearningCardData[] = [
     quizAnswer: 'Vehicles already in the roundabout'
   },
   {
+    id: 'night-driving',
     slug: 'night-driving',
     title: 'Night Driving',
     category: 'advanced',
@@ -173,10 +184,10 @@ export const LEARNING_CARDS: LearningCardData[] = [
     orderIndex: 10,
     steps: ['Turn on headlights', 'Dim dashboard lights', 'Keep eyes moving to avoid glare', 'Increase following distance'],
     commonMistakes: ['Staring directly at oncoming headlights', 'Overdriving your headlights'],
-    instructorTips: ['Look towards the right edge of the road if blinded'],
+    instructorTips: ['Look towards the left edge of the road if blinded'],
     safetyWarnings: ['Never drive with parking lights only'],
     quizQuestion: 'What should you do if an oncoming vehicle has high beams on?',
-    quizOptions: ['Flash your high beams', 'Stare at their lights', 'Look toward the right edge of your lane', 'Speed up'],
-    quizAnswer: 'Look toward the right edge of your lane'
+    quizOptions: ['Flash your high beams', 'Stare at their lights', 'Look toward the left edge of your lane', 'Speed up'],
+    quizAnswer: 'Look toward the left edge of your lane'
   }
 ]

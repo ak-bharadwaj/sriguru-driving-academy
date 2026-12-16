@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   server: {
     // Points directly to your production Vercel deployment
     url: 'https://srigururto.vercel.app',
-    cleartext: true
+    cleartext: false
   },
   plugins: {
     GoogleSignIn: {

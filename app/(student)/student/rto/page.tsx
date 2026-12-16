@@ -23,6 +23,7 @@ import { SignCard } from '@/components/student/SignCard'
 import { useXPStore } from '@/lib/stores/xp-store'
 
 import { QuizQuestionItem, ROAD_SIGNS_DATA, QUIZ_QUESTIONS } from '@/lib/data/rto-data'
+import { getSignExplanation } from '@/lib/data/sign-explanations'
 import { useLanguageStore } from '@/store/languageStore'
 
 const PAGE_DICT = {
@@ -724,27 +725,30 @@ export default function RTOLearningCenter() {
                     </div>
 
                     <div className="flex-1 flex flex-col gap-4 justify-center mt-2">
-                      <div>
-                        <h6 className="text-xs font-semibold text-text-3 uppercase tracking-wider">{t.conceptMeaning}</h6>
-                        <p className="text-sm text-text-1 font-body mt-1 leading-relaxed">{ROAD_SIGNS_DATA[currentFlashIdx].meaning}</p>
-                      </div>
-                      <div className="border-t border-border pt-4">
-                        <h6 className="text-xs font-semibold text-accent uppercase tracking-wider">{t.safetySteps}</h6>
-                        <div className="mt-2 flex flex-col gap-2">
-                          {ROAD_SIGNS_DATA[currentFlashIdx].steps && ROAD_SIGNS_DATA[currentFlashIdx].steps.length > 0 ? (
-                            ROAD_SIGNS_DATA[currentFlashIdx].steps.map((step: string, sIdx: number) => (
-                              <div key={sIdx} className="flex gap-2 items-start text-xs text-text-2 font-body border-l-2 border-l-accent pl-2.5 leading-relaxed">
-                                <span className="shrink-0 text-accent font-bold">{sIdx + 1}.</span>
-                                <span>{step}</span>
+                      {(() => {
+                        const activeSign = ROAD_SIGNS_DATA[currentFlashIdx]
+                        const exp = getSignExplanation(activeSign.name, activeSign.category, activeSign.meaning, activeSign.rule)
+                        const stepsList = activeSign.steps && activeSign.steps.length > 0 ? activeSign.steps : exp.steps
+                        return (
+                          <>
+                            <div>
+                              <h6 className="text-xs font-semibold text-text-3 uppercase tracking-wider">{t.conceptMeaning}</h6>
+                              <p className="text-sm text-text-1 font-body mt-1 leading-relaxed">{exp.meaning}</p>
+                            </div>
+                            <div className="border-t border-border pt-4">
+                              <h6 className="text-xs font-semibold text-accent uppercase tracking-wider">{t.safetySteps}</h6>
+                              <div className="mt-2 flex flex-col gap-2">
+                                {stepsList.slice(0, 2).map((step: string, sIdx: number) => (
+                                  <div key={sIdx} className="flex gap-2 items-start text-xs text-text-2 font-body border-l-2 border-l-accent pl-2.5 leading-relaxed">
+                                    <span className="shrink-0 text-accent font-bold">{sIdx + 1}.</span>
+                                    <span>{step}</span>
+                                  </div>
+                                ))}
                               </div>
-                            ))
-                          ) : (
-                            <p className="text-xs text-text-2 font-body border-l-2 border-l-accent pl-2.5 leading-relaxed">
-                              {ROAD_SIGNS_DATA[currentFlashIdx].rule}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                            </div>
+                          </>
+                        )
+                      })()}
                     </div>
 
                     <div className="text-center text-xs text-text-3 border-t border-border pt-3">
