@@ -792,7 +792,7 @@ export default function LandingClient({ branding, gallery = [] }: LandingClientP
                         key={drill.id}
                         type="button"
                         onClick={() => setSelectedDrillIdx(idx)}
-                        className={`min-h-[44px] py-2 px-1 min-[360px]:px-2 sm:px-2.5 rounded-xl text-[10.5px] min-[360px]:text-xs font-semibold leading-snug text-center flex items-center justify-center whitespace-nowrap transition-all duration-200 ${
+                        className={`min-h-[44px] py-2 px-2 rounded-xl text-[11px] sm:text-xs font-semibold leading-tight text-center flex items-center justify-center transition-all duration-200 ${
                           active
                             ? 'bg-primary text-white shadow-sm'
                             : 'text-text-2 hover:text-text-1'

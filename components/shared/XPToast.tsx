@@ -3,28 +3,30 @@
 import React, { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Award, Zap, Award as BadgeIcon, XCircle } from 'lucide-react'
+import { useSession } from 'next-auth/react'
 import { useXPStore } from '@/lib/stores/xp-store'
 
 export const XPToast: React.FC = () => {
   const { pendingToasts, dismissToast, reconcileXP } = useXPStore()
+  const { status } = useSession()
 
-  // Process toasts: reconcile XP in backend db and auto-dismiss after 2.5s
+  // Process toasts: reconcile XP only when authenticated, and auto-dismiss cleanly
   useEffect(() => {
     if (pendingToasts.length === 0) return
 
     const activeToast = pendingToasts[pendingToasts.length - 1]
     
-    // Auto-reconcile XP with database
-    if (activeToast.type === 'xp' && activeToast.xpAmount) {
+    // Auto-reconcile XP with database only for signed-in sessions
+    if (status === 'authenticated' && activeToast.type === 'xp' && activeToast.xpAmount) {
       reconcileXP(activeToast.xpAmount)
     }
 
     const timer = setTimeout(() => {
       dismissToast(activeToast.id)
-    }, 1000)
+    }, 1800)
 
     return () => clearTimeout(timer)
-  }, [pendingToasts, dismissToast, reconcileXP])
+  }, [pendingToasts, dismissToast, reconcileXP, status])
 
   return (
     <div className="fixed bottom-[76px] md:bottom-6 right-4 md:right-6 z-[9999] flex flex-col gap-3 pointer-events-none max-w-[calc(100%-2rem)] md:max-w-sm w-full">
@@ -51,8 +53,7 @@ export const XPToast: React.FC = () => {
                       : 'bg-surface/90 border-primary/30 text-primary shadow-primary/15'
               }`}
             >
-              {/* Glow accent */}
-              <div className="absolute -left-6 -top-6 w-16 h-16 bg-current opacity-10 rounded-full blur-xl pointer-events-none" />
+              {/* Left accent border highlight */}
 
               {/* Indicator icon */}
               <div className={`w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 ${

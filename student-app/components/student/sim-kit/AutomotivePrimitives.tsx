@@ -561,7 +561,7 @@ export const SimControlBar = ({
           })}
         </div>
       </div>
-      <p className="text-[11px] sm:text-xs text-text-2 font-body leading-snug line-clamp-2">
+      <p className="text-[11px] sm:text-xs text-text-2 font-body leading-snug">
         {desc}
       </p>
     </div>
