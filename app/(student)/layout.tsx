@@ -137,7 +137,17 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
                 <Car className="w-4 h-4" />
               </div>
               <span className="font-display font-bold text-sm text-text-1 truncate">
-                {isAuthenticated ? 'Sri Guru Student' : 'Sri Guru Practice'}
+                {isAuthenticated
+                  ? lang === 'HI'
+                    ? 'श्री गुरु छात्र'
+                    : lang === 'TE'
+                    ? 'శ్రీ గురు విద్యార్థి'
+                    : 'Sri Guru Student'
+                  : lang === 'HI'
+                  ? 'श्री गुरु अभ्यास'
+                  : lang === 'TE'
+                  ? 'శ్రీ గురు ప్రాక్టీస్'
+                  : 'Sri Guru Practice'}
               </span>
             </Link>
 
@@ -147,7 +157,7 @@ export default function StudentPortalLayout({ children }: { children: React.Reac
               {!isAuthenticated && (
                 <Link
                   href="/admin-portal-login"
-                  className="px-2.5 py-1.5 rounded-full bg-primary text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  className="px-3 py-2 min-h-[40px] rounded-full bg-primary text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
                   <span>{signInLabel}</span>

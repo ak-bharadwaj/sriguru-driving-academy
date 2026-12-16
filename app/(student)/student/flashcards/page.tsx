@@ -20,7 +20,8 @@ const PAGE_DICT = {
     title: 'Road Sign Flashcards',
     desc: (count: number) => `Explore ${count} interactive flashcards. Tap any card to flip and review the rule.`,
     searchPlaceholder: 'Search signs (e.g. speed, stop, parking)...',
-    all: 'All'
+    all: 'All',
+    categoriesMap: { All: 'All', Signs: 'Signs', Laws: 'Laws', Parking: 'Parking', Emergencies: 'Emergencies' }
   },
   HI: {
     card: 'कार्ड',
@@ -32,7 +33,8 @@ const PAGE_DICT = {
     title: 'सड़क संकेत फ्लैशकार्ड',
     desc: (count: number) => `${count} इंटरएक्टिव फ्लैशकार्ड देखें। नियम पढ़ने के लिए कार्ड पर टैप करें।`,
     searchPlaceholder: 'संकेत खोजें...',
-    all: 'सभी'
+    all: 'सभी',
+    categoriesMap: { All: 'सभी', Signs: 'संकेत', Laws: 'नियम', Parking: 'पार्किंग', Emergencies: 'आपातकाल' }
   },
   TE: {
     card: 'కార్డు',
@@ -44,7 +46,8 @@ const PAGE_DICT = {
     title: 'రోడ్ సైన్ ఫ్లాష్‌కార్డులు',
     desc: (count: number) => `${count} ఇంటరాక్టివ్ ఫ్లాష్‌కార్డులు చూడండి. నియమం చూడటానికి కార్డుపై నొక్కండి.`,
     searchPlaceholder: 'సంకేతాలు వెతకండి...',
-    all: 'అన్నీ'
+    all: 'అన్నీ',
+    categoriesMap: { All: 'అన్నీ', Signs: 'గుర్తులు', Laws: 'నియమాలు', Parking: 'పార్కింగ్', Emergencies: 'అత్యవసరం' }
   }
 }
 
@@ -136,13 +139,14 @@ export default function VerifyFlashcardsPage() {
             <Search className="w-4 h-4 text-text-3 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              aria-label={t.searchPlaceholder}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value)
                 setPage(0)
               }}
               placeholder={t.searchPlaceholder}
-              className="w-full bg-void border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-1 placeholder:text-text-3 focus:outline-none focus:border-primary"
+              className="w-full bg-void border border-border rounded-xl pl-10 pr-4 py-2.5 min-h-[44px] text-sm text-text-1 placeholder:text-text-3 focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -155,13 +159,13 @@ export default function VerifyFlashcardsPage() {
                   setCategory(cat)
                   setPage(0)
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                className={`px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold border transition-colors ${
                   category === cat
                     ? 'bg-primary border-primary text-white'
                     : 'bg-void border-border text-text-2 hover:text-text-1'
                 }`}
               >
-                {cat === 'All' ? t.all : cat}
+                {t.categoriesMap[cat as keyof typeof t.categoriesMap] || cat}
               </button>
             ))}
           </div>

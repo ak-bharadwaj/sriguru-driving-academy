@@ -258,7 +258,7 @@ export default function CentralLoginHub() {
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-text-3 hover:text-text-1"
+                      className="absolute inset-y-0 right-0 min-w-[44px] flex items-center justify-center text-text-3 hover:text-text-1"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>

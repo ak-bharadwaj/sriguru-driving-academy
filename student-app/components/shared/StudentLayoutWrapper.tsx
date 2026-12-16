@@ -91,7 +91,7 @@ export function StudentLayoutWrapper({ children }: { children: React.ReactNode }
               {!isAuthenticated && (
                 <Link
                   href="/login"
-                  className="px-2.5 py-1.5 rounded-full bg-primary text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  className="px-3 py-2 min-h-[40px] rounded-full bg-primary text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
                   <span>{signInLabel}</span>

@@ -185,7 +185,11 @@ export default function ProgramsPage() {
                       <span className="text-[10px] text-text-3 font-mono uppercase tracking-widest block mb-1">{t.discount}</span>
                       <span className="text-4xl font-extrabold text-accent font-display">{offer.discountPercent}%</span>
                     </div>
-                    <Link href="/booking" className="w-10 h-10 rounded-full bg-void border border-accent text-accent flex items-center justify-center group-hover:bg-accent group-hover:text-void transition-all duration-300">
+                    <Link
+                      href="/booking"
+                      aria-label={t.enroll}
+                      className="w-11 h-11 rounded-full bg-void border border-accent text-accent flex items-center justify-center group-hover:bg-accent group-hover:text-void transition-all duration-300"
+                    >
                       <ArrowRight className="w-5 h-5 -rotate-45 group-hover:rotate-0 transition-all duration-300" />
                     </Link>
                   </div>
